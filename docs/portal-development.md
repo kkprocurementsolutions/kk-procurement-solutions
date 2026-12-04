@@ -1,6 +1,18 @@
 # Customer portal development
 
-The portal is disabled until explicitly enabled in its deployment environment. Use a dedicated KK development Supabase project or local Supabase stack. Apply the additive tenant onboarding migration to that environment and enable email signups and confirmation. Set the Confirm sign up and Magic link or OTP templates to deliver a code using `{{ .Token }}`. Use the local mail inbox or approved test recipients. [Supabase email OTP setup](https://supabase.com/docs/guides/auth/auth-email-passwordless#with-otp)
+The portal is disabled until explicitly enabled in its deployment environment.
+
+## Local Supabase
+
+Start Docker and run `supabase start` from this checkout with Supabase CLI 3.5 or later. The included config starts a dedicated local database, applies the migrations, and captures both signup and sign-in codes in Mailpit at http://127.0.0.1:55324. Use disposable addresses such as `buyer-one@example.test` and `buyer-two@example.test`.
+
+Use `http://127.0.0.1:55321` as the Supabase URL, and use the local publishable key from `supabase status`.
+
+## Hosted development
+
+Use a dedicated KK development project. Apply the additive tenant onboarding migration and enable email signups and confirmation. Set the Confirm sign up and Magic link or OTP templates to deliver a code using `{{ .Token }}`. Use approved test recipients. [Supabase email OTP setup](https://supabase.com/docs/guides/auth/auth-email-passwordless#with-otp)
+
+## Next.js app
 
 Add the following to the development app's `.env.local` alongside its existing Sanity settings.
 

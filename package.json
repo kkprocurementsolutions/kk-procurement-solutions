@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:procurement": "node --experimental-strip-types --test tests/procurement-*.test.mjs"
   },
   "dependencies": {
     "@microsoft/clarity": "^1.0.2",

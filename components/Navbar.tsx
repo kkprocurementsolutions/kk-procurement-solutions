@@ -7,6 +7,7 @@ import { useState } from "react";
 const navLinks = [
   { name: "Home", href: "/" },
   { name: "Services", href: "/services" },
+  { name: "AI Procurement", href: "/ai-procurement" },
   {
     name: "Outsourced Procurement",
     href: "/managed-sourcing-partnerships",
@@ -52,7 +53,7 @@ export default function Navbar() {
         {/* Desktop navigation */}
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-4 lg:flex xl:gap-6"
+          className="hidden items-center gap-4 xl:flex xl:gap-5"
         >
           {navLinks.map((link) => (
             <Link
@@ -80,7 +81,7 @@ export default function Navbar() {
         {/* Mobile / tablet menu button */}
         <button
           type="button"
-          className="flex h-10 w-10 shrink-0 flex-col items-center justify-center gap-1.5 rounded-lg border border-slate-700 lg:hidden"
+          className="flex h-10 w-10 shrink-0 flex-col items-center justify-center gap-1.5 rounded-lg border border-slate-700 xl:hidden"
           onClick={() => setMobileMenuOpen((open) => !open)}
           aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={mobileMenuOpen}
@@ -96,7 +97,7 @@ export default function Navbar() {
         <nav
           id="mobile-navigation"
           aria-label="Mobile navigation"
-          className="border-t border-slate-800 bg-slate-950 lg:hidden"
+          className="border-t border-slate-800 bg-slate-950 xl:hidden"
         >
           <div className="flex flex-col px-6 py-5">
             {navLinks.map((link) => (

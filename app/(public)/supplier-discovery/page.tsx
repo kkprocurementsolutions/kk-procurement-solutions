@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { portalConfig } from "@/src/procurement/portal-config";
 
 export const metadata: Metadata = {
   title: "Supplier Discovery & Sourcing Intelligence",
@@ -29,6 +30,9 @@ export default function SupplierDiscoveryPage() {
         <Link href="/how-it-works" className="text-blue-300 underline">How it works</Link>
         <Link href="/pricing" className="text-blue-300 underline">Planned pricing</Link>
         <Link href="/contact" className="text-blue-300 underline">Discuss your sourcing needs</Link>
+        {portalConfig() && (
+          <Link href="/portal" prefetch={false} className="text-blue-300 underline">Customer portal</Link>
+        )}
       </div>
     </section>
   );

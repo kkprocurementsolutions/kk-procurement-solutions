@@ -1,0 +1,109 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { PGlite } from "@electric-sql/pglite";
+import { intakeFields, readIntake } from "../src/procurement/intake.ts";
+
+const first = "00000000-0000-4000-8000-000000000001";
+const second = "00000000-0000-4000-8000-000000000002";
+const unverified = "00000000-0000-4000-8000-000000000003";
+
+test("portal migrations isolate tenants and permit only validated draft writes", async (t) => {
+  const db = new PGlite();
+  t.after(() => db.close());
+  // Reproduce the Supabase roles and JWT helpers consumed by this migration.
+  await db.exec(`
+    create role anon;
+    create role authenticated;
+    create schema auth;
+    create table auth.users (id uuid primary key, email_confirmed_at timestamptz);
+    create function auth.jwt() returns jsonb language sql stable as
+      $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+    create function auth.uid() returns uuid language sql stable as
+      $$ select (auth.jwt()->>'sub')::uuid $$;
+    grant usage on schema auth to anon, authenticated;
+    insert into auth.users values ('${first}', now()), ('${second}', now()), ('${unverified}', null);
+  `);
+
+  const migration = new URL("../supabase/migrations/20261204230404_tenant_onboarding_and_drafts.sql", import.meta.url);
+  await db.exec(await readFile(migration, "utf8"));
+
+  async function asUser(id, anonymous = false) {
+    await db.exec("set role authenticated");
+    await db.query("select set_config('request.jwt.claims', $1, false)", [
+      JSON.stringify({ sub: id, is_anonymous: anonymous }),
+    ]);
+  }
+
+  const createOrganization = (owner) => db.query(
+    "insert into organizations (owner_id, name) values ($1, 'Example Company') returning id",
+    [owner],
+  );
+  const createDraft = (org, creator, details) => db.query(
+    "insert into procurement_requests (organization_id, created_by, details) values ($1, $2, $3) returning id",
+    [org, creator, details],
+  );
+
+  await db.exec("set role anon");
+  await assert.rejects(db.query("select id from organizations"), { code: "42501" });
+  await assert.rejects(db.query("select id from procurement_requests"), { code: "42501" });
+
+  await asUser(unverified);
+  await assert.rejects(createOrganization(unverified), { code: "42501" });
+
+  await asUser(first);
+  await assert.rejects(createOrganization(second), { code: "42501" });
+  const { rows: [{ id: firstOrg }] } = await createOrganization(first);
+  assert.deepEqual((await db.query("select organization_id, role from organization_members")).rows, [
+    { organization_id: firstOrg, role: "owner" },
+  ]);
+  await assert.rejects(createOrganization(first), { code: "23505" });
+  assert.equal(new Set(intakeFields.map(({ name }) => name)).size, intakeFields.length);
+  const details = Object.fromEntries(intakeFields.map(({ name, maxLength }) => [name, "x".repeat(maxLength)]));
+  const { rows: [{ id: draft }] } = await createDraft(firstOrg, first, details);
+  await assert.rejects(createDraft(firstOrg, first, { unknown: "value" }), { code: "23514" });
+  await assert.rejects(createDraft(firstOrg, first, { product_name: { invalid: true } }), { code: "23514" });
+  await assert.rejects(createDraft(firstOrg, first, { product_name: "x".repeat(161) }), { code: "23514" });
+
+  await asUser(second);
+  const { rows: [{ id: secondOrg }] } = await createOrganization(second);
+  assert.deepEqual((await db.query("select id from organizations")).rows, [{ id: secondOrg }]);
+  assert.deepEqual((await db.query("select organization_id from organization_members")).rows, [
+    { organization_id: secondOrg },
+  ]);
+  assert.deepEqual((await db.query("select id from procurement_requests where id = $1", [draft])).rows, []);
+  assert.equal((await db.query("update procurement_requests set details = '{}' where id = $1", [draft])).affectedRows, 0);
+  await assert.rejects(createDraft(firstOrg, second, {}), { code: "42501" });
+  await assert.rejects(createDraft(secondOrg, first, {}), { code: "42501" });
+  await assert.rejects(db.query(
+    "insert into organization_members (organization_id, user_id, role) values ($1, $2, 'owner')",
+    [firstOrg, second],
+  ), { code: "42501" });
+
+  await asUser(first, true);
+  assert.deepEqual((await db.query("select id from organizations")).rows, []);
+  await assert.rejects(createDraft(firstOrg, first, {}), { code: "42501" });
+
+  await asUser(first);
+  const result = await db.query(
+    "update procurement_requests set details = $1 where id = $2 returning status, details",
+    [{ product_name: "Edited draft" }, draft],
+  );
+  assert.deepEqual(result.rows, [{ status: "draft", details: { product_name: "Edited draft" } }]);
+  await assert.rejects(db.query("update procurement_requests set organization_id = $1 where id = $2", [secondOrg, draft]), { code: "42501" });
+  await assert.rejects(db.query("update procurement_requests set status = 'submitted' where id = $1", [draft]), { code: "42501" });
+});
+
+test("draft intake accepts blanks and trims input while rejecting malformed fields", () => {
+  const form = new FormData();
+  for (const { name } of intakeFields) form.set(name, "");
+  form.set("product_name", "  Sample enclosure   ");
+  form.set("status", "submitted");
+
+  assert.equal(readIntake(form).product_name, "Sample enclosure");
+  assert.equal(readIntake(form).status, undefined);
+  form.set("product_name", "x".repeat(161));
+  assert.equal(readIntake(form), null);
+  form.delete("product_name");
+  assert.equal(readIntake(form), null);
+});

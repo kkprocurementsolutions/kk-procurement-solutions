@@ -1,0 +1,38 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { saveDraft } from "@/app/portal/actions";
+import { DraftForm } from "@/components/portal/forms";
+import { isUuid } from "@/src/procurement/intake";
+import { requirePortalUser } from "@/src/procurement/portal-session";
+
+export default async function DraftPage({ params, searchParams }: {
+  params: Promise<{ organizationId: string; draftId: string }>;
+  searchParams: Promise<{ saved?: string }>;
+}) {
+  const { organizationId, draftId } = await params;
+  const isNew = draftId === "new";
+  if (!isUuid(organizationId) || (!isNew && !isUuid(draftId))) notFound();
+  const { client } = await requirePortalUser();
+  const { data: organization, error } = await client.from("organizations").select("name").eq("id", organizationId).maybeSingle();
+  if (error) throw new Error("Workspace could not be loaded");
+  if (!organization) notFound();
+
+  let initial = {};
+  if (!isNew) {
+    const { data: draft, error } = await client.from("procurement_requests").select("details")
+      .eq("organization_id", organizationId).eq("id", draftId).eq("status", "draft").maybeSingle();
+    if (error) throw new Error("Draft could not be loaded");
+    if (!draft) notFound();
+    initial = draft.details;
+  }
+
+  return (
+    <>
+      <Link href={`/portal/workspace/${organizationId}`} className="text-sm text-blue-300 underline">Back to workspace</Link>
+      <h1 className="mt-3 text-4xl font-bold">{isNew ? "New sourcing draft" : "Edit sourcing draft"}</h1>
+      <p className="mt-3 text-slate-300">Save what you know and return to finish it later. Include only information your business is authorized to share.</p>
+      {!isNew && (await searchParams).saved === "1" && <p role="status" className="mt-4 text-emerald-300">Draft saved.</p>}
+      <DraftForm initial={initial} save={saveDraft.bind(null, organizationId, isNew ? null : draftId)} />
+    </>
+  );
+}

@@ -36,8 +36,9 @@ Planning scenario only. At GPT-5 mini rates of $0.25 per million input tokens an
 
 - [x] Establish additive site entry points and roadmap.
 - [x] Start the deterministic evidence and scoring contract with unit tests.
-- [ ] Implement account verification, organization setup, authorization and RLS.
-- [ ] Implement draft, private uploads, submission, project and payment entitlement.
+- [x] Implement email OTP, owner workspace onboarding, authorization, draft editing and RLS. See the [development setup](portal-development.md).
+- [ ] Verify registration and email delivery in the dedicated KK development environment.
+- [ ] Implement private uploads, submission, project creation and payment entitlement.
 - [ ] Implement durable director, discovery, risk and QA stages with restart recovery and cost controls.
 - [ ] Validate actual supplier research from approved sources in staging.
 - [ ] Implement report revisions, review, delivery, downloads and notifications.

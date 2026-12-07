@@ -51,7 +51,8 @@ Planning scenario only. At GPT-5 mini rates of $0.25 per million input tokens an
 - [ ] Implement payment entitlement.
 - [ ] Implement durable director, discovery, risk and QA stages with restart recovery and cost controls.
 - [ ] Validate actual supplier research from approved sources in staging.
-- [ ] Implement report revisions, review, delivery, downloads and notifications.
+- [x] Build a manually researched sample report with five catalog candidates, evidence coverage and CSV export.
+- [ ] Implement per-project reports, revisions, approval, delivery and notifications.
 - [ ] Implement admin authorization, task controls, cost views and audit history.
 - [ ] Exercise Stripe sandbox duplicate, delayed, invalid and unpaid events.
 - [ ] Run cross-tenant, restart/retry, report/export and existing SEO end-to-end checks.

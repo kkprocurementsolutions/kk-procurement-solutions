@@ -29,7 +29,7 @@ export default function SupplierDiscoveryPage() {
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link href="/contact" className="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-500">Discuss your sourcing project</Link>
-              <Link href="/how-it-works" className="rounded-lg border border-slate-700 px-5 py-3 font-semibold text-slate-100 hover:border-sky-400">How it works</Link>
+              <Link href="/supplier-discovery/sample-report" className="rounded-lg border border-slate-700 px-5 py-3 font-semibold text-slate-100 hover:border-sky-400">View sample report</Link>
             </div>
             {portalConfig() && <Link href="/portal" prefetch={false} className="mt-6 inline-block text-sm font-medium text-sky-300 underline underline-offset-4">Already testing? Open the customer portal</Link>}
           </div>
@@ -67,7 +67,10 @@ export default function SupplierDiscoveryPage() {
             </article>
           ))}
         </div>
-        <Link href="/pricing" className="mt-7 inline-block font-medium text-sky-300 underline underline-offset-4">See proposed pilot pricing</Link>
+        <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3">
+          <Link href="/pricing" className="font-medium text-sky-300 underline underline-offset-4">See proposed pilot pricing</Link>
+          <Link href="/how-it-works" className="font-medium text-sky-300 underline underline-offset-4">How it works</Link>
+        </div>
       </section>
     </>
   );

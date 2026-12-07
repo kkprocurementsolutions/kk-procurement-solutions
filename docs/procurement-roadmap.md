@@ -15,7 +15,7 @@ Use a replaceable durable worker adapter backed by Postgres and a managed schedu
 ## Database migration plan
 
 1. Create an isolated development instance. Establish organization membership, minimal user profile data, RLS and an atomic organization creation flow. Test direct Data API access as anonymous users and as two tenants.
-2. Add requests, projects and document records. Carry organization IDs on dependent records and enforce composite foreign keys to prevent cross-tenant associations. Index membership and tenant-scoped lookup paths. Submit a versioned request, create its project and enqueue work in one transaction after entitlement validation.
+2. Add requests, projects and document records. Carry organization IDs on dependent records and enforce composite foreign keys to prevent cross-tenant associations. Index membership and tenant-scoped lookup paths. Create the intake-review project in the submission transaction. Validate payment entitlement before enqueueing metered research.
 3. Add tasks, runs, outputs, source-linked candidate evidence, report revisions, approval decisions, notifications, billing events, usage and audit entries. Use unique event and stage keys for retries and reconciliation. Keep service-only mutations outside customer grants.
 4. Add private object policies and short-lived authorized download URLs. Validate file size, extension and content signatures. Quarantine pending malware checks and apply an approved retention and deletion policy to originals and derived files.
 5. Validate additive migrations locally and in staging with isolation tests, backups and restore drills. Apply to production only after release approval. Phase 2 adds RFQs, quotations and cost models. Later phases add subscriptions, spend and market data, sales records and ERP integration.
@@ -39,7 +39,9 @@ Planning scenario only. At GPT-5 mini rates of $0.25 per million input tokens an
 - [x] Implement email OTP, owner workspace onboarding, authorization, draft editing and RLS. See the [development setup](portal-development.md).
 - [x] Verify email-code sign-in and a saved draft in the dedicated KK development environment. The owner confirmed both through the local portal using hosted Supabase.
 - [ ] Complete a hosted two-account isolation check. The embedded PostgreSQL isolation test already passes.
-- [ ] Implement private uploads, submission, project creation and payment entitlement.
+- [x] Implement saved-draft review, submission and atomic project creation. Enable only after the database migration is applied.
+- [ ] Verify submission in the dedicated KK development environment.
+- [ ] Implement private uploads and payment entitlement.
 - [ ] Implement durable director, discovery, risk and QA stages with restart recovery and cost controls.
 - [ ] Validate actual supplier research from approved sources in staging.
 - [ ] Implement report revisions, review, delivery, downloads and notifications.

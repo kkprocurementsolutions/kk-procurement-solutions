@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
-import { intakeFields, readIntake } from "../src/procurement/intake.ts";
+import { intakeFields, missingSubmissionFields, readIntake } from "../src/procurement/intake.ts";
 
 const first = "00000000-0000-4000-8000-000000000001";
 const second = "00000000-0000-4000-8000-000000000002";
@@ -27,6 +27,7 @@ test("portal migrations isolate tenants and permit only validated draft writes",
 
   const migration = new URL("../supabase/migrations/20261204230404_tenant_onboarding_and_drafts.sql", import.meta.url);
   await db.exec(await readFile(migration, "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/20261207165020_submit_sourcing_request.sql", import.meta.url), "utf8"));
 
   async function asUser(id, anonymous = false) {
     await db.exec("set role authenticated");
@@ -92,6 +93,48 @@ test("portal migrations isolate tenants and permit only validated draft writes",
   assert.deepEqual(result.rows, [{ status: "draft", details: { product_name: "Edited draft" } }]);
   await assert.rejects(db.query("update procurement_requests set organization_id = $1 where id = $2", [secondOrg, draft]), { code: "42501" });
   await assert.rejects(db.query("update procurement_requests set status = 'submitted' where id = $1", [draft]), { code: "42501" });
+
+  const submit = (org, request, reviewedAt, attested) => db.query(
+    "select submit_sourcing_request($1, $2, $3::timestamptz, $4) as project_id",
+    [org, request, reviewedAt, attested],
+  );
+  const revision = async (request) => (await db.query(
+    "select updated_at::text as revision from procurement_requests where id = $1", [request],
+  )).rows[0].revision;
+
+  await assert.rejects(submit(firstOrg, draft, await revision(draft), true), { code: "22023" });
+  const ready = { product_name: "Enclosure", product_description: "Aluminum housing", annual_volume: "100", delivery_location: "Chicago" };
+  await db.query("update procurement_requests set details = $1 where id = $2", [ready, draft]);
+  const reviewedAt = await revision(draft);
+  await assert.rejects(submit(firstOrg, draft, "2020-01-01T00:00:00Z", true), { code: "40001" });
+  await assert.rejects(submit(firstOrg, draft, reviewedAt, false), { code: "22023" });
+  assert.deepEqual((await db.query("select id from procurement_projects")).rows, []);
+
+  await asUser(second);
+  await assert.rejects(submit(firstOrg, draft, reviewedAt, true), { code: "42501" });
+  await assert.rejects(submit(secondOrg, draft, reviewedAt, true), { code: "42501" });
+  await asUser(first, true);
+  await assert.rejects(submit(firstOrg, draft, reviewedAt, true), { code: "42501" });
+  await asUser(first);
+  await assert.rejects(db.query(
+    "insert into procurement_projects (organization_id, request_id) values ($1, $2)", [firstOrg, draft],
+  ), { code: "42501" });
+
+  const { rows: [{ project_id: projectId }] } = await submit(firstOrg, draft, reviewedAt, true);
+  assert.deepEqual((await submit(firstOrg, draft, reviewedAt, true)).rows, [{ project_id: projectId }]);
+  assert.deepEqual((await db.query("select id, status from procurement_projects")).rows, [
+    { id: projectId, status: "intake_review" },
+  ]);
+  assert.deepEqual((await db.query("select status from procurement_requests where id = $1", [draft])).rows, [
+    { status: "submitted" },
+  ]);
+  assert.equal((await db.query("update procurement_requests set details = '{}' where id = $1", [draft])).affectedRows, 0);
+
+  await asUser(second);
+  assert.deepEqual((await db.query("select id from procurement_projects")).rows, []);
+  await db.exec("set role anon");
+  await assert.rejects(submit(firstOrg, draft, reviewedAt, true), { code: "42501" });
+
 });
 
 test("draft intake accepts blanks and trims input while rejecting malformed fields", () => {
@@ -106,4 +149,10 @@ test("draft intake accepts blanks and trims input while rejecting malformed fiel
   assert.equal(readIntake(form), null);
   form.delete("product_name");
   assert.equal(readIntake(form), null);
+});
+
+test("review identifies the missing sourcing prerequisites", () => {
+  assert.deepEqual(missingSubmissionFields({ product_name: "Housing", annual_volume: " " }).map(({ name }) => name), [
+    "product_description", "annual_volume", "delivery_location",
+  ]);
 });

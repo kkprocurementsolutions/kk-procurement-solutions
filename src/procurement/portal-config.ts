@@ -4,3 +4,7 @@ export function portalConfig() {
   if (process.env.KK_PROCUREMENT_PORTAL_ENABLED !== "true" || !url || !key) return null;
   return { url, key };
 }
+
+export function submissionEnabled() {
+  return process.env.KK_PROCUREMENT_SUBMISSION_ENABLED === "true";
+}

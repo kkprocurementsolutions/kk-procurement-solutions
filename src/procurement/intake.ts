@@ -30,3 +30,9 @@ export function readIntake(form: FormData) {
 export function isUuid(value: string) {
   return /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
 }
+
+const requiredSubmissionFields = new Set(["product_name", "product_description", "annual_volume", "delivery_location"]);
+
+export function missingSubmissionFields(details: Record<string, string>) {
+  return intakeFields.filter(({ name }) => requiredSubmissionFields.has(name) && !details[name]?.trim());
+}

@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { isUuid, readIntake } from "@/src/procurement/intake";
+import { submissionEnabled } from "@/src/procurement/portal-config";
 import { portalClient, requirePortalUser } from "@/src/procurement/portal-session";
 
 type AuthState = { email?: string; error?: string };
@@ -83,4 +84,33 @@ export async function saveDraft(
   if (error || !data) return { error: "The draft could not be saved. Check your workspace access and try again." };
 
   redirect(`/portal/workspace/${organizationId}/draft/${data.id}?saved=1`);
+}
+
+export async function submitSourcingRequest(
+  organizationId: string,
+  draftId: string,
+  reviewedAt: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  if (!submissionEnabled()) return { error: "Submission is unavailable." };
+  if (!isUuid(organizationId) || !isUuid(draftId) || !Number.isFinite(Date.parse(reviewedAt))) {
+    return { error: "This request is unavailable." };
+  }
+  if (form.get("authorizedToShare") !== "on") {
+    return { error: "Confirm that your business is authorized to share these details." };
+  }
+
+  const { client } = await requirePortalUser(true);
+  const { data, error } = await client.rpc("submit_sourcing_request", {
+    target_organization: organizationId,
+    target_request: draftId,
+    reviewed_at: reviewedAt,
+    authorized_to_share: true,
+  });
+
+  if (error?.code === "40001") return { error: "This draft changed after review. Refresh the page and review it again." };
+  if (error?.code === "22023") return { error: "Complete the required fields in your draft before submitting." };
+  if (error || !data) return { error: "The request could not be submitted. Check your workspace access and try again." };
+  redirect(`/portal/workspace/${organizationId}/draft/${draftId}/review`);
 }

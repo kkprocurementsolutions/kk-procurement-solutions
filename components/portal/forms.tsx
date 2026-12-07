@@ -91,3 +91,17 @@ export function DraftForm({ initial, save }: { initial: Record<string, string>; 
     </form>
   );
 }
+
+export function SubmissionForm({ submit }: { submit: SaveAction }) {
+  const [state, action, pending] = useActionState(submit, {});
+  return (
+    <form action={action} className="mt-7 rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-7">
+      <label className="flex items-start gap-3 text-sm leading-relaxed text-slate-200">
+        <input type="checkbox" name="authorizedToShare" className="mt-1 size-4 shrink-0" required />
+        <span>My business is authorized to share these details with KK Procurement Solutions.</span>
+      </label>
+      <Feedback>{state.error}</Feedback>
+      <button className={buttonStyle} disabled={pending}>{pending ? "Submitting…" : "Submit for review"}</button>
+    </form>
+  );
+}

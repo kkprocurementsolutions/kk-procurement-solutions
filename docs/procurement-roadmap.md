@@ -40,7 +40,7 @@ Planning scenario only. At GPT-5 mini rates of $0.25 per million input tokens an
 - [x] Verify email-code sign-in and a saved draft in the dedicated KK development environment. The owner confirmed both through the local portal using hosted Supabase.
 - [ ] Complete a hosted two-account isolation check. The embedded PostgreSQL isolation test already passes.
 - [x] Implement saved-draft review, submission and atomic project creation. Enable only after the database migration is applied.
-- [ ] Verify submission in the dedicated KK development environment.
+- [x] Verify submission in the dedicated KK development environment. A synthetic request saved through the portal reached intake review.
 - [ ] Implement private uploads and payment entitlement.
 - [ ] Implement durable director, discovery, risk and QA stages with restart recovery and cost controls.
 - [ ] Validate actual supplier research from approved sources in staging.

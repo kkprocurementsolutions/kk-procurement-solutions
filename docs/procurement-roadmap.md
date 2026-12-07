@@ -43,7 +43,8 @@ Planning scenario only. At GPT-5 mini rates of $0.25 per million input tokens an
 - [x] Verify submission in the dedicated KK development environment. A synthetic request saved through the portal reached intake review.
 - [x] Implement optional private PDF attachments for saved drafts, with tenant-scoped downloads and draft removal.
 - [x] Apply the Storage migration and verify the bucket is private in the KK development project.
-- [ ] Verify upload, download and two-account file access in the hosted development project using synthetic documents.
+- [x] Verify a synthetic PDF uploads in the hosted development project.
+- [ ] Verify a signed-in download and two-account file access in the hosted development project.
 - [ ] Establish document retention, access review, malware scanning and customer data terms before inviting businesses to share confidential files.
 - [ ] Implement payment entitlement.
 - [ ] Implement durable director, discovery, risk and QA stages with restart recovery and cost controls.

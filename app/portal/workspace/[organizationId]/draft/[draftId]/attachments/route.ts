@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 import { attachmentBucket, attachmentNamePattern, isSameOriginAttachmentPost, isSupportedPdf, readAttachmentForm, safePdfName } from "@/src/procurement/attachments";
 import { isUuid } from "@/src/procurement/intake";
 import { attachmentsEnabled } from "@/src/procurement/portal-config";
@@ -43,9 +43,11 @@ export async function POST(request: NextRequest, context: AttachmentContext) {
   if (!isSameOriginAttachmentPost(request)) return new Response(null, { status: 403 });
   const access = await attachmentAccess(context);
   if (!access?.editable) return new Response(null, { status: 404 });
-  const returnToDraft = (status: string) => NextResponse.redirect(
-    new URL(`${access.draftUrl}?attachment=${status}#attachments`, request.url), 303,
-  );
+  // Keep the browser on its current host so the portal session cookie follows the redirect.
+  const returnToDraft = (status: string) => new Response(null, {
+    status: 303,
+    headers: { Location: `${access.draftUrl}?attachment=${status}#attachments` },
+  });
   const form = await readAttachmentForm(request);
   if (!form) return returnToDraft("invalid");
 

@@ -8,3 +8,7 @@ export function portalConfig() {
 export function submissionEnabled() {
   return process.env.KK_PROCUREMENT_SUBMISSION_ENABLED === "true";
 }
+
+export function attachmentsEnabled() {
+  return process.env.KK_PROCUREMENT_ATTACHMENTS_ENABLED === "true";
+}

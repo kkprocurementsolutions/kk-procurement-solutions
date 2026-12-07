@@ -15,6 +15,14 @@ test("portal migrations isolate tenants and permit only validated draft writes",
   await db.exec(`
     create role anon;
     create role authenticated;
+    create schema storage;
+    create table storage.buckets (
+      id text primary key, name text, public boolean, file_size_limit integer, allowed_mime_types text[]
+    );
+    create table storage.objects (bucket_id text, name text primary key);
+    alter table storage.objects enable row level security;
+    grant usage on schema storage to anon, authenticated;
+    grant select, insert, delete, update on storage.objects to anon, authenticated;
     create schema auth;
     create table auth.users (id uuid primary key, email_confirmed_at timestamptz);
     create function auth.jwt() returns jsonb language sql stable as
@@ -28,6 +36,10 @@ test("portal migrations isolate tenants and permit only validated draft writes",
   const migration = new URL("../supabase/migrations/20261204230404_tenant_onboarding_and_drafts.sql", import.meta.url);
   await db.exec(await readFile(migration, "utf8"));
   await db.exec(await readFile(new URL("../supabase/migrations/20261207165020_submit_sourcing_request.sql", import.meta.url), "utf8"));
+
+  await db.exec(await readFile(new URL("../supabase/migrations/20261207181514_private_sourcing_attachments.sql", import.meta.url), "utf8"));
+  const { rows: [bucket] } = await db.query("select public, file_size_limit, allowed_mime_types from storage.buckets");
+  assert.deepEqual(bucket, { public: false, file_size_limit: 4194304, allowed_mime_types: ["application/pdf"] });
 
   async function asUser(id, anonymous = false) {
     await db.exec("set role authenticated");
@@ -105,6 +117,14 @@ test("portal migrations isolate tenants and permit only validated draft writes",
   await assert.rejects(submit(firstOrg, draft, await revision(draft), true), { code: "22023" });
   const ready = { product_name: "Enclosure", product_description: "Aluminum housing", annual_volume: "100", delivery_location: "Chicago" };
   await db.query("update procurement_requests set details = $1 where id = $2", [ready, draft]);
+  const file = `${firstOrg}/${draft}/${first}__drawing.pdf`;
+  const insertAttachment = (path) => db.query("insert into storage.objects values ('sourcing-attachments', $1)", [path]);
+  await insertAttachment(file);
+  const removable = `${firstOrg}/${draft}/${second}__remove.pdf`;
+  await insertAttachment(removable);
+  assert.equal((await db.query("delete from storage.objects where name = $1", [removable])).affectedRows, 1);
+  await assert.rejects(insertAttachment(`${firstOrg}/${draft}/unscoped.pdf`), { code: "42501" });
+
   const reviewedAt = await revision(draft);
   await assert.rejects(submit(firstOrg, draft, "2020-01-01T00:00:00Z", true), { code: "40001" });
   await assert.rejects(submit(firstOrg, draft, reviewedAt, false), { code: "22023" });
@@ -113,6 +133,10 @@ test("portal migrations isolate tenants and permit only validated draft writes",
   await asUser(second);
   await assert.rejects(submit(firstOrg, draft, reviewedAt, true), { code: "42501" });
   await assert.rejects(submit(secondOrg, draft, reviewedAt, true), { code: "42501" });
+  assert.deepEqual((await db.query("select name from storage.objects")).rows, []);
+  assert.equal((await db.query("delete from storage.objects where name = $1", [file])).affectedRows, 0);
+  await assert.rejects(insertAttachment(`${firstOrg}/${draft}/${second}__foreign.pdf`), { code: "42501" });
+  await assert.rejects(insertAttachment(`${secondOrg}/${draft}/${second}__mismatched.pdf`), { code: "42501" });
   await asUser(first, true);
   await assert.rejects(submit(firstOrg, draft, reviewedAt, true), { code: "42501" });
   await asUser(first);
@@ -129,6 +153,9 @@ test("portal migrations isolate tenants and permit only validated draft writes",
     { status: "submitted" },
   ]);
   assert.equal((await db.query("update procurement_requests set details = '{}' where id = $1", [draft])).affectedRows, 0);
+  assert.deepEqual((await db.query("select name from storage.objects")).rows, [{ name: file }]);
+  assert.equal((await db.query("delete from storage.objects where name = $1", [file])).affectedRows, 0);
+  await assert.rejects(insertAttachment(`${firstOrg}/${draft}/${second}__late.pdf`), { code: "42501" });
 
   await asUser(second);
   assert.deepEqual((await db.query("select id from procurement_projects")).rows, []);

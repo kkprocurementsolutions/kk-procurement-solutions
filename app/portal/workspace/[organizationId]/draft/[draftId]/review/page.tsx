@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { submitSourcingRequest } from "@/app/portal/actions";
+import { Attachments } from "@/components/portal/attachments";
 import { SubmissionForm } from "@/components/portal/forms";
 import { intakeFields, isUuid, missingSubmissionFields } from "@/src/procurement/intake";
 import { submissionEnabled } from "@/src/procurement/portal-config";
@@ -42,6 +43,8 @@ export default async function ReviewPage({ params }: {
           ))}
         </dl>
       )}
+
+      <Attachments client={client} organizationId={organizationId} draftId={draftId} />
 
       {!submitted && (missing.length ? (
         <section aria-labelledby="missing-details" className="mt-7 rounded-xl border border-amber-800 bg-amber-950/30 px-5 py-4">

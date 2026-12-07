@@ -39,3 +39,26 @@ Save a draft with a product name, description, annual volume and delivery locati
 Apply the private sourcing attachments migration before setting `KK_PROCUREMENT_ATTACHMENTS_ENABLED=true`. Use synthetic PDFs in development. The portal accepts optional PDFs up to 4 MiB on saved drafts. Owners can remove them while the request is a draft. Authorized workspace members download through a session-checked route. The private bucket has tenant- and request-scoped policies and a PDF MIME and size constraint. The portal additionally checks the PDF header. Provider calls and automated parsing are outside this path.
 
 The current controls support development testing. Before inviting customers to submit confidential material, verify hosted isolation and download behavior, implement malware scanning and document retention and removal procedures, and finalize customer data terms. Keep the first sales step usable with a redacted brief.
+
+## Sandbox checkout
+
+Apply the sourcing test checkout migration in the KK development project before enabling the feature. Keep the public sample and request submission free. In the development SQL editor, the operator opens checkout by inserting one order for an approved project. Select the organization from the project so the IDs stay paired.
+
+```sql
+insert into public.procurement_report_orders (organization_id, project_id, approved_scope)
+select organization_id, id, 'Operator-approved scope for a synthetic sourcing request'
+from public.procurement_projects
+where id = '<development-project-record-uuid>';
+```
+
+Configure the app server environment using a KK-owned Stripe sandbox and the KK development database. The Stripe key must start with `sk_test_`. Keep Stripe and Supabase secrets server-side.
+
+```dotenv
+KK_PROCUREMENT_TEST_CHECKOUT_ENABLED=true
+KK_PROCUREMENT_CHECKOUT_ORIGIN=http://127.0.0.1:3786
+KK_STRIPE_TEST_SECRET_KEY=<Stripe sandbox secret>
+KK_STRIPE_TEST_WEBHOOK_SECRET=<Stripe test endpoint signing secret>
+KK_PROCUREMENT_SUPABASE_SECRET_KEY=<Supabase development secret>
+```
+
+Forward the sandbox `checkout.session.completed` event to `/api/procurement/stripe-test-webhook` using the Stripe CLI or a reachable development endpoint. Return from Stripe to the review page and refresh if payment confirmation is pending. Use a synthetic request and Stripe test card details. The order is tied to one Checkout Session. The app reuses it while open and leaves expired-session recovery to the reviewer. Payment confirmation records sandbox entitlement and leaves research execution to a later increment. [Stripe fulfillment and webhook verification](https://docs.stripe.com/checkout/fulfillment)

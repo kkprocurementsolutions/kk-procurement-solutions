@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import Stripe from "stripe";
+import { paidTestSession, testCheckoutProduct } from "../src/procurement/checkout-event.ts";
+
+const order = "00000000-0000-4000-8000-000000000001";
+const project = "00000000-0000-4000-8000-000000000002";
+const session = {
+  id: "cs_test_fixture",
+  object: "checkout.session",
+  livemode: false,
+  mode: "payment",
+  status: "complete",
+  payment_status: "paid",
+  amount_total: 19900,
+  currency: "usd",
+  client_reference_id: order,
+  metadata: { order_id: order, project_id: project, product: testCheckoutProduct },
+};
+const event = (data = session) => ({
+  id: "evt_fixture",
+  type: "checkout.session.completed",
+  livemode: false,
+  data: { object: data },
+});
+
+test("only the paid test session for the approved product can confirm an order", () => {
+  assert.deepEqual(paidTestSession(event()), { order, project, session: session.id, event: "evt_fixture" });
+  for (const patch of [
+    { livemode: true }, { id: "cs_live_fixture" }, { status: "open" },
+    { payment_status: "unpaid" }, { amount_total: 19899 }, { currency: "eur" },
+    { client_reference_id: project }, { metadata: { ...session.metadata, project_id: "invalid" } },
+  ]) assert.equal(paidTestSession(event({ ...session, ...patch })), null);
+  assert.equal(paidTestSession({ ...event(), livemode: true }), null);
+  assert.equal(paidTestSession({ ...event(), type: "checkout.session.expired" }), null);
+});
+
+test("Stripe rejects edits to a signed checkout webhook body", () => {
+  const stripe = new Stripe("sk_test_fixture");
+  const secret = "whsec_fixture";
+  const payload = JSON.stringify(event());
+  const header = stripe.webhooks.generateTestHeaderString({ payload, secret });
+  assert.ok(paidTestSession(stripe.webhooks.constructEvent(payload, header, secret)));
+  assert.throws(() => stripe.webhooks.constructEvent(payload.replace("19900", "19899"), header, secret));
+});

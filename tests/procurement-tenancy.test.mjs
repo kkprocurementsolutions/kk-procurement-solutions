@@ -15,6 +15,7 @@ test("portal migrations isolate tenants and permit only validated draft writes",
   await db.exec(`
     create role anon;
     create role authenticated;
+    create role service_role bypassrls;
     create schema storage;
     create table storage.buckets (
       id text primary key, name text, public boolean, file_size_limit integer, allowed_mime_types text[]
@@ -38,6 +39,7 @@ test("portal migrations isolate tenants and permit only validated draft writes",
   await db.exec(await readFile(new URL("../supabase/migrations/20261207165020_submit_sourcing_request.sql", import.meta.url), "utf8"));
 
   await db.exec(await readFile(new URL("../supabase/migrations/20261207181514_private_sourcing_attachments.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/20261207210223_sourcing_test_checkout.sql", import.meta.url), "utf8"));
   const { rows: [bucket] } = await db.query("select public, file_size_limit, allowed_mime_types from storage.buckets");
   assert.deepEqual(bucket, { public: false, file_size_limit: 4194304, allowed_mime_types: ["application/pdf"] });
 
@@ -157,8 +159,43 @@ test("portal migrations isolate tenants and permit only validated draft writes",
   assert.equal((await db.query("delete from storage.objects where name = $1", [file])).affectedRows, 0);
   await assert.rejects(insertAttachment(`${firstOrg}/${draft}/${second}__late.pdf`), { code: "42501" });
 
+  await db.exec("reset role");
+  await assert.rejects(db.query(
+    "insert into procurement_report_orders (organization_id, project_id, approved_scope) values ($1, $2, 'Synthetic approved scope')",
+    [secondOrg, projectId],
+  ), { code: "23503" });
+
+  await asUser(first);
+  assert.deepEqual((await db.query("select id from procurement_report_orders")).rows, []);
+  await assert.rejects(db.query(
+    "insert into procurement_report_orders (organization_id, project_id, approved_scope) values ($1, $2, 'Synthetic approved scope')",
+    [firstOrg, projectId],
+  ), { code: "42501" });
+
+  await db.exec("reset role");
+  const { rows: [{ id: orderId }] } = await db.query(
+    "insert into procurement_report_orders (organization_id, project_id, approved_scope) values ($1, $2, 'Synthetic approved scope') returning id",
+    [firstOrg, projectId],
+  );
+  await asUser(first);
+  assert.deepEqual((await db.query("select id, amount_cents, paid_at from procurement_report_orders")).rows, [
+    { id: orderId, amount_cents: 19900, paid_at: null },
+  ]);
+  await assert.rejects(db.query("update procurement_report_orders set paid_at = now()"), { code: "42501" });
+
+  await db.exec("set role service_role");
+  await assert.rejects(db.query("update procurement_report_orders set stripe_session_id = 'cs_live_fixture' where id = $1", [orderId]), { code: "23514" });
+  await db.query("update procurement_report_orders set stripe_session_id = 'cs_test_fixture' where id = $1", [orderId]);
+  assert.equal((await db.query(
+    "update procurement_report_orders set paid_at = now(), stripe_event_id = 'evt_fixture' where id = $1 and paid_at is null", [orderId],
+  )).affectedRows, 1);
+  assert.equal((await db.query(
+    "update procurement_report_orders set paid_at = now(), stripe_event_id = 'evt_fixture' where id = $1 and paid_at is null", [orderId],
+  )).affectedRows, 0);
+
   await asUser(second);
   assert.deepEqual((await db.query("select id from procurement_projects")).rows, []);
+  assert.deepEqual((await db.query("select id from procurement_report_orders")).rows, []);
   await db.exec("set role anon");
   await assert.rejects(submit(firstOrg, draft, reviewedAt, true), { code: "42501" });
 

@@ -2,13 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { submitSourcingRequest } from "@/app/portal/actions";
 import { Attachments } from "@/components/portal/attachments";
+import { ReportCheckout } from "@/components/portal/report-checkout";
 import { SubmissionForm } from "@/components/portal/forms";
 import { intakeFields, isUuid, missingSubmissionFields } from "@/src/procurement/intake";
 import { submissionEnabled } from "@/src/procurement/portal-config";
 import { requirePortalUser } from "@/src/procurement/portal-session";
 
-export default async function ReviewPage({ params }: {
+export default async function ReviewPage({ params, searchParams }: {
   params: Promise<{ organizationId: string; draftId: string }>;
+  searchParams: Promise<{ checkout?: string }>;
 }) {
   const { organizationId, draftId } = await params;
   if (!submissionEnabled() || !isUuid(organizationId) || !isUuid(draftId)) notFound();
@@ -28,7 +30,7 @@ export default async function ReviewPage({ params }: {
       <Link href={workspace} className="text-sm font-medium text-sky-300 underline-offset-4 hover:underline">← Back to workspace</Link>
       <h1 className="mt-5 text-4xl font-bold tracking-tight">{submitted ? "Sourcing request submitted" : "Review sourcing request"}</h1>
       <p className="mt-3 text-slate-300">
-        {submitted ? "Your project is awaiting intake review." : "Check the saved details before sending this request for intake review."}
+        {submitted ? "View your submitted requirements and next steps for this project." : "Check the saved details before sending this request for intake review."}
       </p>
 
       {!submitted && <Link href={`${workspace}/draft/${draftId}`} className="mt-4 inline-block font-medium text-sky-300 underline underline-offset-4">Edit saved draft</Link>}
@@ -42,6 +44,10 @@ export default async function ReviewPage({ params }: {
             </div>
           ))}
         </dl>
+      )}
+
+      {submitted && (
+        <ReportCheckout client={client} organizationId={organizationId} draftId={draftId} returned={(await searchParams).checkout === "returned"} />
       )}
 
       <Attachments client={client} organizationId={organizationId} draftId={draftId} />

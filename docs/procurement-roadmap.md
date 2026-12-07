@@ -48,7 +48,9 @@ Planning scenario only. At GPT-5 mini rates of $0.25 per million input tokens an
 - [x] Verify signed-in PDF download in the hosted development project. The owner confirmed it in the portal.
 - [x] Verify hosted Storage row-level isolation with two synthetic authenticated identities. The attachment metadata fixture was rolled back.
 - [ ] Establish document retention, access review, malware scanning and customer data terms before inviting businesses to share confidential files.
-- [ ] Implement payment entitlement.
+- [x] Implement scope-approved $199 sandbox checkout and payment confirmation.
+- [ ] Configure KK Stripe sandbox credentials and verify a test card payment through the portal.
+- [ ] Enforce payment entitlement before a research task can start.
 - [ ] Implement durable director, discovery, risk and QA stages with restart recovery and cost controls.
 - [ ] Validate actual supplier research from approved sources in staging.
 - [x] Build a manually researched sample report with five catalog candidates, evidence coverage and CSV export.

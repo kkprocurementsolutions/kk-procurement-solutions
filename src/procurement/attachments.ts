@@ -41,3 +41,11 @@ export async function readAttachmentForm(request: Request) {
     reader.releaseLock();
   }
 }
+
+export function isSameOriginAttachmentPost(request: Request) {
+  const origin = request.headers.get("origin");
+  // No-referrer pages may send an opaque Origin on a native form POST.
+  // Fetch Metadata still distinguishes a same-origin form from an embedded one.
+  if (origin === "null") return request.headers.get("sec-fetch-site") === "same-origin";
+  return origin === new URL(request.url).origin;
+}

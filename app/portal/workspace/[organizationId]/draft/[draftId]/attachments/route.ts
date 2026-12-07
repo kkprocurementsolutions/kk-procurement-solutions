@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { attachmentBucket, attachmentNamePattern, isSupportedPdf, readAttachmentForm, safePdfName } from "@/src/procurement/attachments";
+import { attachmentBucket, attachmentNamePattern, isSameOriginAttachmentPost, isSupportedPdf, readAttachmentForm, safePdfName } from "@/src/procurement/attachments";
 import { isUuid } from "@/src/procurement/intake";
 import { attachmentsEnabled } from "@/src/procurement/portal-config";
 import { requirePortalUser } from "@/src/procurement/portal-session";
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest, context: AttachmentContext) {
 }
 
 export async function POST(request: NextRequest, context: AttachmentContext) {
-  if (request.headers.get("origin") !== request.nextUrl.origin) return new Response(null, { status: 403 });
+  if (!isSameOriginAttachmentPost(request)) return new Response(null, { status: 403 });
   const access = await attachmentAccess(context);
   if (!access?.editable) return new Response(null, { status: 404 });
   const returnToDraft = (status: string) => NextResponse.redirect(

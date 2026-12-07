@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { attachmentLimit, attachmentNamePattern, isSupportedPdf, readAttachmentForm, safePdfName } from "../src/procurement/attachments.ts";
+import { attachmentLimit, attachmentNamePattern, isSameOriginAttachmentPost, isSupportedPdf, readAttachmentForm, safePdfName } from "../src/procurement/attachments.ts";
 
 test("PDF attachments must have a PDF signature, extension and bounded size", async () => {
   assert.equal(await isSupportedPdf(new File(["%PDF-1.5"], "drawing.pdf", { type: "application/pdf" })), true);
@@ -25,4 +25,13 @@ test("multipart intake rejects oversized bodies even without Content-Length", as
   form.set("file", new File(["%PDF-1.5"], "drawing.pdf", { type: "application/pdf" }));
   const received = await readAttachmentForm(new Request("http://localhost/upload", { method: "POST", body: form }));
   assert.equal(await isSupportedPdf(received.get("file")), true);
+});
+
+test("native attachment forms accept an opaque Origin only with same-origin fetch metadata", () => {
+  const request = (headers) => new Request("http://localhost:3000/upload", { method: "POST", headers });
+  assert.equal(isSameOriginAttachmentPost(request({ origin: "http://localhost:3000" })), true);
+  assert.equal(isSameOriginAttachmentPost(request({ origin: "null", "sec-fetch-site": "same-origin" })), true);
+  assert.equal(isSameOriginAttachmentPost(request({ origin: "null", "sec-fetch-site": "cross-site" })), false);
+  assert.equal(isSameOriginAttachmentPost(request({ origin: "null" })), false);
+  assert.equal(isSameOriginAttachmentPost(request({ origin: "https://elsewhere.test", "sec-fetch-site": "same-origin" })), false);
 });

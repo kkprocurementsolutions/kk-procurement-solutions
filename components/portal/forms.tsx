@@ -4,7 +4,7 @@ import { useActionState, useState, type ReactNode } from "react";
 import { createOrganization, sendCode, verifyCode } from "@/app/portal/actions";
 import { intakeFields } from "@/src/procurement/intake";
 
-const inputStyle = "mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-white";
+const inputStyle = "mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-white focus:border-sky-400";
 const buttonStyle = "mt-4 rounded-lg bg-blue-600 px-4 py-2 font-semibold hover:bg-blue-500 disabled:opacity-50";
 
 function Feedback({ children }: { children?: ReactNode }) {
@@ -65,7 +65,7 @@ export function DraftForm({ initial, save }: { initial: Record<string, string>; 
 
   return (
     <form action={action} className="mt-8">
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-5 rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-7 md:grid-cols-2">
         {intakeFields.map((field) => {
           const binding = {
             name: field.name,
@@ -76,7 +76,7 @@ export function DraftForm({ initial, save }: { initial: Record<string, string>; 
               setValues((current) => ({ ...current, [field.name]: value }));
             },
           };
-          return <label key={field.name} className="block text-sm">
+          return <label key={field.name} className={field.name === "product_description" ? "block text-sm md:col-span-2" : "block text-sm"}>
             {field.label}
             {"multiline" in field ? (
               <textarea {...binding} className={inputStyle} rows={3} />

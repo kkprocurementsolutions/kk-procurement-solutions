@@ -22,17 +22,35 @@ export default async function OrganizationPage({ params }: { params: Promise<{ o
   const base = `/portal/workspace/${organizationId}/draft`;
   return (
     <>
-      <Link href="/portal/workspace" className="text-sm text-blue-300 underline">All workspaces</Link>
-      <h1 className="mt-3 text-4xl font-bold">{organization.name}</h1>
-      <Link href={`${base}/new`} className="mt-5 inline-block rounded-lg bg-blue-600 px-4 py-2 font-semibold">New sourcing draft</Link>
-      <h2 className="mt-8 text-2xl font-semibold">Draft requests</h2>
-      {drafts.length ? (
-        <ul className="mt-3 space-y-3">
-          {drafts.map(({ id, details }) => (
-            <li key={id}><Link href={`${base}/${id}`} className="text-blue-300 underline">{details.product_name || "Untitled sourcing request"}</Link></li>
-          ))}
-        </ul>
-      ) : <p className="mt-3 text-slate-300">No drafts yet.</p>}
+      <Link href="/portal/workspace" className="text-sm font-medium text-sky-300 underline-offset-4 hover:underline">← All workspaces</Link>
+      <div className="mt-5 flex flex-wrap items-end justify-between gap-5">
+        <div className="min-w-0">
+          <h1 className="break-words text-4xl font-bold tracking-tight">{organization.name}</h1>
+          <p className="mt-2 text-slate-300">Manage your supplier discovery requests.</p>
+        </div>
+        <Link href={`${base}/new`} className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold hover:bg-blue-500">New sourcing draft</Link>
+      </div>
+
+      <section aria-labelledby="draft-requests" className="mt-9 overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+        <div className="border-b border-slate-800 px-5 py-4 sm:px-6">
+          <h2 id="draft-requests" className="text-lg font-semibold">Draft requests</h2>
+        </div>
+        {drafts.length ? (
+          <ul className="divide-y divide-slate-800">
+            {drafts.map(({ id, details }) => (
+              <li key={id}>
+                <Link href={`${base}/${id}`} className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-slate-800 sm:px-6">
+                  <span className="min-w-0">
+                    <span className="block break-words font-semibold">{details.product_name || "Untitled sourcing request"}</span>
+                    {details.product_category && <span className="mt-1 block break-words text-sm text-slate-400">{details.product_category}</span>}
+                  </span>
+                  <span aria-hidden="true" className="shrink-0 text-sky-300">→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="px-5 py-7 text-slate-300 sm:px-6">Create a draft to start collecting product requirements.</p>}
+      </section>
     </>
   );
 }

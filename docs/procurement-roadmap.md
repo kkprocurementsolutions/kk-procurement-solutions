@@ -38,14 +38,15 @@ Planning scenario only. At GPT-5 mini rates of $0.25 per million input tokens an
 - [x] Start the deterministic evidence and scoring contract with unit tests.
 - [x] Implement email OTP, owner workspace onboarding, authorization, draft editing and RLS. See the [development setup](portal-development.md).
 - [x] Verify email-code sign-in and a saved draft in the dedicated KK development environment. The owner confirmed both through the local portal using hosted Supabase.
-- [ ] Complete a hosted two-account isolation check. The embedded PostgreSQL isolation test already passes.
+- [x] Verify hosted database isolation with two synthetic authenticated identities. The transaction covered workspace, draft and project reads, draft edits and submission, and rolled back all fixtures.
+- [ ] Verify isolation through the portal and Storage API with two independently signed-in accounts.
 - [x] Implement saved-draft review, submission and atomic project creation. Enable only after the database migration is applied.
 - [x] Verify submission in the dedicated KK development environment. A synthetic request saved through the portal reached intake review.
 - [x] Implement optional private PDF attachments for saved drafts, with tenant-scoped downloads and draft removal.
 - [x] Apply the Storage migration and verify the bucket is private in the KK development project.
 - [x] Verify a synthetic PDF uploads in the hosted development project.
 - [x] Verify signed-in PDF download in the hosted development project. The owner confirmed it in the portal.
-- [ ] Verify two-account file access in the hosted development project.
+- [x] Verify hosted Storage row-level isolation with two synthetic authenticated identities. The attachment metadata fixture was rolled back.
 - [ ] Establish document retention, access review, malware scanning and customer data terms before inviting businesses to share confidential files.
 - [ ] Implement payment entitlement.
 - [ ] Implement durable director, discovery, risk and QA stages with restart recovery and cost controls.

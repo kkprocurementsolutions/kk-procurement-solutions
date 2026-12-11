@@ -148,10 +148,12 @@ Set these server-only variables in the production host. Enable the checkout swit
 
 ```text
 KK_PROCUREMENT_LIVE_CHECKOUT_ORIGIN=https://<deployed-portal-host>
-KK_STRIPE_LIVE_SECRET_KEY=<KK live Stripe secret key>
+KK_STRIPE_LIVE_SECRET_KEY=<KK live Stripe secret or restricted key>
 KK_STRIPE_LIVE_WEBHOOK_SECRET=<live endpoint signing secret>
 KK_PROCUREMENT_LIVE_CHECKOUT_ENABLED=true
 ```
+
+For a restricted key, grant Checkout Sessions write access and Refunds read access. Staff issue refunds separately in Stripe.
 
 New approved orders use live checkout when the switch is on. Existing sessions retain their original Stripe mode. The live webhook can continue reconciling payments and refunds if the checkout switch is turned off. Keep Stripe email receipt settings separate from the portal confirmation.
 

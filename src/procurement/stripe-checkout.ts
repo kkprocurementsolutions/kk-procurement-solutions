@@ -15,7 +15,7 @@ export function reportCheckoutConfig(live: boolean, forWebhook = false) {
   const origin = URL.parse((live ? process.env.KK_PROCUREMENT_LIVE_CHECKOUT_ORIGIN : process.env.KK_PROCUREMENT_CHECKOUT_ORIGIN) ?? "");
   const enabled = (live ? process.env.KK_PROCUREMENT_LIVE_CHECKOUT_ENABLED : process.env.KK_PROCUREMENT_TEST_CHECKOUT_ENABLED) === "true";
   if ((!enabled && !(live && forWebhook)) ||
-      !database || !stripeKey?.startsWith(live ? "sk_live_" : "sk_test_") ||
+      !database || !stripeKey || !(live ? /^(?:sk|rk)_live_/.test(stripeKey) : stripeKey.startsWith("sk_test_")) ||
       !webhookSecret?.startsWith("whsec_") ||
       !origin || origin.username || origin.password ||
       (origin.protocol !== "https:" && !(!live && origin.protocol === "http:" && ["localhost", "127.0.0.1"].includes(origin.hostname)))) return null;

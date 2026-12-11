@@ -1,27 +1,30 @@
 import "server-only";
 
-import { createClient } from "@supabase/supabase-js";
 import Stripe from "stripe";
-import { portalConfig } from "./portal-config";
+import { portalServerDatabase } from "./portal-database";
 import type { requirePortalUser } from "./portal-session";
 
 export function testCheckoutConfig() {
-  const portal = portalConfig();
-  const stripeKey = process.env.KK_STRIPE_TEST_SECRET_KEY;
-  const webhookSecret = process.env.KK_STRIPE_TEST_WEBHOOK_SECRET;
-  const databaseKey = process.env.KK_PROCUREMENT_SUPABASE_SECRET_KEY;
-  const origin = URL.parse(process.env.KK_PROCUREMENT_CHECKOUT_ORIGIN ?? "");
-  if (process.env.KK_PROCUREMENT_TEST_CHECKOUT_ENABLED !== "true" ||
-      !portal || !stripeKey?.startsWith("sk_test_") ||
-      !webhookSecret?.startsWith("whsec_") || !databaseKey || databaseKey === portal.key ||
+  return reportCheckoutConfig(false);
+}
+
+export function reportCheckoutConfig(live: boolean, forWebhook = false) {
+  const database = portalServerDatabase();
+  const stripeKey = live ? process.env.KK_STRIPE_LIVE_SECRET_KEY : process.env.KK_STRIPE_TEST_SECRET_KEY;
+  const webhookSecret = live ? process.env.KK_STRIPE_LIVE_WEBHOOK_SECRET : process.env.KK_STRIPE_TEST_WEBHOOK_SECRET;
+  const origin = URL.parse((live ? process.env.KK_PROCUREMENT_LIVE_CHECKOUT_ORIGIN : process.env.KK_PROCUREMENT_CHECKOUT_ORIGIN) ?? "");
+  const enabled = (live ? process.env.KK_PROCUREMENT_LIVE_CHECKOUT_ENABLED : process.env.KK_PROCUREMENT_TEST_CHECKOUT_ENABLED) === "true";
+  if ((!enabled && !(live && forWebhook)) ||
+      !database || !stripeKey?.startsWith(live ? "sk_live_" : "sk_test_") ||
+      !webhookSecret?.startsWith("whsec_") ||
       !origin || origin.username || origin.password ||
-      (origin.protocol !== "https:" && !(origin.protocol === "http:" && ["localhost", "127.0.0.1"].includes(origin.hostname)))) return null;
+      (origin.protocol !== "https:" && !(!live && origin.protocol === "http:" && ["localhost", "127.0.0.1"].includes(origin.hostname)))) return null;
 
   return {
     origin: origin.origin,
     stripe: new Stripe(stripeKey, { timeout: 12_000, maxNetworkRetries: 1 }),
     webhookSecret,
-    database: createClient(portal.url, databaseKey, { auth: { persistSession: false, autoRefreshToken: false } }),
+    database,
   };
 }
 

@@ -177,6 +177,11 @@ test("portal migrations isolate tenants and permit only validated draft writes",
     "insert into procurement_report_orders (organization_id, project_id, approved_scope) values ($1, $2, 'Synthetic approved scope') returning id",
     [firstOrg, projectId],
   );
+  await db.exec(await readFile(new URL("../supabase/migrations/20261210151910_report_fulfillment.sql", import.meta.url), "utf8"));
+  await assert.rejects(db.query(
+    "update procurement_report_orders set fulfillment_status = 'delivered', report_text = 'Unpaid report', report_delivered_at = now() where id = $1",
+    [orderId],
+  ), { code: "23514" });
   await asUser(first);
   assert.deepEqual((await db.query("select id, amount_cents, paid_at from procurement_report_orders")).rows, [
     { id: orderId, amount_cents: 19900, paid_at: null },
@@ -193,7 +198,54 @@ test("portal migrations isolate tenants and permit only validated draft writes",
     "update procurement_report_orders set paid_at = now(), stripe_event_id = 'evt_fixture' where id = $1 and paid_at is null", [orderId],
   )).affectedRows, 0);
 
+  await asUser(first);
+  assert.deepEqual((await db.query("select fulfillment_status, report_text from procurement_report_orders")).rows, [
+    { fulfillment_status: "queued", report_text: null },
+  ]);
+  await assert.rejects(db.query("update procurement_report_orders set fulfillment_status = 'in_progress'"), { code: "42501" });
+
+  await db.exec("reset role");
+  await db.exec(await readFile(new URL("../supabase/migrations/20261210162334_staff_report_fulfillment.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/20261210164056_paid_order_research_drafts.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/20261210175853_procurement_workflows.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/20261210184153_supplier_evidence_library.sql", import.meta.url), "utf8"));
+  await asUser(first);
+  await assert.rejects(db.query("select supplier_name from procurement_supplier_evidence"), { code: "42501" });
+  await db.exec("set role service_role");
+  const { rows: matches } = await db.query(
+    "select supplier_name from procurement_supplier_evidence where search_document @@ plainto_tsquery('simple', $1)",
+    ["golf cap Vietnam"],
+  );
+  assert.deepEqual(matches.map(({ supplier_name }) => supplier_name).sort(), ["Cap-Promo", "Huayi Hats Vietnam"]);
+  const { rows: noMatches } = await db.query(
+    "select supplier_name from procurement_supplier_evidence where search_document @@ plainto_tsquery('simple', $1)",
+    ["industrial pumps"],
+  );
+  assert.deepEqual(noMatches, []);
+
+  await db.exec("set role service_role");
+  await assert.rejects(db.query("update procurement_report_orders set research_workflow = '{}'"), { code: "23514" });
+  assert.equal((await db.query("select order_id from paid_order_research_inputs where order_id = $1", [orderId])).rows.length, 1);
+  await assert.rejects(db.query("update procurement_report_orders set research_draft = 'Draft before starting'"), { code: "23514" });
+  await assert.rejects(db.query("update procurement_report_orders set approved_scope = 'Unauthorized scope change'"), { code: "42501" });
+  await db.query("update procurement_report_orders set fulfillment_status = 'in_progress', research_draft = 'Internal research draft', research_workflow = $2 where id = $1", [orderId, JSON.stringify({ runId: "fixture" })]);
+  await assert.rejects(db.query(
+    "update procurement_report_orders set fulfillment_status = 'delivered', report_delivered_at = now() where id = $1",
+    [orderId],
+  ), { code: "23514" });
+  await db.query(
+    "update procurement_report_orders set fulfillment_status = 'delivered', report_text = $1, report_delivered_at = now(), research_draft = null, research_workflow = $3 where id = $2",
+    ["Reviewed synthetic report", orderId, JSON.stringify({ runId: "fixture", quality: { status: "approved" } })],
+  );
+  await asUser(first);
+  await assert.rejects(db.query("select research_draft, research_workflow from procurement_report_orders"), { code: "42501" });
+  await assert.rejects(db.query("select order_id from paid_order_research_inputs"), { code: "42501" });
+  assert.deepEqual((await db.query("select fulfillment_status, report_text from procurement_report_orders")).rows, [
+    { fulfillment_status: "delivered", report_text: "Reviewed synthetic report" },
+  ]);
+
   await asUser(second);
+  assert.deepEqual((await db.query("select report_text from procurement_report_orders")).rows, []);
   assert.deepEqual((await db.query("select id from procurement_projects")).rows, []);
   assert.deepEqual((await db.query("select id from procurement_report_orders")).rows, []);
   await db.exec("set role anon");

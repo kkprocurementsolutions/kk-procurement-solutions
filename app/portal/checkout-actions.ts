@@ -1,18 +1,17 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { testCheckoutProduct, testSessionId } from "@/src/procurement/checkout-event";
+import { liveCheckoutProduct, liveSessionId, testCheckoutProduct, testSessionId } from "@/src/procurement/checkout-event";
 import { isUuid } from "@/src/procurement/intake";
 import { requirePortalUser } from "@/src/procurement/portal-session";
 import { reportCurrency, reportPriceCents } from "@/src/procurement/report-pricing";
-import { findReportOrder, testCheckoutConfig } from "@/src/procurement/stripe-checkout";
+import { findReportOrder, reportCheckoutConfig } from "@/src/procurement/stripe-checkout";
 
 const checkoutWindowMs = 20 * 60 * 60 * 1000;
 
-export async function startTestCheckout(organizationId: string, draftId: string) {
-  const config = testCheckoutConfig();
-  if (!config || !isUuid(organizationId) || !isUuid(draftId)) {
-    return { error: "Test checkout is unavailable." };
+export async function startReportCheckout(organizationId: string, draftId: string) {
+  if (!isUuid(organizationId) || !isUuid(draftId)) {
+    return { error: "Checkout is unavailable." };
   }
 
   const { client } = await requirePortalUser(true);
@@ -24,9 +23,15 @@ export async function startTestCheckout(organizationId: string, draftId: string)
   const returnPath = `/portal/workspace/${organizationId}/draft/${draftId}/review`;
   if (order.paid_at) redirect(returnPath);
 
+  const live = order.stripe_session_id ? liveSessionId.test(order.stripe_session_id)
+    : process.env.KK_PROCUREMENT_LIVE_CHECKOUT_ENABLED === "true";
+  const config = reportCheckoutConfig(live);
+  if (!config) return { error: "Checkout is unavailable." };
+  const product = live ? liveCheckoutProduct : testCheckoutProduct;
+
   const deadline = Date.parse(order.approved_at) + checkoutWindowMs;
   if (!order.stripe_session_id && (!Number.isFinite(deadline) || Date.now() >= deadline)) {
-    return { error: "The test checkout window expired. Contact the project reviewer to continue." };
+    return { error: "The checkout window expired. Contact the project reviewer to continue." };
   }
 
   let paymentUrl: string;
@@ -37,25 +42,25 @@ export async function startTestCheckout(organizationId: string, draftId: string)
         mode: "payment",
         payment_method_types: ["card"],
         client_reference_id: order.id,
-        metadata: { product: testCheckoutProduct, order_id: order.id, project_id: order.project_id },
+        metadata: { product, order_id: order.id, project_id: order.project_id },
         line_items: [{
           quantity: 1,
           price_data: {
             currency: reportCurrency,
             unit_amount: reportPriceCents,
-            product_data: { name: "Supplier Discovery Report (test)" },
+            product_data: { name: live ? "Supplier Discovery Report" : "Supplier Discovery Report (test)" },
           },
         }],
         success_url: `${config.origin}${returnPath}?checkout=returned`,
         cancel_url: `${config.origin}${returnPath}`,
-      }, { idempotencyKey: `kk-sourcing-test-${order.id}` });
+      }, { idempotencyKey: `kk-sourcing-${live ? "live" : "test"}-${order.id}` });
 
     const stripeUrl = session.url ? URL.parse(session.url) : null;
-    if (session.livemode !== false || !testSessionId.test(session.id) ||
+    if (session.livemode !== live || !(live ? liveSessionId : testSessionId).test(session.id) ||
         session.client_reference_id !== order.id || session.metadata?.project_id !== order.project_id ||
-        session.metadata?.product !== testCheckoutProduct || !stripeUrl ||
+        session.metadata?.product !== product || !stripeUrl ||
         stripeUrl.origin !== "https://checkout.stripe.com" || session.status !== "open") {
-      return { error: "This test checkout is closed. Refresh for the latest payment status." };
+      return { error: "This checkout is closed. Refresh for the latest payment status." };
     }
 
     if (!order.stripe_session_id) {
@@ -72,7 +77,7 @@ export async function startTestCheckout(organizationId: string, draftId: string)
 
     paymentUrl = stripeUrl.href;
   } catch {
-    return { error: "Stripe test checkout is temporarily unavailable. Try again." };
+    return { error: "Stripe checkout is temporarily unavailable. Try again." };
   }
 
   redirect(paymentUrl);

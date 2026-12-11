@@ -106,13 +106,13 @@ export function SubmissionForm({ submit }: { submit: SaveAction }) {
   );
 }
 
-export function TestCheckoutForm({ start }: { start: (state: { error?: string }) => Promise<{ error?: string }> }) {
+export function ReportCheckoutForm({ start, live }: { live: boolean; start: (state: { error?: string }) => Promise<{ error?: string }> }) {
   const [state, action, pending] = useActionState(start, {});
   return (
     <form action={action}>
       <Feedback>{state.error}</Feedback>
       <button className={buttonStyle} disabled={pending}>
-        {pending ? "Opening Stripe…" : "Continue to test checkout"}
+        {pending ? "Opening Stripe…" : live ? "Continue to Stripe checkout" : "Continue to test checkout"}
       </button>
     </form>
   );

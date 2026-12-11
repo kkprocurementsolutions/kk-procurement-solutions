@@ -1,19 +1,25 @@
 import Link from "next/link";
 import { signOut } from "@/app/portal/actions";
 import { OrganizationForm } from "@/components/portal/forms";
+import { isFulfillmentStaff } from "@/src/procurement/fulfillment-staff";
 import { requirePortalUser } from "@/src/procurement/portal-session";
 
 export default async function WorkspacePage({ searchParams }: { searchParams: Promise<{ signout?: string }> }) {
-  const { client } = await requirePortalUser();
+  const { client, user } = await requirePortalUser();
   const { data, error } = await client.from("organizations").select("id, name").order("name");
 
   return (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-4">
         <h1 className="text-4xl font-bold tracking-tight">Your workspaces</h1>
-        <form action={signOut}>
-          <button className="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-200 hover:border-sky-400">Sign out</button>
-        </form>
+        <div className="flex items-center gap-3">
+          {isFulfillmentStaff(user.id) && (
+            <Link href="/portal/staff" className="text-sm font-semibold text-sky-300 hover:underline">Staff dashboard</Link>
+          )}
+          <form action={signOut}>
+            <button className="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-200 hover:border-sky-400">Sign out</button>
+          </form>
+        </div>
       </div>
       {(await searchParams).signout === "failed" && <p role="alert" className="mt-4 text-red-300">Sign-out failed. Try again.</p>}
       {error && <p role="alert" className="mt-4 text-red-300">Workspaces could not be loaded. Refresh to try again.</p>}

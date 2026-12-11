@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import Stripe from "stripe";
-import { paidTestSession, testCheckoutProduct } from "../src/procurement/checkout-event.ts";
+import { liveCheckoutProduct, paidReportSession, paidTestSession, testCheckoutProduct } from "../src/procurement/checkout-event.ts";
 
 const order = "00000000-0000-4000-8000-000000000001";
 const project = "00000000-0000-4000-8000-000000000002";
@@ -42,4 +42,22 @@ test("Stripe rejects edits to a signed checkout webhook body", () => {
   const header = stripe.webhooks.generateTestHeaderString({ payload, secret });
   assert.ok(paidTestSession(stripe.webhooks.constructEvent(payload, header, secret)));
   assert.throws(() => stripe.webhooks.constructEvent(payload.replace("19900", "19899"), header, secret));
+});
+
+test("live confirmation requires a paid live session for the live report", () => {
+  const liveSession = {
+    ...session,
+    id: "cs_live_fixture",
+    livemode: true,
+    metadata: { ...session.metadata, product: liveCheckoutProduct },
+  };
+  const liveEvent = { ...event(liveSession), livemode: true };
+  assert.deepEqual(paidReportSession(liveEvent, true), {
+    order, project, session: liveSession.id, event: "evt_fixture",
+  });
+  assert.equal(paidTestSession(liveEvent), null);
+  assert.equal(paidReportSession(event(), true), null);
+  assert.equal(paidReportSession({
+    ...liveEvent, data: { object: { ...liveSession, metadata: session.metadata } },
+  }, true), null);
 });

@@ -62,3 +62,97 @@ KK_PROCUREMENT_SUPABASE_SECRET_KEY=<Supabase development secret>
 ```
 
 Forward the sandbox `checkout.session.completed` event to `/api/procurement/stripe-test-webhook` using the Stripe CLI or a reachable development endpoint. Return from Stripe to the review page and refresh if payment confirmation is pending. Use a synthetic request and Stripe test card details. The order is tied to one Checkout Session. The app reuses it while open and leaves expired-session recovery to the reviewer. Payment confirmation records sandbox entitlement and leaves research execution to a later increment. [Stripe fulfillment and webhook verification](https://docs.stripe.com/checkout/fulfillment)
+
+## Report fulfillment
+
+Apply the report fulfillment migration after the sandbox checkout migration. Existing and new paid orders start at **Queued**. The review page shows progress and gives the workspace owner a private, downloadable branded PDF report when it is delivered.
+
+The sourcing operator advances the order in the KK development SQL Editor using its reviewed order ID. Start research with:
+
+```sql
+update public.procurement_report_orders
+set fulfillment_status = 'in_progress'
+where id = '<paid-order-id>'
+  and paid_at is not null
+  and fulfillment_status = 'queued'
+returning id, fulfillment_status;
+```
+
+After reviewing the finished report, publish it in the same update that sets the delivery timestamp:
+
+```sql
+update public.procurement_report_orders
+set fulfillment_status = 'delivered',
+    report_text = $report$Replace with the reviewed customer report.$report$,
+    report_delivered_at = now()
+where id = '<paid-order-id>'
+  and paid_at is not null
+  and fulfillment_status = 'in_progress'
+returning id, fulfillment_status, report_delivered_at;
+```
+
+Each update should return one row. Refresh the order review page as the owner to verify progress or delivery. Use a synthetic report in development.
+
+### Staff dashboard
+
+Apply `20261210162334_staff_report_fulfillment.sql` after the report fulfillment migration. The server uses the existing `KK_PROCUREMENT_SUPABASE_SECRET_KEY` and a separate staff allowlist. In Supabase Authentication → Users, copy the UUIDs of the confirmed accounts authorized to work across customer orders. Set their UUIDs as a comma-separated value in the server environment and reload the app.
+
+```dotenv
+KK_PROCUREMENT_STAFF_USER_IDS=<confirmed-staff-user-uuid>,<another-staff-user-uuid>
+```
+
+Staff sign in through the portal and open **Staff dashboard** from **Your workspaces**. On a paid order, select **Start work**, then paste the reviewed text and select **Publish report**. The dashboard updates the existing order and the workspace owner can read and download it from the review page. An empty allowlist disables staff access. Remove a UUID and reload the app to revoke that user’s dashboard access.
+
+### Research drafts for paid orders
+
+Apply `20261210164056_paid_order_research_drafts.sql` after the staff migration, then set `KK_PROCUREMENT_RESEARCH_DRAFTS_ENABLED=true` on the app server. For a paid queued order, **Start work and draft report** puts the order in progress and saves a staff-only draft. **Generate research draft** covers orders already in progress. The local catalog supplies preliminary enclosure leads where applicable and flags requests without matches for manual research. No external provider receives the request.
+
+Review the draft, verify citations and supplier claims, and add missing evidence before selecting **Publish report**. The customer sees the reviewed text after publication. Simultaneous start or draft requests cannot overwrite the existing draft.
+
+### Paid report review and proposed no-match policy
+
+A paid report should give the buyer a decision-ready shortlist. Include an executive recommendation, the approved requirements, research coverage and exclusions, a side-by-side supplier comparison, supporting citations and review dates, commercial inputs, risks, and an RFQ plan. For each recommended option, cite evidence that it can plausibly meet the must-have requirements and identify any mandatory item still awaiting supplier confirmation. Label quoted, published and unknown values distinctly. Never substitute an estimate for a supplier quote.
+
+The local catalog is a starting point. If it finds no matches, staff should finish the agreed research scope and record the sources checked and the reasons candidates were excluded. If an unresolved requirement is the obstacle, request clarification. Get customer approval before widening the scope or relaxing a must-have requirement.
+
+Proposed launch policy. If a reviewer confirms that there are zero viable options after completing the agreed scope, stop publication and approve a full $199 refund. Give the customer a short summary of what was checked and why no viable shortlist could be delivered. A second staff member should verify the order, original payment and amount before issuing the refund in the correct Stripe environment. Record the Stripe refund ID and status, and confirm success before telling the customer the refund completed. The existing portal has no refund action or refund status sync. [Stripe refund workflow](https://docs.stripe.com/refunds#issue-refunds)
+
+### Procurement workflows
+
+Apply `20261210175853_procurement_workflows.sql` after the research draft migration. Enable `KK_PROCUREMENT_SOURCING_WORKFLOWS_ENABLED=true` alongside `KK_PROCUREMENT_RESEARCH_DRAFTS_ENABLED=true`. Use **Run sourcing workflow** in the staff dashboard on a paid order. The four roles run in one request and store a private record on the order.
+
+- **Procurement Director** records the approved scope and intake requirements, and stops incomplete requests before discovery.
+- **Supplier Research** accepts staff-verified sources and optionally runs one bounded public web search. Configure the server-only `KK_TAVILY_API_KEY` from the Tavily dashboard. The sandbox uses one basic search per submission, capped at ten leads, and retains only result titles, links and internal verification notes. Staff enter and approve a public-only query. Customer intake, attachments and order IDs stay on the portal server. [Tavily Search API](https://docs.tavily.com/documentation/api-reference/endpoint/search)
+- **Supplier Risk** separates search leads from staff-reviewed evidence and records qualification checks for each candidate. Staff verify the legal entity, factory site, capabilities and open commercial questions.
+- **Quality Control** checks that publication still targets the current workflow, requires explicit staff review and requires a cited staff-verified source in the published text. It records the reviewer and approval time. A search-only or no-lead result needs reviewed evidence before publication.
+
+Enter one verified source per line as `Supplier | https://supplier.example/factory | Verified observation`. Adding sources and rerunning replaces the unpublished draft. With no search key, staff can run all four roles using manually verified sources. The workflow leaves supplier outreach and refunds to separate processes.
+
+### KK supplier evidence library
+
+Apply `20261210184153_supplier_evidence_library.sql`, then enable `KK_PROCUREMENT_SUPPLIER_LIBRARY_ENABLED=true` alongside the two sourcing workflow flags. The migration seeds five public golf-cap sources. In **Staff dashboard → Supplier evidence library**, search by supplier, product, capability or country and save public observations with their source URL. Saving the same URL updates the evidence, reviewer and review date. Staff access uses the existing portal allowlist. Customer workspaces cannot query the library.
+
+On a paid order, enter keywords such as `golf cap Vietnam` under **Search KK’s supplier library**. The workflow takes up to eight matches, preserves their original review dates and combines them with any evidence staff enter for that order. Staff screen the leads for the exact brief before approving publication. A search with no matches produces a review hold until staff add verified evidence. In library mode, the workflow makes no external search requests. Add only public and reusable supplier evidence. Keep customer specifications and confidential commercial terms in their respective projects.
+
+### RFQ sending and response tracking
+
+Apply `20261210193525_procurement_rfq_tracking.sql` and set `KK_PROCUREMENT_RFQ_ENABLED=true` with `KK_PROCUREMENT_RFQ_SEND_MODE=sandbox`. On a delivered order with Quality Control approval, select a cited supplier, fill in the supplier-facing brief and verified recipient, and save the draft. Approve that saved revision and explicitly choose **Simulate send**. Sandbox mode records the send and enables manual response entry without contacting a supplier.
+
+Live mode requires a live paid order, `KK_PROCUREMENT_RFQ_SEND_MODE=live`, a verified `KK_PROCUREMENT_RFQ_FROM` sender, a monitored `KK_PROCUREMENT_RFQ_REPLY_TO` address, and the server-side `RESEND_API_KEY`. Staff record replies from that mailbox on the RFQ. The send action claims the approved record before dispatch and uses the RFQ ID as its provider idempotency key. Check the email provider for any record that remains in sending or send review before taking further delivery action. [Resend idempotency](https://resend.com/changelog/idempotency-keys)
+
+### Live Supplier Discovery Report checkout
+
+Deploy the portal and apply the live report checkout migration before enabling live orders. In the dedicated KK Procurement Solutions Stripe account, add a **live** webhook for the deployed HTTPS portal at `/api/procurement/stripe-live-webhook`. Select `checkout.session.completed`, `refund.created`, `refund.updated`, `refund.failed`, and `charge.refunded`.
+
+Set these server-only variables in the production host. Enable the checkout switch after verifying the webhook configuration and publishing the customer terms.
+
+```text
+KK_PROCUREMENT_LIVE_CHECKOUT_ORIGIN=https://<deployed-portal-host>
+KK_STRIPE_LIVE_SECRET_KEY=<KK live Stripe secret key>
+KK_STRIPE_LIVE_WEBHOOK_SECRET=<live endpoint signing secret>
+KK_PROCUREMENT_LIVE_CHECKOUT_ENABLED=true
+```
+
+New approved orders use live checkout when the switch is on. Existing sessions retain their original Stripe mode. The live webhook can continue reconciling payments and refunds if the checkout switch is turned off. Keep Stripe email receipt settings separate from the portal confirmation.
+
+To refund an order manually, open its payment in Stripe and issue the refund there. After Stripe delivers the event, the customer can refresh their order to see a pending or confirmed refund. A full refund closes report delivery and disables further PDF downloads. A confirmed partial refund displays the refunded amount and preserves access to any delivered report. The sandbox follows the same rules on the test endpoint when a refund originates in Stripe.

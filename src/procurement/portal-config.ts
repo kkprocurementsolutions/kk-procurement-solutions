@@ -12,3 +12,15 @@ export function submissionEnabled() {
 export function attachmentsEnabled() {
   return process.env.KK_PROCUREMENT_ATTACHMENTS_ENABLED === "true";
 }
+
+export function researchDraftsEnabled() {
+  return process.env.KK_PROCUREMENT_RESEARCH_DRAFTS_ENABLED === "true";
+}
+
+export function sourcingWorkflowsEnabled() {
+  return researchDraftsEnabled() && process.env.KK_PROCUREMENT_SOURCING_WORKFLOWS_ENABLED === "true";
+}
+
+export function supplierLibraryEnabled() {
+  return sourcingWorkflowsEnabled() && process.env.KK_PROCUREMENT_SUPPLIER_LIBRARY_ENABLED === "true";
+}

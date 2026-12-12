@@ -45,6 +45,12 @@ export default function Footer() {
 
             <ul className="mt-5 space-y-3 text-sm text-slate-300">
               <li>
+                <Link href="/supplier-discovery" className="hover:text-blue-400">Supplier Discovery Report</Link>
+              </li>
+              <li>
+                <Link href="/portal" prefetch={false} className="hover:text-blue-400">Client Login</Link>
+              </li>
+              <li>
                 <Link href="/services" className="hover:text-blue-400">
                   Services
                 </Link>

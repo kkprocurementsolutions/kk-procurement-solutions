@@ -38,6 +38,12 @@ export default function PrivacyPolicyPage() {
       {/* Policy Content */}
       <section className="px-6 pb-24 md:px-12 lg:px-20">
         <div className="mx-auto max-w-5xl space-y-12 text-slate-300">
+          <div className="space-y-4 leading-7">
+            <h2 className="text-2xl font-bold text-white">Customer portal and sourcing requests</h2>
+            <p>We use your email, optional username and sign-in records to manage access to your workspace. Supabase provides authentication, database and file storage services. We use company details, briefs, attachments and messages to review scope, research suppliers and deliver reports.</p>
+            <p>Authorized staff review submitted requests and manage orders. We may use AI-assisted research with relevant product requirements. Only upload information you have permission to share. Supplier outreach requires a separate agreement.</p>
+            <p>When you pay, Stripe processes payment information. We use transaction references, amounts and payment or refund status to reconcile orders and manage report access. Please keep payment card details out of briefs and attachments.</p>
+          </div>
           {/* Information We Collect */}
           <div>
             <h2 className="text-2xl font-bold text-white">
@@ -254,7 +260,7 @@ export default function PrivacyPolicyPage() {
           {/* Children */}
           <div>
             <h2 className="text-2xl font-bold text-white">
-              Children's Privacy
+              Children’s Privacy
             </h2>
 
             <p className="mt-4 leading-8">

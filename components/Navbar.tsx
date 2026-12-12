@@ -7,13 +7,9 @@ import { useState } from "react";
 const navLinks = [
   { name: "Home", href: "/" },
   { name: "Services", href: "/services" },
-  { name: "AI Procurement", href: "/ai-procurement" },
-  {
-    name: "Outsourced Procurement",
-    href: "/managed-sourcing-partnerships",
-  },
+  { name: "Supplier Discovery", href: "/supplier-discovery" },
   { name: "Industries", href: "/industries" },
-  { name: "Tools", href: "/tools" },
+  { name: "Resources", href: "/tools" },
   { name: "About", href: "/about" },
   { name: "Contact", href: "/contact" },
 ];
@@ -53,7 +49,7 @@ export default function Navbar() {
         {/* Desktop navigation */}
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-4 xl:flex xl:gap-5"
+          className="hidden items-center gap-4 xl:flex xl:gap-4"
         >
           {navLinks.map((link) => (
             <Link
@@ -71,10 +67,10 @@ export default function Navbar() {
           ))}
 
           <Link
-            href="/contact"
-            className="whitespace-nowrap rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-400"
+            href="/portal" prefetch={false}
+            className="whitespace-nowrap rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
           >
-            Discuss Your Sourcing Needs
+            Client Login
           </Link>
         </nav>
 
@@ -97,7 +93,7 @@ export default function Navbar() {
         <nav
           id="mobile-navigation"
           aria-label="Mobile navigation"
-          className="border-t border-slate-800 bg-slate-950 xl:hidden"
+          className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-slate-800 bg-slate-950 xl:hidden"
         >
           <div className="flex flex-col px-6 py-5">
             {navLinks.map((link) => (
@@ -117,11 +113,11 @@ export default function Navbar() {
             ))}
 
             <Link
-              href="/contact"
-              className="mt-5 rounded-xl bg-blue-500 px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-blue-400"
+              href="/portal" prefetch={false}
+              className="mt-5 rounded-xl bg-blue-600 px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-blue-700"
               onClick={() => setMobileMenuOpen(false)}
             >
-              Discuss Your Sourcing Needs
+              Client Login
             </Link>
           </div>
         </nav>

@@ -29,6 +29,13 @@ export default function ToolsPage() {
             evaluate supplier costs and make informed
             purchasing decisions.
           </p>
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 font-medium">
+            <Link href="/tools/landed-cost-calculator" className="text-sky-300 underline underline-offset-4">Landed cost calculator</Link>
+            <Link href="/blog" className="text-sky-300 underline underline-offset-4">Procurement articles</Link>
+            <Link href="/how-it-works" className="text-sky-300 underline underline-offset-4">How supplier discovery works</Link>
+            <Link href="/pricing" className="text-sky-300 underline underline-offset-4">Report pricing</Link>
+            <a href="/samples/kk-sourcing-report-golf-caps.pdf" className="text-sky-300 underline underline-offset-4">Sample report (PDF)</a>
+          </div>
         </div>
       </section>
 

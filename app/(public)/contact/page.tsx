@@ -1,5 +1,7 @@
 "use client";
 
+import { reportPriceLabel } from "@/src/procurement/report-pricing";
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
@@ -100,6 +102,10 @@ export default function ContactPage() {
             competitive quotations, or ongoing procurement support,
             tell us about your business and the challenge you&apos;re facing.
           </p>
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 font-medium">
+            <Link href="/supplier-discovery" className="text-sky-300 underline underline-offset-4">Looking for the {reportPriceLabel} report? Start here →</Link>
+            <Link href="/portal" className="text-sky-300 underline underline-offset-4">Existing client? Sign in</Link>
+          </div>
         </div>
       </section>
 

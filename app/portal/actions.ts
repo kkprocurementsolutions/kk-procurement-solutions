@@ -1,5 +1,6 @@
 "use server";
 
+import { passwordIssue } from "@/src/procurement/login";
 import { redirect } from "next/navigation";
 import { isUuid, readIntake } from "@/src/procurement/intake";
 import { submissionEnabled } from "@/src/procurement/portal-config";
@@ -33,8 +34,24 @@ export async function verifyCode(_: AuthState, form: FormData): Promise<AuthStat
     return { error: "Enter the code from your email." };
   }
 
-  const { error } = await client.auth.verifyOtp({ email, token, type: "email" });
+  const setup = form.get("setup") === "password";
+  const password = String(form.get("password") ?? "");
+  if (setup) {
+    const issue = passwordIssue(password, String(form.get("confirm") ?? ""));
+    if (issue) return {error:issue};
+    const {data:{user}} = await client.auth.getUser();
+    if (user && user.email?.toLowerCase() !== email.toLowerCase()) return {error:"Use the email of the signed-in account."};
+  }
+  const { data, error } = await client.auth.verifyOtp({ email, token, type: "email" });
   if (error) return { error: "The code is invalid or expired. Try again or request a new code." };
+  if (setup) {
+    if (!data.session || !data.user?.email_confirmed_at || data.user.email?.toLowerCase() !== email.toLowerCase()) {
+      return {error:"Email verification failed. Request a new code."};
+    }
+    const result = await client.auth.updateUser({password});
+    if (result.error) redirect("/portal/account?saved=failed");
+    redirect("/portal/account?saved=password");
+  }
   redirect("/portal/workspace");
 }
 

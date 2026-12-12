@@ -12,10 +12,11 @@ export default async function WorkspacePage({ searchParams }: { searchParams: Pr
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-4">
         <h1 className="text-4xl font-bold tracking-tight">Your workspaces</h1>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {isFulfillmentStaff(user.id) && (
             <Link href="/portal/staff" className="text-sm font-semibold text-sky-300 hover:underline">Staff dashboard</Link>
           )}
+          <Link href="/portal/account" className="text-sm font-semibold text-sky-300 hover:underline">Sign-in settings</Link>
           <form action={signOut}>
             <button className="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-200 hover:border-sky-400">Sign out</button>
           </form>

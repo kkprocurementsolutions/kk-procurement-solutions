@@ -160,3 +160,13 @@ For a restricted key, grant Checkout Sessions write access and Refunds read acce
 New approved orders use live checkout when the switch is on. Existing sessions retain their original Stripe mode. The live webhook can continue reconciling payments and refunds if the checkout switch is turned off. Keep Stripe email receipt settings separate from the portal confirmation.
 
 To refund an order manually, open its payment in Stripe and issue the refund there. After Stripe delivers the event, the customer can refresh their order to see a pending or confirmed refund. A full refund closes report delivery and disables further PDF downloads. A confirmed partial refund displays the refunded amount and preserves access to any delivered report. The sandbox follows the same rules on the test endpoint when a refund originates in Stripe.
+
+## Email or username sign-in
+
+Apply `20261212170000_portal_login.sql` after the intake review migration. Supabase Auth owns password storage and session cookies remain HTTP-only. Keep the numeric code in both email templates. Account IDs, workspace ownership, and the staff allowlist remain unchanged.
+
+- New customers verify their work email and set a password at `/portal?mode=signup`.
+- Existing customers can set or reset their password at `/portal?mode=reset` with a fresh email code. Passwordless sign-in remains available at `/portal?mode=code`.
+- Signed-in users can open **Sign-in settings** at `/portal/account` to choose a permanent optional username or change their password with email verification.
+- The server resolves names to confirmed account emails. Email and username share ten password attempts per account in five minutes, including successful attempts. This limit applies to portal requests. Keep Supabase's own Auth protections enabled. Email code access remains available when throttled.
+- Verify both password identifiers and code recovery with an owner-controlled test inbox. Never use production staff credentials for automated testing. Staff MFA is a separate rollout.

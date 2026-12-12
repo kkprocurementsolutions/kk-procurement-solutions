@@ -11,15 +11,15 @@ function Feedback({ children }: { children?: ReactNode }) {
   return children ? <p role="alert" className="mt-3 text-sm text-red-300">{children}</p> : null;
 }
 
-export function EmailForm({ mode }: { mode: "signin" | "signup" }) {
+export function EmailForm({ mode, accountEmail }: { mode: "signin" | "signup" | "reset"; accountEmail?: string }) {
   const [state, action, pending] = useActionState(sendCode, {});
-  if (state.email) return <CodeForm email={state.email} />;
+  if (state.email) return <CodeForm email={state.email} setup={mode !== "signin"} />;
 
   return (
     <form action={action} className="mt-6 max-w-sm">
       <input type="hidden" name="mode" value={mode} />
       <label className="block">Work email
-        <input name="email" className={inputStyle} type="email" autoComplete="email" maxLength={254} required />
+        <input name="email" defaultValue={accountEmail} readOnly={!!accountEmail} className={inputStyle} type="email" autoComplete="email" maxLength={254} required />
       </label>
       <Feedback>{state.error}</Feedback>
       <button className={buttonStyle} disabled={pending}>Email me a code</button>
@@ -27,18 +27,28 @@ export function EmailForm({ mode }: { mode: "signin" | "signup" }) {
   );
 }
 
-function CodeForm({ email }: { email: string }) {
+function CodeForm({ email, setup }: { email: string; setup: boolean }) {
   const [state, action, pending] = useActionState(verifyCode, {});
 
   return (
     <form action={action} className="mt-6 max-w-sm">
       <p className="mb-4 text-sm text-slate-300">If this address can sign in, a code will arrive at {email}.</p>
-      <input type="hidden" name="email" value={email} />
+      <input type="email" className="sr-only" readOnly tabIndex={-1} autoComplete="username" name="email" value={email} />
       <label className="block">Email code
         <input name="code" className={inputStyle} inputMode="numeric" pattern="[0-9]{6,10}" autoComplete="one-time-code" required />
       </label>
+      {setup && <>
+        <input type="hidden" name="setup" value="password" />
+        <label className="mt-4 block">New password
+          <input className={inputStyle} type="password" name="password" required minLength={12} maxLength={72} autoComplete="new-password" />
+        </label>
+        <p className="mt-1 text-sm text-slate-300">Use at least 12 characters. Maximum 72 bytes.</p>
+        <label className="mt-4 block">Confirm password
+          <input className={inputStyle} type="password" name="confirm" required minLength={12} maxLength={72} autoComplete="new-password" />
+        </label>
+      </>}
       <Feedback>{state.error}</Feedback>
-      <button className={buttonStyle} disabled={pending}>Verify code</button>
+      <button className={buttonStyle} disabled={pending}>{setup ? "Verify and save password" : "Verify code"}</button>
       <a className="ml-4 text-sm text-blue-300 underline" href="">Start again</a>
     </form>
   );

@@ -1,5 +1,7 @@
 # Customer portal development
 
+See [manual launch and unpaid approval](manual-launch.md) for the operator procedure.
+
 The portal is disabled until explicitly enabled in its deployment environment.
 
 ## Local Supabase
@@ -115,7 +117,7 @@ A paid report should give the buyer a decision-ready shortlist. Include an execu
 
 The local catalog is a starting point. If it finds no matches, staff should finish the agreed research scope and record the sources checked and the reasons candidates were excluded. If an unresolved requirement is the obstacle, request clarification. Get customer approval before widening the scope or relaxing a must-have requirement.
 
-Proposed launch policy. If a reviewer confirms that there are zero viable options after completing the agreed scope, stop publication and approve a full $199 refund. Give the customer a short summary of what was checked and why no viable shortlist could be delivered. A second staff member should verify the order, original payment and amount before issuing the refund in the correct Stripe environment. Record the Stripe refund ID and status, and confirm success before telling the customer the refund completed. The existing portal has no refund action or refund status sync. [Stripe refund workflow](https://docs.stripe.com/refunds#issue-refunds)
+Proposed launch policy. If a reviewer confirms that there are zero viable options after completing the agreed scope, stop publication and approve a full $199 refund. Give the customer a short summary of what was checked and why no viable shortlist could be delivered. A second staff member should verify the order, original payment and amount before issuing the refund in the correct Stripe environment. Record the Stripe refund ID and status, and confirm success before telling the customer the refund completed. Staff issue live refunds in Stripe. The webhook synchronizes refund status. [Stripe refund workflow](https://docs.stripe.com/refunds#issue-refunds)
 
 ### Procurement workflows
 

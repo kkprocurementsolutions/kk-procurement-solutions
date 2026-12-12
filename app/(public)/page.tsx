@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   },
 };
 
+import { reportPriceLabel } from "@/src/procurement/report-pricing";
 import Link from "next/link";
 
 const services = [
@@ -65,7 +66,7 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-slate-950 text-white">
       {/* Hero */}
-      <section className="px-6 py-24 md:px-12 md:py-28 lg:px-20">
+      <section className="px-6 py-16 md:px-12 md:py-20 lg:px-20">
         <div className="mx-auto max-w-6xl">
           <p className="mb-4 text-sm font-semibold uppercase tracking-[0.25em] text-blue-400">
             KK Procurement Solutions
@@ -76,31 +77,16 @@ export default function Home() {
           </h1>
 
           <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
-            Strategic sourcing and outsourced procurement services for small
-            and mid-sized manufacturers and product companies. Whether you
-            need help finding a supplier, negotiating better pricing, or
-            managing ongoing sourcing activities, we provide practical
-            procurement support tailored to your business.
+            From a single supplier search to ongoing procurement support, our team helps manufacturers and product companies compare options, negotiate pricing and manage suppliers. We use AI-assisted research and review the evidence behind each recommendation.
           </p>
-
-          <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-            <Link
-              href="/contact"
-              className="rounded-xl bg-blue-500 px-6 py-3 text-center font-semibold text-white transition hover:bg-blue-400"
-            >
-              Discuss Your Sourcing Needs
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <Link href="/supplier-discovery" className="rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700">
+              Explore the {reportPriceLabel} Supplier Discovery Report
             </Link>
-            <Link
-              href="/services"
-              className="rounded-xl border border-slate-700 px-6 py-3 text-center font-semibold text-white transition hover:bg-slate-900"
-            >
-              Explore Our Services
-            </Link>
+            <a href="/samples/kk-sourcing-report-golf-caps.pdf" className="rounded-xl border border-slate-600 px-5 py-3 font-semibold hover:border-sky-400">View sample PDF</a>
           </div>
-
-          <p className="mt-5 text-sm text-slate-400">
-            One-time projects or ongoing partnerships. Start with a
-            conversation about your purchasing needs.
+          <p className="mt-5 text-slate-300">
+            Need help with a larger project? <Link href="/contact" className="text-sky-300 underline">Talk to our team</Link>
           </p>
         </div>
       </section>
@@ -117,7 +103,14 @@ export default function Home() {
             </h2>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="flex flex-col rounded-2xl border border-sky-500/60 bg-gradient-to-br from-blue-950 to-slate-900 p-8">
+              <p className="text-sm font-semibold uppercase tracking-wider text-sky-300">{reportPriceLabel} one time</p>
+              <h3 className="mt-4 text-2xl font-bold">Supplier Discovery Report</h3>
+              <p className="mt-4 leading-7 text-slate-300">Need a shortlist for one product? Get a staff-reviewed PDF with supplier fit, risks, dated sources and questions to verify.</p>
+              <p className="mt-6 flex-1 leading-7 text-slate-300">Allow 5–10 days after scope approval and payment. Outreach and quotes require a separate agreement.</p>
+              <Link href="/supplier-discovery" className="mt-6 font-semibold text-sky-300 hover:underline">See what’s included →</Link>
+            </div>
             <div className="flex flex-col rounded-2xl border border-slate-800 bg-slate-900 p-8">
               <p className="text-sm font-semibold uppercase tracking-wider text-blue-400">
                 Project-Based Support
@@ -403,7 +396,7 @@ export default function Home() {
       <section className="px-6 pb-24 pt-6 md:px-12 lg:px-20">
         <div className="mx-auto max-w-5xl rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 to-slate-950 p-10 text-center md:p-14">
           <p className="text-sm font-semibold uppercase tracking-[0.25em] text-blue-400">
-            Let's Talk Sourcing
+            Let’s Talk Sourcing
           </p>
 
           <h2 className="mt-4 text-3xl font-bold md:text-4xl">
@@ -411,8 +404,8 @@ export default function Home() {
           </h2>
 
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-slate-300">
-            Tell us what you buy, how you currently source it, and where you're
-            experiencing challenges. We'll discuss potential opportunities to
+            Tell us what you buy, how you currently source it, and where you’re
+            experiencing challenges. We’ll discuss potential opportunities to
             improve cost, sourcing, or supplier risk.
           </p>
 

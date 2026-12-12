@@ -1,3 +1,5 @@
+import { reportPriceLabel } from "@/src/procurement/report-pricing";
+
 export default function TermsOfServicePage() {
   return (
     <main className="min-h-screen bg-slate-950 text-white">
@@ -18,16 +20,20 @@ export default function TermsOfServicePage() {
             conditions.
           </p>
 
-          <p className="mt-4 text-sm text-slate-400">
-            Effective Date: [Insert Launch Date]
-          </p>
         </div>
       </section>
 
       {/* Terms Content */}
       <section className="px-6 pb-24 md:px-12 lg:px-20">
         <div className="mx-auto max-w-5xl space-y-12 text-slate-300">
-          {/* Section */}
+          <div className="space-y-4 leading-7">
+            <h2 className="text-2xl font-bold text-white">Supplier Discovery Report</h2>
+            <p>Submitting a brief is free. We review the requirements with you before payment. The one-time fee is {reportPriceLabel} USD per approved brief. We estimate delivery through your private portal within 5–10 days after scope approval and payment.</p>
+            <p>We provide a staff-reviewed PDF with supplier leads, dated sources, fit and risk notes, evidence gaps and recommended next steps. Supplier outreach, quotations, samples, audits and negotiations require a separate agreement.</p>
+            <p>A viable lead has evidence indicating that it appears to meet the agreed must-haves. We flag unknowns. You remain responsible for supplier verification and purchasing decisions.</p>
+            <p>If we complete the agreed search and find zero viable leads, we refund the full fee to the original payment method. Incomplete requirements or a lack of matches in our internal library alone do not establish that outcome.</p>
+            <p>Full refunds end portal downloads for that report. Partial refunds preserve access to delivered reports. For questions, email sourcing@kk-procurement-solutions.com with your request reference.</p>
+          </div>
           <div>
             <h2 className="text-2xl font-bold text-white">
               Acceptance of Terms
@@ -54,7 +60,7 @@ export default function TermsOfServicePage() {
             </p>
 
             <p className="mt-4 leading-8">
-              Specific deliverables, fees, timelines, and scope will be defined
+              For custom engagements, deliverables, fees, timelines, and scope will be defined
               separately through individual client agreements or proposals.
             </p>
           </div>
@@ -132,7 +138,7 @@ export default function TermsOfServicePage() {
             </h2>
 
             <p className="mt-4 leading-8">
-              Payment structures, fees, retainers, or project-based pricing will
+              For custom engagements, payment structures, fees, retainers, or project-based pricing will
               be outlined in individual proposals or service agreements.
             </p>
 

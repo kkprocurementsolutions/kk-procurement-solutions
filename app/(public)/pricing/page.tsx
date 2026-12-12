@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { reportPriceLabel } from "@/src/procurement/report-pricing";
+import ReportNotice from "@/components/ReportNotice";
 
 export const metadata: Metadata = {
   title: "Supplier Discovery Pricing",
-  description: "See planned pricing for the KK Procurement Solutions supplier discovery report.",
+  description: "See one-time pricing for the KK Procurement Solutions supplier discovery report.",
   alternates: { canonical: "/pricing" },
 };
 
@@ -15,9 +16,11 @@ export default function PricingPage() {
       <div className="mt-8 max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-7">
         <h2 className="text-xl font-semibold">Supplier Discovery Report</h2>
         <p className="mt-3 text-3xl font-bold">{reportPriceLabel}</p>
-        <p className="mt-2 text-sm text-slate-300">Proposed one-time pricing. Checkout will open after the pilot.</p>
-        <p className="mt-5 text-slate-300">Includes an evidence-linked shortlist, fit factors and verification questions for one sourcing request.</p>
-        <Link href="/contact" className="mt-6 inline-block text-blue-300 underline">Ask about the pilot</Link>
+        <p className="mt-2 text-sm text-slate-300">One payment per approved brief. No subscription.</p>
+        <p className="mt-5 text-slate-300">Get a staff-reviewed PDF with a shortlist, fit and risk notes, dated sources, evidence gaps and next steps. Estimated delivery is 5–10 days after approval and payment.</p>
+        <p className="mt-4 text-slate-300">If we complete the agreed search and find no viable supplier leads, we refund the entire fee. Outreach, quotes, samples, audits and negotiation require a separate agreement.</p>
+        <ReportNotice />
+        <Link href="/supplier-discovery" className="mt-6 inline-block text-blue-300 underline">Explore the report and sample PDF</Link>
       </div>
     </section>
   );

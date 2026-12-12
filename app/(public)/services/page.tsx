@@ -1,3 +1,4 @@
+import { reportPriceLabel } from "@/src/procurement/report-pricing";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -102,6 +103,12 @@ export default function ServicesPage() {
           <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
             KK Procurement Solutions provides practical procurement consulting services for manufacturers, importers, and growing businesses. We help identify supplier cost reduction opportunities, manage competitive sourcing events, negotiate stronger commercial terms, and develop domestic and international sourcing strategies.
           </p>
+          <p className="mt-6 max-w-3xl leading-7 text-slate-300">For a shortlist and evidence review, start with the fixed-price report. Supplier outreach, quotes, samples, audits and negotiation are separate services.</p>
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 font-medium">
+            <Link href="/supplier-discovery" className="text-sky-300 underline underline-offset-4">Supplier Discovery Report · {reportPriceLabel}</Link>
+            <Link href="/managed-sourcing-partnerships" className="text-sky-300 underline underline-offset-4">Outsourced procurement</Link>
+            <Link href="/ai-procurement" className="text-sky-300 underline underline-offset-4">AI-assisted sourcing</Link>
+          </div>
         </div>
       </section>
 

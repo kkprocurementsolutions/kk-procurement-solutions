@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { reportPriceLabel } from "@/src/procurement/report-pricing";
+import ReportNotice from "@/components/ReportNotice";
 
 export const metadata: Metadata = {
   title: "Supplier Discovery Report | $199 Sourcing Report",
@@ -21,7 +22,7 @@ const deliverables = [
 
 const steps = [
   { title: "Submit your brief", description: "Tell us what you need made, the order quantities, where it needs to go, and any requirements suppliers must meet." },
-  { title: "Review the scope, then pay", description: `We review your request and ask for clarification if needed. Once the scope is approved, you can pay the one-time ${reportPriceLabel} fee in the portal.` },
+  { title: "Review the scope, then pay", description: `We review your request and ask for clarification if needed. When checkout is available, scope approval lets you pay the one-time ${reportPriceLabel} fee in the portal.` },
   { title: "Download your report", description: "We research the agreed scope, review the findings, and publish your PDF in the customer portal." },
 ];
 
@@ -31,7 +32,8 @@ export default function SupplierDiscoveryPage() {
       <section className="border-b border-slate-800 bg-slate-950">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 py-16 md:px-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-24">
           <div>
-            <h1 className="max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-6xl">Supplier Discovery Report</h1>
+            <p className="mb-4 font-semibold tracking-wide text-sky-300">Supplier Discovery Report</p>
+            <h1 className="max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-6xl">Find manufacturers that fit your requirements.</h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-300">
               Get a staff-reviewed shortlist of manufacturers for your product. See why each supplier made the list, what the sources support, and what to verify before you spend money on samples.
             </p>
@@ -39,10 +41,10 @@ export default function SupplierDiscoveryPage() {
               <strong className="mr-2 text-3xl font-bold text-white">{reportPriceLabel}</strong> one-time per approved brief
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-4">
-              <Link href={intake} prefetch={false} className={primaryButton}>Request a {reportPriceLabel} Sourcing Report</Link>
+              <Link href={intake} prefetch={false} className={primaryButton}>Submit a sourcing brief</Link>
               <a href={samplePdf} className="rounded-lg border border-slate-600 px-5 py-3 font-semibold text-slate-100 hover:border-sky-400">View sample PDF</a>
             </div>
-            <p className="mt-4 text-sm text-slate-300">Submit your brief for review before you pay.</p>
+            <ReportNotice />
           </div>
 
           <aside aria-labelledby="sample-title" className="overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 shadow-xl shadow-black/25">
@@ -100,7 +102,8 @@ export default function SupplierDiscoveryPage() {
             <dd className="mt-2 leading-relaxed text-slate-300">If we complete the agreed search and find no supplier with evidence that it appears to meet your must-have requirements, we’ll refund the full {reportPriceLabel} to your original payment method.</dd>
           </div>
         </dl>
-        <Link href={intake} prefetch={false} className={`mt-8 ${primaryButton}`}>Request a {reportPriceLabel} Sourcing Report</Link>
+        <Link href={intake} prefetch={false} className={`mt-8 ${primaryButton}`}>Submit a sourcing brief</Link>
+        <p className="mt-4 text-sm text-slate-300">Review our <Link className="underline" href="/terms-of-service">terms</Link> and <Link className="underline" href="/privacy-policy">privacy policy</Link> before submitting.</p>
       </section>
     </>
   );

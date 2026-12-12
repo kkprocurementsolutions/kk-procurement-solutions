@@ -1,5 +1,6 @@
 import { startReportCheckout } from "@/app/portal/checkout-actions";
-import { reportPriceLabel } from "@/src/procurement/report-pricing";
+import { ReviewStatus } from "./intake-review";
+import { checkoutExpired, checkoutWindowMs, reportPriceLabel } from "@/src/procurement/report-pricing";
 import type { requirePortalUser } from "@/src/procurement/portal-session";
 import { findReportOrder, reportCheckoutConfig } from "@/src/procurement/stripe-checkout";
 import { findReportFulfillment } from "@/src/procurement/report-fulfillment";
@@ -11,22 +12,25 @@ export async function ReportCheckout({ client, organizationId, draftId, returned
   draftId: string;
   returned: boolean;
 }) {
-  const { data: order, error } = await findReportOrder(client, organizationId, draftId);
+  const { data: order, error, projectId } = await findReportOrder(client, organizationId, draftId);
 
   const live = order?.stripe_session_id ? order.stripe_session_id.startsWith("cs_live_")
     : process.env.KK_PROCUREMENT_LIVE_CHECKOUT_ENABLED === "true";
   const checkoutEnabled = Boolean(reportCheckoutConfig(live));
 
-  if (!checkoutEnabled && !order?.paid_at) return null;
+  const history = !order && projectId && !error
+    ? await client.from("intake_messages").select("revision,kind,body").eq("project_id", projectId).order("revision")
+    : null;
+  const expired = order && !order.stripe_session_id && checkoutExpired(Date.parse(order.approved_at) + checkoutWindowMs);
 
   return (
     <section aria-labelledby="report-checkout" className="mt-7 rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-7">
       <h2 id="report-checkout" className="text-lg font-semibold">Supplier Discovery Report</h2>
-      {error && <p role="alert" className="mt-2 text-sm text-amber-200">Checkout status couldn’t be loaded. Refresh to try again.</p>}
-      {!order && !error && <p className="mt-2 text-sm text-slate-300">Your request is awaiting scope approval. Checkout opens after review.</p>}
+      {(error || !projectId || history?.error) && <p role="alert" className="mt-2 text-sm text-amber-200">Checkout status couldn’t be loaded. Refresh to try again.</p>}
+      {!order && projectId && history?.data && <ReviewStatus project={projectId} messages={history.data} />}
       {order && (
         <>
-          <p className="mt-2 text-sm text-slate-300">{reportPriceLabel} one-time{live ? "" : " · Stripe sandbox"}</p>
+          <p className="mt-2 text-sm text-slate-300">{reportPriceLabel} one-time{live || (!checkoutEnabled && !order.stripe_session_id) ? "" : " · Stripe sandbox"}</p>
           <h3 className="mt-4 text-sm font-semibold">Approved scope</h3>
           <p className="mt-1 break-words whitespace-pre-wrap text-sm text-slate-300">{order.approved_scope}</p>
           {order.paid_at ? (
@@ -38,6 +42,8 @@ export async function ReportCheckout({ client, organizationId, draftId, returned
                 downloadUrl={`/portal/workspace/${organizationId}/draft/${draftId}/report`}
               />
             </>
+          ) : expired || !checkoutEnabled ? (
+            <p role="status" className="mt-4 text-sm text-sky-200">{expired ? "The checkout window has expired. Contact KK to review your scope." : "Scope approved. Checkout is currently unavailable. No payment has been confirmed."}</p>
           ) : (
             <>
               {returned && <p role="status" className="mt-4 text-sm text-sky-300">Waiting for Stripe to confirm payment. Refresh to check again.</p>}

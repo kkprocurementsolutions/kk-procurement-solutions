@@ -35,9 +35,10 @@ export async function findReportOrder(
 ) {
   const { data: project, error: projectError } = await client.from("procurement_projects").select("id")
     .eq("organization_id", organizationId).eq("request_id", draftId).maybeSingle();
-  if (!project || projectError) return { data: null, error: projectError };
+  if (!project || projectError) return { data: null, error: projectError, projectId: null };
 
-  return client.from("procurement_report_orders")
+  const result = await client.from("procurement_report_orders")
     .select("id,project_id,approved_scope,approved_at,amount_cents,currency,paid_at,stripe_session_id")
     .eq("organization_id", organizationId).eq("project_id", project.id).maybeSingle();
+  return { data: result.data, error: result.error, projectId: project.id as string };
 }

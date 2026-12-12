@@ -4,10 +4,8 @@ import { redirect } from "next/navigation";
 import { liveCheckoutProduct, liveSessionId, testCheckoutProduct, testSessionId } from "@/src/procurement/checkout-event";
 import { isUuid } from "@/src/procurement/intake";
 import { requirePortalUser } from "@/src/procurement/portal-session";
-import { reportCurrency, reportPriceCents } from "@/src/procurement/report-pricing";
+import { checkoutExpired, checkoutWindowMs, reportCurrency, reportPriceCents } from "@/src/procurement/report-pricing";
 import { findReportOrder, reportCheckoutConfig } from "@/src/procurement/stripe-checkout";
-
-const checkoutWindowMs = 20 * 60 * 60 * 1000;
 
 export async function startReportCheckout(organizationId: string, draftId: string) {
   if (!isUuid(organizationId) || !isUuid(draftId)) {
@@ -30,7 +28,7 @@ export async function startReportCheckout(organizationId: string, draftId: strin
   const product = live ? liveCheckoutProduct : testCheckoutProduct;
 
   const deadline = Date.parse(order.approved_at) + checkoutWindowMs;
-  if (!order.stripe_session_id && (!Number.isFinite(deadline) || Date.now() >= deadline)) {
+  if (!order.stripe_session_id && checkoutExpired(deadline)) {
     return { error: "The checkout window expired. Contact the project reviewer to continue." };
   }
 

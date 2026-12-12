@@ -173,6 +173,45 @@ test("portal migrations isolate tenants and permit only validated draft writes",
   ), { code: "42501" });
 
   await db.exec("reset role");
+  // Exercise the queue against the same submitted fixture, then restore it for fulfillment tests.
+  await db.exec("begin");
+  await db.exec(await readFile(new URL("../supabase/migrations/20261210151910_report_fulfillment.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/20261210162334_staff_report_fulfillment.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/20261210164056_paid_order_research_drafts.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/20261210175853_procurement_workflows.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/20261210184153_supplier_evidence_library.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/20261210193525_procurement_rfq_tracking.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/20261211150611_sandbox_report_refund.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/20261211152104_live_report_checkout.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/20261212120000_intake_review.sql", import.meta.url), "utf8"));
+  const decide = async (revision, kind, body, actor = second) =>
+    (await db.query("select record_intake_decision($1,$2,$3,$4,$5) ok", [projectId,revision,kind,body,actor])).rows[0].ok;
+  await db.exec("set role service_role");
+  assert.equal((await db.query("select * from staff_intake_queue")).rows.length, 1);
+  assert.equal(await decide(0,"approve","short"),false);
+  assert.equal(await decide(0,"question","What is the MOQ?"),true);
+  assert.equal(await decide(1,"approve","Scope with unanswered question"),false);
+  assert.equal(await decide(1,"reply","Wrong workspace"),false);
+  await asUser(second);
+  assert.equal((await db.query("select body from intake_messages")).rows.length,0);
+  await asUser(first);
+  assert.equal((await db.query("select body from intake_messages")).rows[0].body,"What is the MOQ?");
+  await db.exec("set role service_role");
+  assert.equal(await decide(1,"reply","1000 units",first),true);
+  assert.equal(await decide(1,"approve","Stale approval"),false);
+  assert.equal(await decide(2,"approve","1000 custom caps"),true);
+  assert.equal(await decide(2,"approve","Duplicate approval"),false);
+  assert.equal(await decide(3,"question","Late question"),false);
+  assert.deepEqual((await db.query("select approved_scope,has_session from staff_intake_queue")).rows,[{approved_scope:"1000 custom caps",has_session:false}]);
+  await asUser(first);
+  assert.deepEqual((await db.query("select amount_cents,paid_at from procurement_report_orders")).rows,[{amount_cents:19900,paid_at:null}]);
+  await db.exec("rollback");
+  await db.exec(await readFile(new URL("../supabase/migrations/20261212120000_intake_review.sql", import.meta.url), "utf8"));
+  await asUser(first);
+  await assert.rejects(decide(0,"approve","Buyer approval"), {code:"42501"});
+  await assert.rejects(db.query("select * from staff_intake_queue"), {code:"42501"});
+  await assert.rejects(db.query("select actor from intake_messages"), {code:"42501"});
+  await db.exec("reset role");
   const { rows: [{ id: orderId }] } = await db.query(
     "insert into procurement_report_orders (organization_id, project_id, approved_scope) values ($1, $2, 'Synthetic approved scope') returning id",
     [firstOrg, projectId],

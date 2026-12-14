@@ -55,6 +55,10 @@ test("live confirmation requires a paid live session for the live report", () =>
   assert.deepEqual(paidReportSession(liveEvent, true), {
     order, project, session: liveSession.id, event: "evt_fixture",
   });
+  for (const product of ["rfq-supplier-comparison", "procurement-savings-tracker", "advanced-landed-cost-calculator"]) {
+    const metadata = { ...liveSession.metadata, store: "kk-digital-store", product };
+    assert.equal(paidReportSession({ ...liveEvent, data: { object: { ...liveSession, metadata } } }, true), null);
+  }
   assert.equal(paidTestSession(liveEvent), null);
   assert.equal(paidReportSession(event(), true), null);
   assert.equal(paidReportSession({

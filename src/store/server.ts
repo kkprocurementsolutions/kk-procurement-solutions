@@ -19,6 +19,7 @@ function productionSettings() {
     KK_STORE_EMAIL_FROM: from, KK_STORE_RESEND_API_KEY: resendKey } = process.env;
   if (VERCEL !== "1" || KK_STORE_ORIGIN !== site || process.env.KK_STORE_PRIVATE_PREVIEW === "true" ||
       process.env.KK_STORE_TEST_BUYER || process.env.KK_STORE_STRIPE_TEST_KEY ||
+      stripeKey === process.env.KK_STRIPE_LIVE_SECRET_KEY || webhookSecret === process.env.KK_STRIPE_LIVE_WEBHOOK_SECRET ||
       !stripeKey?.startsWith("rk_live_") || !webhookSecret?.startsWith("whsec_") ||
       databaseUrl !== "https://wugnlrrdohzuvcacrmhf.supabase.co" || !databaseSecret?.startsWith("sb_secret_") ||
       !linkSecret || linkSecret.length < 32 || !from || !resendKey?.startsWith("re_")) return null;

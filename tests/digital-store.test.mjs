@@ -379,6 +379,8 @@ test("production checkout requires explicit activation and pause preserves paid 
     assert.equal((await buy(slug)).status, 403);
     env.KK_STORE_LIVE_CHECKOUT_ENABLED = "true";
     for (const [name, value] of Object.entries({
+      KK_STRIPE_LIVE_SECRET_KEY: env.KK_STORE_STRIPE_LIVE_KEY,
+      KK_STRIPE_LIVE_WEBHOOK_SECRET: env.KK_STORE_STRIPE_LIVE_WEBHOOK_SECRET,
       VERCEL_ENV: "preview", KK_STORE_STRIPE_LIVE_KEY: "sk_live_fixture",
       KK_STORE_STRIPE_TEST_KEY: "sk_test_fixture", KK_STORE_ORIGIN: target + ".example.org",
       KK_STORE_SUPABASE_URL: "https://other.supabase.co", KK_STORE_LINK_SECRET: "",
@@ -392,6 +394,20 @@ test("production checkout requires explicit activation and pause preserves paid 
     assert.equal((await start(slug)).status, 403);
     assert.equal((await buy(bundle)).status, 400);
     assert.equal((await event("checkout.session.completed", {})).status, 400);
+    const report = {
+      id: "cs_live_1234567890123456",
+      metadata: { product: "kk_supplier_discovery" },
+      amount_total: 19900,
+    };
+    const before = messages.length;
+    assert.equal((await event("checkout.session.completed", report, true)).status, 204);
+    assert.equal(rows.has(report.id), false);
+    assert.equal(messages.length, before);
+    const payload = JSON.stringify({ type: "checkout.session.completed", livemode: true, data: { object: report } });
+    const signature = stripe.webhooks.generateTestHeaderString({ payload, secret: "whsec_report_fixture" });
+    assert.equal((await webhook(new Request(target, {
+      method: "POST", headers: { "stripe-signature": signature }, body: payload,
+    }))).status, 400);
     for (const item of [slug, "procurement-savings-tracker", "advanced-landed-cost-calculator"]) {
       env.KK_STORE_LIVE_CHECKOUT_ENABLED = "true";
       const res = await buy(item);
@@ -407,6 +423,8 @@ test("production checkout requires explicit activation and pause preserves paid 
       const token = email.text.match(/#([a-f0-9]{64})/)[1];
       const read = () => download(post(new URLSearchParams({ sessionId: key, token })));
       const charge = { metadata: session.metadata, payment_intent: session.payment_intent.id, refunded: false };
+      await event("charge.refunded", { ...charge, metadata: report.metadata, refunded: true }, true);
+      assert.equal((await read()).status, 200);
       await event("charge.refunded", charge, true);
       assert.equal((await read()).status, 200);
       await event("charge.refunded", { ...charge, refunded: true }, true);

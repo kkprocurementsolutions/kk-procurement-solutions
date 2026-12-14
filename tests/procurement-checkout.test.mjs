@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import Stripe from "stripe";
-import { liveCheckoutProduct, paidReportSession, paidTestSession, testCheckoutProduct } from "../src/procurement/checkout-event.ts";
+import { canReplaceSession, liveCheckoutProduct, paidReportSession, paidTestSession, testCheckoutProduct } from "../src/procurement/checkout-event.ts";
 
 const order = "00000000-0000-4000-8000-000000000001";
 const project = "00000000-0000-4000-8000-000000000002";
@@ -60,4 +60,15 @@ test("live confirmation requires a paid live session for the live report", () =>
   assert.equal(paidReportSession({
     ...liveEvent, data: { object: { ...liveSession, metadata: session.metadata } },
   }, true), null);
+});
+
+test("replace only the matching expired unpaid Stripe session", () => {
+  const prior = { ...session, status: "expired", payment_status: "unpaid" };
+  const record = { id: order, project_id: project, stripe_session_id: prior.id };
+  assert.equal(canReplaceSession(prior, record, false), true);
+  for (const patch of [
+    { status: "open" }, { status: "complete" }, { payment_status: "paid" },
+    { livemode: true }, { id: "cs_test_other" }, { client_reference_id: project },
+    { metadata: null }, { metadata: { ...prior.metadata, project_id: order } },
+  ]) assert.equal(canReplaceSession({ ...prior, ...patch }, record, false), false);
 });

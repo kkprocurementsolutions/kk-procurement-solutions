@@ -27,3 +27,14 @@ export function paidReportSession(event: Stripe.Event, live: boolean) {
 
   return { order, project, session: session.id, event: event.id };
 }
+
+// A completed session can still be waiting for its webhook. Never replace it.
+export function canReplaceSession(session: Pick<Stripe.Checkout.Session,
+  "id" | "status" | "payment_status" | "livemode" | "client_reference_id" | "metadata">,
+  order: { id: string; project_id: string; stripe_session_id: string }, live: boolean) {
+  return session.id === order.stripe_session_id && session.livemode === live &&
+    session.status === "expired" && session.payment_status === "unpaid" &&
+    session.client_reference_id === order.id && session.metadata?.order_id === order.id &&
+    session.metadata?.project_id === order.project_id &&
+    session.metadata?.product === (live ? liveCheckoutProduct : testCheckoutProduct);
+}

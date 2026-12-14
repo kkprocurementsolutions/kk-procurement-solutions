@@ -1,6 +1,6 @@
 import { startReportCheckout } from "@/app/portal/checkout-actions";
 import { ReviewStatus } from "./intake-review";
-import { checkoutExpired, checkoutWindowMs, reportPriceLabel } from "@/src/procurement/report-pricing";
+import { checkoutExpired, checkoutDeadline, reportPriceLabel } from "@/src/procurement/report-pricing";
 import type { requirePortalUser } from "@/src/procurement/portal-session";
 import { findReportOrder, reportCheckoutConfig } from "@/src/procurement/stripe-checkout";
 import { findReportFulfillment } from "@/src/procurement/report-fulfillment";
@@ -21,7 +21,7 @@ export async function ReportCheckout({ client, organizationId, draftId, returned
   const history = !order && projectId && !error
     ? await client.from("intake_messages").select("revision,kind,body").eq("project_id", projectId).order("revision")
     : null;
-  const expired = order && !order.stripe_session_id && checkoutExpired(Date.parse(order.approved_at) + checkoutWindowMs);
+  const expired = order && checkoutExpired(Date.parse(order.checkout_until));
 
   return (
     <section aria-labelledby="report-checkout" className="mt-7 rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-7">
@@ -33,6 +33,11 @@ export async function ReportCheckout({ client, organizationId, draftId, returned
           <p className="mt-2 text-sm text-slate-300">{reportPriceLabel} one-time{live || (!checkoutEnabled && !order.stripe_session_id) ? "" : " · Stripe sandbox"}</p>
           <h3 className="mt-4 text-sm font-semibold">Approved scope</h3>
           <p className="mt-1 break-words whitespace-pre-wrap text-sm text-slate-300">{order.approved_scope}</p>
+          {!order.paid_at && <p className="mt-3 text-sm text-sky-200">
+            {expired ? "Checkout window ended" : "Start checkout by"}{" "}
+            <time dateTime={order.checkout_until}>{checkoutDeadline(order.checkout_until)}</time>.
+            {" "}If you already paid, wait for confirmation before taking further action.
+          </p>}
           {order.paid_at ? (
             <>
               <p role="status" className="mt-4 text-sm font-semibold text-emerald-300">{live ? "Payment confirmed" : "Test payment confirmed"}</p>

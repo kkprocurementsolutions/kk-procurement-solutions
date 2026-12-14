@@ -12,22 +12,41 @@ export function sessionPattern(live: boolean) {
   return live ? /^cs_live_[A-Za-z0-9]{16,180}$/ : /^cs_test_[A-Za-z0-9]{16,180}$/;
 }
 
-function productionSettings() {
+function normalizedOrigin(value?: string) {
+  return value?.trim().replace(/\/$/, "");
+}
+
+function productionSettings(report = false) {
+  const reject = (setting: string) => {
+    if (report) console.warn("Digital store configuration blocked by", setting);
+    return null;
+  };
   const { VERCEL, KK_STORE_ORIGIN, KK_STORE_STRIPE_LIVE_KEY: stripeKey,
     KK_STORE_STRIPE_LIVE_WEBHOOK_SECRET: webhookSecret, KK_STORE_LINK_SECRET: linkSecret,
-    KK_STORE_SUPABASE_URL: databaseUrl, KK_STORE_SUPABASE_SECRET: storeSecret,
+    KK_STORE_SUPABASE_SECRET: storeSecret,
     KK_STORE_EMAIL_FROM: from, KK_STORE_RESEND_API_KEY: resendKey = process.env.RESEND_API_KEY } = process.env;
-  const databaseSecret = storeSecret ?? (databaseUrl === process.env.NEXT_PUBLIC_SUPABASE_URL
+  const databaseUrl = normalizedOrigin(process.env.KK_STORE_SUPABASE_URL);
+  const databaseSecret = storeSecret ?? (databaseUrl === normalizedOrigin(process.env.NEXT_PUBLIC_SUPABASE_URL)
     ? process.env.KK_PROCUREMENT_SUPABASE_SECRET_KEY : undefined);
-  if (VERCEL !== "1" || KK_STORE_ORIGIN !== site || process.env.KK_STORE_PRIVATE_PREVIEW === "true" ||
-      process.env.KK_STORE_TEST_BUYER || process.env.KK_STORE_STRIPE_TEST_KEY ||
-      stripeKey === process.env.KK_STRIPE_LIVE_SECRET_KEY || webhookSecret === process.env.KK_STRIPE_LIVE_WEBHOOK_SECRET ||
-      !stripeKey?.startsWith("rk_live_") || !webhookSecret?.startsWith("whsec_") ||
-      databaseUrl !== "https://wugnlrrdohzuvcacrmhf.supabase.co" || !databaseSecret?.startsWith("sb_secret_") ||
-      !linkSecret || linkSecret.length < 32 || !from || !resendKey?.startsWith("re_")) return null;
+  if (VERCEL !== "1") return reject("VERCEL");
+  if (normalizedOrigin(KK_STORE_ORIGIN) !== site) return reject("KK_STORE_ORIGIN");
+  if (process.env.KK_STORE_PRIVATE_PREVIEW === "true" || process.env.KK_STORE_TEST_BUYER ||
+      process.env.KK_STORE_STRIPE_TEST_KEY) return reject("sandbox settings");
+  if (!stripeKey?.startsWith("rk_live_") || stripeKey === process.env.KK_STRIPE_LIVE_SECRET_KEY)
+    return reject("KK_STORE_STRIPE_LIVE_KEY");
+  if (!webhookSecret?.startsWith("whsec_") || webhookSecret === process.env.KK_STRIPE_LIVE_WEBHOOK_SECRET)
+    return reject("KK_STORE_STRIPE_LIVE_WEBHOOK_SECRET");
+  if (databaseUrl !== "https://wugnlrrdohzuvcacrmhf.supabase.co") return reject("KK_STORE_SUPABASE_URL");
+  if (!databaseSecret?.startsWith("sb_secret_")) return reject("Supabase server key or project mismatch");
+  if (!linkSecret || linkSecret.length < 32) return reject("KK_STORE_LINK_SECRET");
+  if (!from) return reject("KK_STORE_EMAIL_FROM");
+  if (!resendKey?.startsWith("re_")) return reject("Resend key");
   return { live: true, testBuyer: undefined, origin: site, stripeKey, webhookSecret, databaseUrl,
     databaseSecret, linkSecret, from, resendKey };
 }
+
+// Check once at module load during route collection and server startup. Never log values.
+if (process.env.VERCEL_ENV === "production") productionSettings(true);
 
 function settings() {
   if (process.env.VERCEL_ENV === "production") return productionSettings();

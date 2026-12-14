@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -23,6 +24,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProductPage({ params }: Props) {
+  await connection();
+  const enabled = checkoutEnabled();
+  const live = enabled && process.env.VERCEL_ENV === "production";
   const product = findStandaloneProduct((await params).slug);
   if (!product) notFound();
   const data = {
@@ -31,7 +35,7 @@ export default async function ProductPage({ params }: Props) {
     brand: { "@type": "Brand", name: "KK Procurement Solutions" },
     image: [site + productImage(product.slug)],
     offers: { "@type": "Offer", price: (product.price / 100).toFixed(2), priceCurrency: "USD",
-      url: `${site}/products/${product.slug}`, availability: "https://schema.org/OutOfStock" },
+      url: `${site}/products/${product.slug}`, availability: live ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" },
   };
 
   return <>
@@ -45,10 +49,10 @@ export default async function ProductPage({ params }: Props) {
           <p className="mt-5 text-lg leading-8 text-slate-300">{product.description}</p>
           <div className="mt-6 flex flex-wrap items-baseline gap-3">
             <p className="text-3xl font-bold">{productPrice(product.price)} <span className="text-base font-normal text-slate-300">USD</span></p>
-            <p className="text-sm text-slate-300">Planned one-time price</p>
+            <p className="text-sm text-slate-300">{live ? "One-time price" : "Planned one-time price"}</p>
           </div>
-          {checkoutEnabled() ? (
-            <BuyProduct slug={product.slug} price={productPrice(product.price)} enabled />
+          {enabled ? (
+            <BuyProduct slug={product.slug} price={productPrice(product.price)} enabled live={live} />
           ) : (
             <>
               <p className="mt-4 text-sm text-slate-300">Online purchasing is coming soon.</p>

@@ -2,11 +2,11 @@ import { productZip } from "@/src/store/assets";
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { findStandaloneProduct, release, sourceTag, termsVersion } from "@/src/store/catalog";
-import { checkoutCookie, hashSecret, privateHeaders, storeConfig, storeMarker } from "@/src/store/server";
+import { checkoutEnabled, checkoutCookie, hashSecret, privateHeaders, storeConfig, storeMarker } from "@/src/store/server";
 
 export async function POST(request: Request) {
   const config = storeConfig();
-  if (!config || request.headers.get("origin") !== config.origin) {
+  if (!config || !checkoutEnabled() || request.headers.get("origin") !== config.origin) {
     return NextResponse.json({ error: "Checkout unavailable" }, { status: 403, headers: privateHeaders });
   }
   const body = await request.json().catch(() => null);
@@ -20,6 +20,7 @@ export async function POST(request: Request) {
     const proof = randomBytes(32).toString("hex");
     const session = await config.stripe.checkout.sessions.create({
       mode: "payment",
+      customer_email: config.testBuyer,
       payment_method_types: ["card"],
       line_items: [{ price_data: { currency: "usd", unit_amount: product.price, product_data: { name: product.name } }, quantity: 1 }],
       success_url: `${config.origin}/products/order?session_id={CHECKOUT_SESSION_ID}`,

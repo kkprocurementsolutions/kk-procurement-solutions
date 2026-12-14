@@ -27,6 +27,10 @@ export default function TermsOfServicePage() {
       <section className="px-6 pb-24 md:px-12 lg:px-20">
         <div className="mx-auto max-w-5xl space-y-12 text-slate-300">
           <div className="space-y-4 leading-7">
+            <h2 className="text-2xl font-bold text-white">Digital workbooks</h2>
+            <p>Workbook purchases are separate from consulting services and supplier reports. The digital product license and refund policy accepted at checkout governs use, delivery and refunds for those files.</p>
+          </div>
+          <div className="space-y-4 leading-7">
             <h2 className="text-2xl font-bold text-white">Supplier Discovery Report</h2>
             <p>Submitting a brief is free. We review the requirements with you before payment. The one-time fee is {reportPriceLabel} USD per approved brief. We estimate delivery through your private portal within 5–10 days after scope approval and payment.</p>
             <p>We provide a staff-reviewed PDF with supplier leads, dated sources, fit and risk notes, evidence gaps and recommended next steps. Supplier outreach, quotations, samples, audits and negotiations require a separate agreement.</p>

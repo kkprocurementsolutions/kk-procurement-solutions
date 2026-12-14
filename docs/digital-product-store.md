@@ -1,6 +1,6 @@
 # Digital product store
 
-The store lives on `feature/digital-product-store`, branched from the KK Procurement marketing site's `main`. The portal's Stripe, Supabase and fulfillment settings are independent.
+The standalone workbooks are integrated on `integration/digital-store`. The portal's Stripe, Supabase and fulfillment settings are independent.
 
 ## Sandbox setup
 
@@ -9,7 +9,7 @@ The store lives on `feature/digital-product-store`, branched from the KK Procure
 3. Enable `KK_STORE_ENABLED` after confirming the private order ledger, email and three private standalone ZIP archives are present. Set variables before building. Stripe live keys and live-mode webhook events are rejected.
 4. Test all three launch amounts and one-time card checkout, a declined card, canceled checkout, absent/corrupt signature, webhook retry, emailed link on a second browser, a missing or altered token, an expired order, and download revocation after a full refund. Make a purchase from the free calculator link and confirm the order has the `free-calculator` source.
 
-Purchase grants use an HttpOnly checkout cookie in the original browser or a bearer link sent by email. The email token is placed in a URL fragment and sent only to same-origin order APIs. Orders expire 30 days after fulfillment. Support can locate an order by its Stripe Checkout session reference. Refunds and disputes revoke future downloads. Rotate the link secret only if existing email links can be invalidated.
+Purchase grants use an HttpOnly checkout cookie in the original browser or a bearer link sent by email. The email token is placed in a URL fragment and sent only to same-origin order APIs. Orders expire 30 days after fulfillment. Support can locate an order by its Stripe Checkout session reference. Full refunds and disputes revoke future downloads. Partial refunds preserve access. Rotate the link secret only if existing email links can be invalidated.
 
 ## Analytics
 
@@ -19,7 +19,7 @@ Vercel custom events `store_product_view`, `store_product_cta` and `store_checko
 select product_slug, source, count(*) as purchases,
        sum(amount_cents) as gross_cents,
        sum(case when revoked_at is null then amount_cents else 0 end) as access_active_cents
-from public.digital_product_order_status
+from public.digital_product_live_order_status
 where paid_at >= date_trunc('month', now())
 group by product_slug, source
 order by product_slug, source;
@@ -61,10 +61,38 @@ The ignored `private/products` directory is the packaging source. The server rea
 
 ## Release approval
 
-The current build is test-only. Approve the one-entity internal-use license and support-reviewed refund policy. Before accepting live orders, confirm sales tax configuration, retention, receipt sender, live Stripe credentials, durable delivery monitoring, and production deployment. Keep the independent portal's credentials and event destination separate.
+Production checkout defaults to off. Approve the one-entity internal-use license and support-reviewed refund policy. Before accepting live orders, confirm sales tax configuration, retention, receipt sender, live Stripe credentials, durable delivery monitoring, and production deployment. Keep the independent portal's credentials and event destination separate.
+
+## Production preparation
+
+The KK project `wugnlrrdohzuvcacrmhf` has separate ledgers. The one-time `supabase/schema/digital-product-store-live.sql` transaction was applied December 14, 2026. Do not rerun it. It does not alter sandbox or portal records. The private bucket holds immutable 1.0.0 ZIPs. Verify their bytes against the checked-in checksums before activation. Coordinate any future catalog price change with a ledger constraint migration. Drain or expire open sessions before changing price, terms or release.
+
+Set only on the Vercel Production environment serving `kk-procurement-solutions.com`. Never copy production keys into preview builds or local files.
+
+| Variable | Production requirement |
+| --- | --- |
+| KK_STORE_LIVE_CHECKOUT_ENABLED | Keep `false` until explicit approval. Missing also denies new checkout. |
+| KK_STORE_ORIGIN | https://kk-procurement-solutions.com |
+| KK_STORE_SUPABASE_URL | https://wugnlrrdohzuvcacrmhf.supabase.co |
+| KK_STORE_EMAIL_FROM | KK Procurement Solutions <inquiries@kk-procurement-solutions.com> |
+| KK_STORE_SUPABASE_SECRET | Dedicated server secret. It bypasses RLS throughout the project. Keep it server-only. |
+| KK_STORE_RESEND_API_KEY | Dedicated sending-only key for the verified domain |
+| KK_STORE_LINK_SECRET | Generate 32 random bytes encoded as hex once in a secure password manager. Preserve across deployments for existing links. |
+| KK_STORE_STRIPE_LIVE_KEY | Dedicated restricted key on the approved merchant account. Checkout Sessions write and read, Payment Intents and Charges read for expanded retrieval. No refund write permission. |
+| KK_STORE_STRIPE_LIVE_WEBHOOK_SECRET | Signing secret specific to the store endpoint below |
+
+Do not set sandbox credentials or a test buyer on Production. The portal webhook and its credentials are independent. Use a dedicated Stripe Snapshot destination at `https://kk-procurement-solutions.com/api/store/webhook` for checkout.session.completed, charge.refunded and charge.dispute.created. Keep delivery disabled until the endpoint is deployed and configured. Confirm an unsigned POST returns 400, then verify signed delivery in Stripe. A 503 means the service is unavailable. A 400 alone does not verify delivery. Do not create a paid live transaction to check connectivity.
+
+Before launch, confirm USD pricing, tax obligations and supported jurisdictions. Checkout currently requires the exact listed total and does not calculate added tax. Confirm the policy text, retention schedule and who monitors sourcing@kk-procurement-solutions.com, Stripe failures and Resend bounces. Keep the store out of global navigation. The sitemap and contextual links will expose the three pages when published. Verify inquiry-only pages and denied checkout before requesting activation.
+
+After explicit approval, redeploy with the checkout switch enabled. To pause, redeploy with it false and expire outstanding open store sessions in Stripe. Keep the remaining configuration and webhook in place for existing purchases. Staff issue refunds in Stripe after matching the order and payment intent. A full refund or dispute withdraws access, including for emailed links. Review disputes manually before restoring access. A partial refund keeps downloads available. Check for unconfirmed orders and retry failed webhook deliveries after resolving the cause. A confirmation timestamp records provider acceptance, not inbox delivery.
 
 ## Standalone product preview
 
 Preview the three individual workbook pages directly at their existing product URLs. The global navigation and footer omit Products. The former catalog URL redirects to Tools. Each page can be discovered through the sitemap and relevant articles, services, or tool pages. The pages show planned pricing and link to the existing contact form.
 
 The bundle is retained only in the internal catalog and is excluded from fulfillment. Its page and new checkout sessions are excluded from this launch. For future products, add the standalone catalog entry, worksheet preview, ZIP and relevant contextual links. Verify checkout and fulfillment for that product before enabling its purchase button or promoting it.
+
+### Owner-only HTTPS staging
+
+For the private cloud build set `KK_STORE_PRIVATE_PREVIEW=true` before building and at runtime. Use the authenticated workspace port 3000 HTTPS URL as `KK_STORE_ORIGIN` and set `KK_STORE_TEST_BUYER` to the single authorized test inbox. This is the only exception to the loopback rule above. Vercel production, lookalike domains and live keys stay blocked. The browser must be signed in as the workspace owner for the return page and email links. Forward sandbox events via Stripe CLI directly to the local webhook, since Stripe cannot sign in to the private preview. Keep credentials out of the build. Verify order rows, email receipts, private ZIP checksums, and access denial after sandbox refunds before considering live rollout.

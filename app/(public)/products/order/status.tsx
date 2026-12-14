@@ -38,7 +38,7 @@ export function OrderStatus() {
 
   const product = findProduct(status.slug);
   if (status.state === "ready" && product) return <div className="mt-6">
-    <p className="text-lg text-slate-800">Test payment confirmed for {product.name}.</p>
+    <p className="text-lg text-slate-800">{sessionId.startsWith("cs_live_") ? "Payment" : "Test payment"} confirmed for {product.name}.</p>
     <p className="mt-3 break-all text-sm text-slate-700">Order reference {sessionId}</p>
     <button type="button" disabled={downloading} onClick={async () => {
       setDownloading(true);

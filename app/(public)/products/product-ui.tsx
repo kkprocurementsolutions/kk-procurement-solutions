@@ -31,7 +31,7 @@ export function ProductLink({ slug, children, className, source = "store" }: {
     onClick={() => track("store_product_cta", { product: slug, source: source === sourceTag ? sourceTag : attribution() })}>{children}</Link>;
 }
 
-export function BuyProduct({ slug, price, enabled }: { slug: string; price: string; enabled: boolean }) {
+export function BuyProduct({ slug, price, enabled, live }: { live: boolean; slug: string; price: string; enabled: boolean }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   if (!enabled) return <p className="mt-6 text-sm text-slate-300">Checkout is currently unavailable.</p>;
@@ -63,9 +63,9 @@ export function BuyProduct({ slug, price, enabled }: { slug: string; price: stri
       <span>I accept the <Link href="/products/policies" className="underline">digital product license and refund policy</Link>.</span>
     </label>
     <button disabled={pending} type="submit" className="rounded-lg bg-sky-400 px-6 py-3 font-bold text-slate-950 hover:bg-sky-300 disabled:opacity-60">
-      {pending ? "Opening checkout…" : `Test checkout · ${price}`}
+      {pending ? "Opening checkout…" : `${live ? "Buy now" : "Test checkout"} · ${price}`}
     </button>
-    <p className="text-xs text-slate-300">Stripe test mode. Use test card data only.</p>
+    <p className="text-xs text-slate-300">{live ? "Secure payment through Stripe. Download your ZIP within 30 days." : "Stripe test mode. Use test card data only."}</p>
     {error && <p role="alert" className="text-sm text-red-200">{error}</p>}
   </form>;
 }

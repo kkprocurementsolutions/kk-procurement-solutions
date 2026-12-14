@@ -3,7 +3,7 @@ export const googleSheetsHeading = "How to open in Google Sheets";
 export const googleSheetsNote = "Download and unzip the Excel ZIP. Upload the .xlsx workbook to Google Drive, then right-click it and choose Open with → Google Sheets. These workbooks were designed for desktop Excel. Check formulas, charts, and formatting after opening them in Sheets.";
 export const support = "sourcing@kk-procurement-solutions.com";
 export const release = "1.0.0";
-export const termsVersion = "2026-12-10";
+export const termsVersion = "2026-12-14";
 export const bundle = "complete-procurement-toolkit";
 export const sourceTag = "free-calculator";
 

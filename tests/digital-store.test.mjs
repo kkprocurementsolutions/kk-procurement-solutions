@@ -49,10 +49,11 @@ const db = {
     },
   },
   from(table) {
+    assert.equal(table.startsWith("digital_product_live_"), env.VERCEL_ENV === "production");
     let id, change;
     return {
       async upsert(data) {
-        if (table === "digital_product_revocations") {
+        if (table.endsWith("_revocations")) {
           for (const r of rows.values())
             if (r.payment_intent_id === data.payment_intent_id)
               r.revoked_at = new Date().toISOString();
@@ -106,15 +107,16 @@ const mocks = {
       sessions: {
         retrieve: async (id) => sessions.get(id),
         create: async (params) => {
-          const id = "cs_test_" + crypto.randomBytes(12).toString("hex");
+          const id = (env.VERCEL_ENV === "production" ? "cs_live_" : "cs_test_") + crypto.randomBytes(12).toString("hex");
           key = id;
           const price = params.line_items[0].price_data;
           sessions.set(id, {
             id,
             metadata: params.metadata,
-            customer_details: { email: "test@example.org" },
+            customer_details: { email: params.customer_email ?? "test@example.org" },
+            success_url: params.success_url,
             payment_intent: { id: "pi_" + id, latest_charge: {} },
-            livemode: false,
+            livemode: id.startsWith("cs_live_"),
             mode: params.mode,
             status: "complete",
             payment_status: "paid",
@@ -180,7 +182,7 @@ function event(type, object, live = false) {
   const payload = JSON.stringify({ type, livemode: live, data: { object } });
   const signature = stripe.webhooks.generateTestHeaderString({
     payload,
-    secret: env.KK_STORE_STRIPE_WEBHOOK_SECRET,
+    secret: env.KK_STORE_STRIPE_LIVE_WEBHOOK_SECRET ?? env.KK_STORE_STRIPE_WEBHOOK_SECRET,
   });
   return webhook(
     new Request(origin, {
@@ -293,4 +295,125 @@ test("block production, live keys, public storage and corrupt files before check
   assert.ok((await start(slug)).status >= 500);
   corrupt = false;
   assert.equal(sessions.size, count);
+});
+
+test("private HTTPS staging requires opt-in, test recipient and exact preview host", () => {
+  const { checkoutEnabled } = load("src/store/server");
+  const host = "a".repeat(32) + "--3000--preview.chatgpt.site";
+  try {
+    env.KK_STORE_ORIGIN = "https://" + host;
+    assert.equal(checkoutEnabled(), false);
+    env.KK_STORE_PRIVATE_PREVIEW = "true";
+    assert.equal(checkoutEnabled(), false);
+    env.KK_STORE_TEST_BUYER = "test@example.org";
+    assert.equal(checkoutEnabled(), true);
+    for (const url of ["http://" + host, "https://" + host + ".example.org", "https://kk-procurement-solutions.com"]) {
+      env.KK_STORE_ORIGIN = url;
+      assert.equal(checkoutEnabled(), false);
+    }
+    env.KK_STORE_ORIGIN = "https://" + host;
+    env.VERCEL_ENV = "production";
+    assert.equal(checkoutEnabled(), false);
+  } finally {
+    env.KK_STORE_ORIGIN = origin;
+    delete env.VERCEL_ENV;
+    delete env.KK_STORE_PRIVATE_PREVIEW;
+    delete env.KK_STORE_TEST_BUYER;
+  }
+});
+
+test("staging binds fulfillment to its own buyer and return URL", async () => {
+  const target = "https://" + "b".repeat(32) + "--3000--preview.chatgpt.site";
+  const buyer = "owner@example.org";
+  const before = messages.length;
+  Object.assign(env, {
+    KK_STORE_ORIGIN: target,
+    KK_STORE_PRIVATE_PREVIEW: "true",
+    KK_STORE_TEST_BUYER: buyer,
+  });
+  try {
+    const result = await checkout(new Request(target, {
+      method: "POST", headers: { origin: target },
+      body: JSON.stringify({ slug: "procurement-savings-tracker", termsVersion }),
+    }));
+    assert.equal(result.status, 200);
+    assert.match(result.headers.get("set-cookie"), /Secure/);
+    const session = sessions.get(key);
+    assert.equal(session.customer_details.email, buyer);
+    const success = session.success_url;
+    session.customer_details.email = "other@example.org";
+    await event("checkout.session.completed", session);
+    session.customer_details.email = buyer;
+    session.success_url = "https://example.org/";
+    await event("checkout.session.completed", session);
+    assert.equal(rows.has(key), false);
+    assert.equal(messages.length, before);
+    session.success_url = success;
+    await event("checkout.session.completed", session);
+    assert.equal(messages.length, before + 1);
+    assert.equal(messages.at(-1).to, buyer);
+    assert.ok(messages.at(-1).text.includes(target + "/products/order?"));
+  } finally {
+    env.KK_STORE_ORIGIN = origin;
+    delete env.KK_STORE_PRIVATE_PREVIEW;
+    delete env.KK_STORE_TEST_BUYER;
+  }
+});
+
+test("production checkout requires explicit activation and pause preserves paid orders", async () => {
+  const original = { ...env };
+  const target = "https://kk-procurement-solutions.com";
+  const post = (body) => new Request(target, { method: "POST", headers: { origin: target }, body });
+  const buy = (slug) => checkout(post(JSON.stringify({ slug, termsVersion })));
+  const slug = "rfq-supplier-comparison";
+  try {
+    Object.assign(env, {
+      VERCEL_ENV: "production", VERCEL: "1", KK_STORE_ORIGIN: target,
+      KK_STORE_STRIPE_LIVE_KEY: "rk_live_fixture",
+      KK_STORE_STRIPE_LIVE_WEBHOOK_SECRET: "whsec_" + crypto.randomBytes(32).toString("hex"),
+      KK_STORE_SUPABASE_URL: "https://wugnlrrdohzuvcacrmhf.supabase.co",
+      KK_STORE_SUPABASE_SECRET: "sb_secret_fixture",
+      KK_STORE_RESEND_API_KEY: "re_fixture",
+    });
+    delete env.KK_STORE_STRIPE_TEST_KEY;
+    assert.equal((await buy(slug)).status, 403);
+    env.KK_STORE_LIVE_CHECKOUT_ENABLED = "true";
+    for (const [name, value] of Object.entries({
+      VERCEL_ENV: "preview", KK_STORE_STRIPE_LIVE_KEY: "sk_live_fixture",
+      KK_STORE_STRIPE_TEST_KEY: "sk_test_fixture", KK_STORE_ORIGIN: target + ".example.org",
+      KK_STORE_SUPABASE_URL: "https://other.supabase.co", KK_STORE_LINK_SECRET: "",
+      KK_STORE_STRIPE_LIVE_WEBHOOK_SECRET: "", KK_STORE_RESEND_API_KEY: "",
+    })) {
+      const saved = env[name];
+      env[name] = value;
+      assert.equal(load("src/store/server").checkoutEnabled(), false, name);
+      env[name] = saved;
+    }
+    assert.equal((await start(slug)).status, 403);
+    assert.equal((await buy(bundle)).status, 400);
+    assert.equal((await event("checkout.session.completed", {})).status, 400);
+    for (const item of [slug, "procurement-savings-tracker", "advanced-landed-cost-calculator"]) {
+      env.KK_STORE_LIVE_CHECKOUT_ENABLED = "true";
+      const res = await buy(item);
+      assert.equal(res.status, 200);
+      assert.match(res.headers.get("set-cookie"), /Secure/);
+      const session = sessions.get(key);
+      env.KK_STORE_LIVE_CHECKOUT_ENABLED = "false";
+      assert.equal((await buy(item)).status, 403);
+      assert.equal((await event("checkout.session.completed", session, true)).status, 204);
+      assert.equal(rows.get(key).product_slug, item);
+      const email = messages.at(-1);
+      assert.doesNotMatch(email.subject + email.text, /test order|test mode/i);
+      const token = email.text.match(/#([a-f0-9]{64})/)[1];
+      const read = () => download(post(new URLSearchParams({ sessionId: key, token })));
+      const charge = { metadata: session.metadata, payment_intent: session.payment_intent.id, refunded: false };
+      await event("charge.refunded", charge, true);
+      assert.equal((await read()).status, 200);
+      await event("charge.refunded", { ...charge, refunded: true }, true);
+      assert.equal((await read()).status, 404);
+    }
+  } finally {
+    for (const name of Object.keys(env)) delete env[name];
+    Object.assign(env, original);
+  }
 });

@@ -14,7 +14,7 @@ CONTENT = json.loads((SOURCE / "guide-content.json").read_text())
 NAVY = colors.HexColor("#10284B")
 BLUE = colors.HexColor("#1265A8")
 SLATE = colors.HexColor("#35445A")
-SUPPORT = "contact@kk-procurement-solutions.com"
+SUPPORT = "sourcing@kk-procurement-solutions.com"
 LICENSE = """KK PROCUREMENT SOLUTIONS
 Commercial end-user license | Policy version 2026-12-10
 
@@ -35,7 +35,7 @@ Workbook estimates reflect your inputs and are for business planning.
 Validate financial assumptions, exchange rates, customs valuation and
 duty obligations independently.
 
-Support: contact@kk-procurement-solutions.com
+Support: sourcing@kk-procurement-solutions.com
 Policy: https://kk-procurement-solutions.com/products/policies
 """
 

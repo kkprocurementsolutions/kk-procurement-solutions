@@ -1,6 +1,5 @@
+import { productZip } from "@/src/store/assets";
 import { randomBytes } from "node:crypto";
-import { access } from "node:fs/promises";
-import path from "node:path";
 import { NextResponse } from "next/server";
 import { findStandaloneProduct, release, sourceTag, termsVersion } from "@/src/store/catalog";
 import { checkoutCookie, hashSecret, privateHeaders, storeConfig, storeMarker } from "@/src/store/server";
@@ -17,7 +16,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    await access(path.join(process.cwd(), "private", "products", `${product.slug}.zip`));
+    await productZip(config, product.slug);
     const proof = randomBytes(32).toString("hex");
     const session = await config.stripe.checkout.sessions.create({
       mode: "payment",

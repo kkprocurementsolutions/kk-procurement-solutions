@@ -3,7 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { findStandaloneProduct, standaloneProducts, productImage, productPrice, release, site, support } from "@/src/store/catalog";
-import { ProductView } from "../product-ui";
+import { checkoutEnabled } from "@/src/store/server";
+import { BuyProduct, ProductView } from "../product-ui";
 
 type Props = { params: Promise<{ slug: string }> };
 export function generateStaticParams() { return standaloneProducts.map(({ slug }) => ({ slug })); }
@@ -46,10 +47,16 @@ export default async function ProductPage({ params }: Props) {
             <p className="text-3xl font-bold">{productPrice(product.price)} <span className="text-base font-normal text-slate-300">USD</span></p>
             <p className="text-sm text-slate-300">Planned one-time price</p>
           </div>
-          <p className="mt-4 text-sm text-slate-300">Online purchasing is coming soon.</p>
-          <Link href="/contact" className="mt-4 inline-block rounded-lg bg-sky-400 px-5 py-3 font-bold text-slate-950 hover:bg-sky-300">
-            Ask about this workbook
-          </Link>
+          {checkoutEnabled() ? (
+            <BuyProduct slug={product.slug} price={productPrice(product.price)} enabled />
+          ) : (
+            <>
+              <p className="mt-4 text-sm text-slate-300">Online purchasing is coming soon.</p>
+              <Link href="/contact" className="mt-4 inline-block rounded-lg bg-sky-400 px-5 py-3 font-bold text-slate-950 hover:bg-sky-300">
+                Ask about this workbook
+              </Link>
+            </>
+          )}
         </div>
         <div className="grid gap-4">
           <figure className="overflow-hidden rounded-xl border border-slate-700 bg-white">

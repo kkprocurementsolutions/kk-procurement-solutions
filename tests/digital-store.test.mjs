@@ -9,7 +9,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const Stripe = require("stripe");
-const origin = "https://shop.example.org";
+const origin = "https://localhost:3786";
 const secret = crypto.randomBytes(32).toString("hex");
 const stripe = new Stripe("sk_test_fixture");
 const env = {
@@ -17,7 +17,7 @@ const env = {
   KK_STORE_ORIGIN: origin,
   KK_STORE_STRIPE_TEST_KEY: "sk_test_fixture",
   KK_STORE_STRIPE_WEBHOOK_SECRET: "whsec_" + secret,
-  KK_STORE_SUPABASE_URL: origin,
+  KK_STORE_SUPABASE_URL: "https://example.supabase.co",
   KK_STORE_SUPABASE_SECRET: secret,
   KK_STORE_LINK_SECRET: secret,
   KK_STORE_EMAIL_FROM: "test@example.org",
@@ -26,7 +26,28 @@ const env = {
 const rows = new Map(),
   sessions = new Map(),
   messages = [];
+const realFiles = process.env.KK_VERIFY_PRODUCTS === "true";
+const asset = (name) =>
+  realFiles
+    ? fs.readFileSync(path.resolve(__dirname, "../private/products", name))
+    : Buffer.from(name);
+let publicBucket = false,
+  corrupt = false;
 const db = {
+  storage: {
+    getBucket: async () => ({ data: { public: publicBucket } }),
+    from: (bucket) => {
+      assert.equal(bucket, "kk-digital-products");
+      return {
+        download: async (key) => {
+          assert.ok(key.startsWith("1.0.0/"));
+          return {
+            data: new Blob([corrupt ? "wrong" : asset(path.basename(key))]),
+          };
+        },
+      };
+    },
+  },
   from(table) {
     let id, change;
     return {
@@ -64,13 +85,10 @@ const db = {
   },
 };
 let key;
+let checkoutProof;
 const mocks = {
   "server-only": {},
-  "next/headers": { cookies: async () => ({ get: () => undefined }) },
-  "node:fs/promises": {
-    access: async () => {},
-    readFile: async (p) => Buffer.from(path.basename(p)),
-  },
+  "next/headers": { cookies: async () => ({ get: () => checkoutProof }) },
   "@supabase/supabase-js": { createClient: () => db },
   resend: {
     Resend: class {
@@ -122,6 +140,19 @@ function load(file) {
   }).outputText;
   const out = {};
   function resolve(name) {
+    if (name === "./checksums" && !realFiles)
+      return {
+        checksums: new Proxy(
+          {},
+          {
+            get: (_, slug) =>
+              crypto
+                .createHash("sha256")
+                .update(asset(slug + ".zip"))
+                .digest("hex"),
+          },
+        ),
+      };
     if (Object.hasOwn(mocks, name)) return mocks[name];
     if (name.startsWith("@/")) return load(name.slice(2));
     if (name.startsWith("./")) return load(path.join(path.dirname(file), name));
@@ -179,6 +210,21 @@ for (const [slug, price] of [
     assert.match(res.headers.get("set-cookie"), /HttpOnly/i);
     const session = sessions.get(key);
     assert.equal(session.amount_total, price);
+    const { verifiedOrder } = load("src/store/server");
+    const changed = structuredClone(session);
+    changed.metadata.amount = "1";
+    changed.amount_total =
+      changed.amount_subtotal =
+      changed.line_items.data[0].price.unit_amount =
+        1;
+    assert.equal(verifiedOrder(changed), null);
+    assert.equal(
+      verifiedOrder({
+        ...session,
+        metadata: { ...session.metadata, product: bundle },
+      }),
+      null,
+    );
     for (let i = 0; i < 2; i++)
       assert.equal(
         (await event("checkout.session.completed", session)).status,
@@ -198,7 +244,21 @@ for (const [slug, price] of [
       ).state,
       "ready",
     );
-    assert.equal(await (await read(token)).text(), slug + ".zip");
+    assert.ok(
+      Buffer.from(await (await read(token)).arrayBuffer()).equals(
+        asset(slug + ".zip"),
+      ),
+    );
+    corrupt = true;
+    assert.equal((await read(token)).status, 503);
+    corrupt = false;
+    checkoutProof = {
+      value: res.headers.get("set-cookie").split(";")[0].split("=")[1],
+    };
+    assert.equal((await read("")).status, 200);
+    checkoutProof = { value: "a".repeat(64) };
+    assert.equal((await read("")).status, 404);
+    checkoutProof = undefined;
     const row = rows.get(key),
       paid = row.paid_at;
     row.paid_at = new Date(0).toISOString();
@@ -212,3 +272,25 @@ for (const [slug, price] of [
     assert.equal((await read(token)).status, 404);
   });
 }
+
+test("block production, live keys, public storage and corrupt files before checkout", async () => {
+  const slug = "rfq-supplier-comparison";
+  env.VERCEL_ENV = "production";
+  assert.equal((await start(slug)).status, 403);
+  delete env.VERCEL_ENV;
+  env.KK_STORE_ORIGIN = "https://kk-procurement-solutions.com";
+  assert.equal(load("src/store/server").checkoutEnabled(), false);
+  env.KK_STORE_ORIGIN = origin;
+  const key = env.KK_STORE_STRIPE_TEST_KEY;
+  env.KK_STORE_STRIPE_TEST_KEY = "rk_live_fixture";
+  assert.equal((await start(slug)).status, 403);
+  env.KK_STORE_STRIPE_TEST_KEY = key;
+  const count = sessions.size;
+  publicBucket = true;
+  assert.ok((await start(slug)).status >= 500);
+  publicBucket = false;
+  corrupt = true;
+  assert.ok((await start(slug)).status >= 500);
+  corrupt = false;
+  assert.equal(sessions.size, count);
+});

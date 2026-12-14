@@ -3,8 +3,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   serverExternalPackages: ["pdfkit"],
   outputFileTracingIncludes: {
-    "/api/store/checkout": ["./private/products/*.zip"],
-    "/api/store/download": ["./private/products/*.zip"],
     "/portal/workspace/\\[organizationId\\]/draft/\\[draftId\\]/report": [
       "./node_modules/@fontsource/noto-sans/files/noto-sans-latin-{400,700}-normal.woff",
     ],

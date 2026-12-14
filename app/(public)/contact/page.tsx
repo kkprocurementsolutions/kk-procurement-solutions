@@ -123,10 +123,10 @@ export default function ContactPage() {
                 Email
               </p>
               <a
-                href="mailto:sourcing@kk-procurement-solutions.com"
+                href="mailto:contact@kk-procurement-solutions.com"
                 className="mt-2 block break-words text-sm hover:text-blue-400"
               >
-                sourcing@kk-procurement-solutions.com
+                contact@kk-procurement-solutions.com
               </a>
 
               <p className="mt-6 text-sm font-semibold text-blue-400">

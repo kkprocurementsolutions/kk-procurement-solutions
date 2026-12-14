@@ -30,7 +30,7 @@ export default function PrivacyPolicyPage() {
           </p>
 
           <p className="mt-4 text-sm text-slate-400">
-            Effective Date: October 12, 2026
+            Effective Date: December 14, 2026
           </p>
         </div>
       </section>
@@ -43,6 +43,10 @@ export default function PrivacyPolicyPage() {
             <p>We use your email, optional username and sign-in records to manage access to your workspace. Supabase provides authentication, database and file storage services. We use company details, briefs, attachments and messages to review scope, research suppliers and deliver reports.</p>
             <p>Authorized staff review submitted requests and manage orders. We may use AI-assisted research with relevant product requirements. Only upload information you have permission to share. Supplier outreach requires a separate agreement.</p>
             <p>When you pay, Stripe processes payment information. We use transaction references, amounts and payment or refund status to reconcile orders and manage report access. Please keep payment card details out of briefs and attachments.</p>
+          </div>
+          <div className="space-y-4 leading-7">
+            <h2 className="text-2xl font-bold text-white">Digital workbook orders</h2>
+            <p>Stripe processes checkout. We store the buyer email, order and payment references, product, price, referral source, accepted license version and delivery status in Supabase. We use these records to deliver files, manage download access and resolve billing or support requests. Resend delivers confirmation emails with private download links. Keep these links confidential.</p>
           </div>
           {/* Information We Collect */}
           <div>
@@ -290,10 +294,10 @@ export default function PrivacyPolicyPage() {
               <p className="mt-2">
                 Email:{" "}
                 <a
-                  href="mailto:sourcing@kk-procurement-solutions.com"
+                  href="mailto:contact@kk-procurement-solutions.com"
                   className="text-blue-400 transition hover:text-blue-300"
                 >
-                  sourcing@kk-procurement-solutions.com
+                  contact@kk-procurement-solutions.com
                 </a>
               </p>
 

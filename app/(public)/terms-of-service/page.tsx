@@ -27,12 +27,16 @@ export default function TermsOfServicePage() {
       <section className="px-6 pb-24 md:px-12 lg:px-20">
         <div className="mx-auto max-w-5xl space-y-12 text-slate-300">
           <div className="space-y-4 leading-7">
+            <h2 className="text-2xl font-bold text-white">Digital workbooks</h2>
+            <p>Workbook purchases are separate from consulting services and supplier reports. The digital product license and refund policy accepted at checkout governs use, delivery and refunds for those files.</p>
+          </div>
+          <div className="space-y-4 leading-7">
             <h2 className="text-2xl font-bold text-white">Supplier Discovery Report</h2>
             <p>Submitting a brief is free. We review the requirements with you before payment. The one-time fee is {reportPriceLabel} USD per approved brief. We estimate delivery through your private portal within 5–10 days after scope approval and payment.</p>
             <p>We provide a staff-reviewed PDF with supplier leads, dated sources, fit and risk notes, evidence gaps and recommended next steps. Supplier outreach, quotations, samples, audits and negotiations require a separate agreement.</p>
             <p>A viable lead has evidence indicating that it appears to meet the agreed must-haves. We flag unknowns. You remain responsible for supplier verification and purchasing decisions.</p>
             <p>If we complete the agreed search and find zero viable leads, we refund the full fee to the original payment method. Incomplete requirements or a lack of matches in our internal library alone do not establish that outcome.</p>
-            <p>Full refunds end portal downloads for that report. Partial refunds preserve access to delivered reports. For questions, email sourcing@kk-procurement-solutions.com with your request reference.</p>
+            <p>Full refunds end portal downloads for that report. Partial refunds preserve access to delivered reports. For questions, email contact@kk-procurement-solutions.com with your request reference.</p>
           </div>
           <div>
             <h2 className="text-2xl font-bold text-white">
@@ -223,7 +227,7 @@ export default function TermsOfServicePage() {
 
             <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-900 p-6">
               <p>KK Procurement Solutions</p>
-              <p>Email: sourcing@kk-procurement-solutions.com</p>
+              <p>Email: contact@kk-procurement-solutions.com</p>
               <p>Phone: (413) 207-5197</p>
             </div>
           </div>

@@ -7,6 +7,16 @@ const nextConfig: NextConfig = {
       "./node_modules/@fontsource/noto-sans/files/noto-sans-latin-{400,700}-normal.woff",
     ],
   },
+  async headers() {
+    return [{
+      source: "/products/order",
+      headers: [
+        { key: "Cache-Control", value: "private, no-store" },
+        { key: "Referrer-Policy", value: "no-referrer" },
+        { key: "X-Robots-Tag", value: "noindex" },
+      ],
+    }];
+  },
   images: {
     remotePatterns: [
       {

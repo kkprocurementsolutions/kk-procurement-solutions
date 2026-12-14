@@ -1,3 +1,4 @@
+import { reopenWindow } from "./reopen";
 import Link from "next/link";
 import { requireFulfillmentStaff } from "@/src/procurement/fulfillment-staff";
 import { portalServerDatabase } from "@/src/procurement/portal-database";
@@ -6,17 +7,18 @@ import { reportCheckoutConfig } from "@/src/procurement/stripe-checkout";
 import { Conversation, type Message } from "@/components/portal/intake-review";
 import { DecisionForm } from "@/components/portal/decision-form";
 import {
-  checkoutExpired, checkoutWindowMs,
+  checkoutExpired,
+  checkoutDeadline,
   reportPriceLabel,
 } from "@/src/procurement/report-pricing";
 
 export default async function Intake({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; tab?: string }>;
+  searchParams: Promise<{ page?: string; tab?: string; renew?: string }>;
 }) {
   await requireFulfillmentStaff();
-  const { page, tab } = await searchParams;
+  const { page, tab, renew } = await searchParams;
   const pending = tab === "payment";
   const offset = /^[1-9]\d{0,4}$/.test(page ?? "")
     ? (Number(page) - 1) * 20
@@ -33,9 +35,10 @@ export default async function Intake({
       .order("created_at", { ascending: true })
       .order("id")
       .range(offset, offset + 20));
-  const enabled = !!reportCheckoutConfig(
+  const config = reportCheckoutConfig(
     process.env.KK_PROCUREMENT_LIVE_CHECKOUT_ENABLED === "true",
   );
+  const enabled = !!config;
   const base = "/portal/staff/intake";
   const url = base + "?tab=" + (pending ? "payment" : "review") + "&page=";
   return (
@@ -48,12 +51,21 @@ export default async function Intake({
         Review submitted briefs and agree the scope before payment. Oldest
         requests appear first.
       </p>
+      {renew && (
+        <p role="status" className="mt-4 text-amber-200">
+          {renew === "done"
+            ? "Checkout reopened for seven days. Notify the customer manually."
+            : renew === "check"
+              ? "Could not verify an expired, unpaid session. Check Stripe before retrying."
+              : "Window unchanged. Refresh and check the order and checkout settings."}
+        </p>
+      )}
       {!enabled && (
         <p
           role="status"
           className="mt-4 rounded-lg border border-amber-900 p-3 text-sm text-amber-200"
         >
-          Checkout is unavailable. Approval still starts the 20-hour window.
+          Checkout is unavailable. Approval still starts the seven-day window.
           Defer customer approvals until checkout opens.
         </p>
       )}
@@ -85,12 +97,19 @@ export default async function Intake({
           const messages: Message[] = row.messages;
           const last = messages.at(-1);
           const waiting = last?.kind === "question";
-          const expires = Date.parse(row.approved_at) + checkoutWindowMs;
+          const expired =
+            pending && checkoutExpired(Date.parse(row.checkout_until));
+          const live = row.stripe_session_id
+            ? row.stripe_session_id.startsWith("cs_live_")
+            : process.env.KK_PROCUREMENT_LIVE_CHECKOUT_ENABLED === "true";
+          const checkout = row.stripe_session_id
+            ? reportCheckoutConfig(live)
+            : config;
           const status = pending
-            ? row.has_session
-              ? "Checkout started"
-              : checkoutExpired(expires)
-                ? "Window expired"
+            ? expired
+              ? "Window expired"
+              : row.has_session
+                ? "Checkout started"
                 : "Awaiting payment"
             : waiting
               ? "Waiting for customer"
@@ -146,11 +165,49 @@ export default async function Intake({
                   <p className="whitespace-pre-wrap break-words">
                     {row.approved_scope}
                   </p>
-                  {!row.has_session && (
-                    <p className="mt-2 text-xs text-slate-300">
-                      Initial checkout deadline:{" "}
-                      {new Date(expires).toUTCString()}
-                    </p>
+                  <p className="mt-2 text-sm text-slate-300">
+                    Start checkout by {checkoutDeadline(row.checkout_until)}
+                  </p>
+                  {checkout && expired && (
+                    <form
+                      action={reopenWindow.bind(
+                        null,
+                        row.order_id,
+                        row.checkout_until,
+                      )}
+                      className="mt-4 grid justify-items-start gap-3"
+                    >
+                      <label>
+                        <input
+                          type="checkbox"
+                          name="reviewed"
+                          value="yes"
+                          required
+                        />{" "}
+                        I reviewed this scope with the customer and confirmed it
+                        is unchanged.
+                      </label>
+                      <button className="rounded-lg bg-sky-300 px-4 py-2 font-semibold text-slate-950">
+                        Reopen checkout for seven days
+                      </button>
+                      <p className="text-sm">
+                        No charge or email will be sent.
+                      </p>
+                    </form>
+                  )}
+                  {checkout && !expired && (
+                    <label className="mt-4 block text-sm">
+                      Payment message · copy and send manually after checking
+                      the recipient
+                      <textarea
+                        readOnly
+                        rows={6}
+                        className="mt-2 w-full rounded-lg bg-slate-950 p-3"
+                        value={`${!live ? "[SANDBOX — DO NOT SEND] " : ""}Your Supplier Discovery Report scope is approved. Sign in to review the scope and start checkout for the one-time ${reportPriceLabel} USD fee by ${checkoutDeadline(row.checkout_until)}. We estimate delivery within 5–10 days after approval and payment. If you already paid, please wait for confirmation. If the window expires, reply to request a review.
+
+${checkout.origin}/portal/workspace/${row.organization_id}/draft/${row.request_id}/review`}
+                      />
+                    </label>
                   )}
                 </>
               ) : (

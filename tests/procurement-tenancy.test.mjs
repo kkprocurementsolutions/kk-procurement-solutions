@@ -184,6 +184,8 @@ test("portal migrations isolate tenants and permit only validated draft writes",
   await db.exec(await readFile(new URL("../supabase/migrations/20261211150611_sandbox_report_refund.sql", import.meta.url), "utf8"));
   await db.exec(await readFile(new URL("../supabase/migrations/20261211152104_live_report_checkout.sql", import.meta.url), "utf8"));
   await db.exec(await readFile(new URL("../supabase/migrations/20261212120000_intake_review.sql", import.meta.url), "utf8"));
+  const paymentWindow = await readFile(new URL("../supabase/migrations/20261214120000_payment_window.sql", import.meta.url), "utf8");
+  await db.exec(paymentWindow);
   const decide = async (revision, kind, body, actor = second) =>
     (await db.query("select record_intake_decision($1,$2,$3,$4,$5) ok", [projectId,revision,kind,body,actor])).rows[0].ok;
   await db.exec("set role service_role");
@@ -205,6 +207,7 @@ test("portal migrations isolate tenants and permit only validated draft writes",
   assert.deepEqual((await db.query("select approved_scope,has_session from staff_intake_queue")).rows,[{approved_scope:"1000 custom caps",has_session:false}]);
   await asUser(first);
   assert.deepEqual((await db.query("select amount_cents,paid_at from procurement_report_orders")).rows,[{amount_cents:19900,paid_at:null}]);
+  assert.equal((await db.query("select checkout_until = approved_at + interval '168 hours' ok from procurement_report_orders")).rows[0].ok, true);
   await db.exec("rollback");
   await db.exec(await readFile(new URL("../supabase/migrations/20261212120000_intake_review.sql", import.meta.url), "utf8"));
   await asUser(first);
@@ -216,6 +219,30 @@ test("portal migrations isolate tenants and permit only validated draft writes",
     "insert into procurement_report_orders (organization_id, project_id, approved_scope) values ($1, $2, 'Synthetic approved scope') returning id",
     [firstOrg, projectId],
   );
+  await db.exec("update procurement_report_orders set approved_at = now() - interval '2 days'");
+  await db.exec(paymentWindow);
+  const window = async () => (await db.query(
+    "select checkout_until::text deadline, approved_at::text approval, checkout_until = approved_at + interval '20 hours' legacy from procurement_report_orders"
+  )).rows[0];
+  const before = await window();
+  assert.equal(before.legacy, true);
+  const renew = async (deadline, prior = null) => (await db.query(
+    "select reopen_report_window($1,$2,$3,$4) ok", [orderId,deadline,prior,second]
+  )).rows[0].ok;
+  await asUser(first);
+  await assert.rejects(renew(before.deadline), { code: "42501" });
+  await assert.rejects(db.query("select * from report_window_reviews"), { code: "42501" });
+  await asUser(second);
+  assert.equal((await db.query("select checkout_until from procurement_report_orders")).rows.length, 0);
+  await db.exec("set role service_role");
+  assert.equal(await renew(before.deadline, "cs_test_wrong"), false);
+  assert.equal(await renew(before.deadline), true);
+  assert.equal(await renew(before.deadline), false);
+  const after = await window();
+  assert.equal(after.approval, before.approval);
+  assert.equal(await renew(after.deadline), false);
+  assert.deepEqual((await db.query("select reviewer, next_deadline = reviewed_at + interval '168 hours' ok from report_window_reviews")).rows, [{reviewer: second, ok: true}]);
+  await db.exec("reset role");
   await db.exec(await readFile(new URL("../supabase/migrations/20261210151910_report_fulfillment.sql", import.meta.url), "utf8"));
   await assert.rejects(db.query(
     "update procurement_report_orders set fulfillment_status = 'delivered', report_text = 'Unpaid report', report_delivered_at = now() where id = $1",
@@ -237,6 +264,8 @@ test("portal migrations isolate tenants and permit only validated draft writes",
     "update procurement_report_orders set paid_at = now(), stripe_event_id = 'evt_fixture' where id = $1 and paid_at is null", [orderId],
   )).affectedRows, 0);
 
+  await db.exec("reset role; update procurement_report_orders set checkout_until = now() - interval '1 hour'; set role service_role");
+  assert.equal(await renew((await window()).deadline, "cs_test_fixture"), false);
   await asUser(first);
   assert.deepEqual((await db.query("select fulfillment_status, report_text from procurement_report_orders")).rows, [
     { fulfillment_status: "queued", report_text: null },

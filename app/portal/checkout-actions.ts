@@ -1,10 +1,11 @@
 "use server";
 
+import { createHash } from "node:crypto";
 import { redirect } from "next/navigation";
-import { liveCheckoutProduct, liveSessionId, testCheckoutProduct, testSessionId } from "@/src/procurement/checkout-event";
+import { canReplaceSession, liveCheckoutProduct, liveSessionId, testCheckoutProduct, testSessionId } from "@/src/procurement/checkout-event";
 import { isUuid } from "@/src/procurement/intake";
 import { requirePortalUser } from "@/src/procurement/portal-session";
-import { checkoutExpired, checkoutWindowMs, reportCurrency, reportPriceCents } from "@/src/procurement/report-pricing";
+import { checkoutExpired, reportCurrency, reportPriceCents } from "@/src/procurement/report-pricing";
 import { findReportOrder, reportCheckoutConfig } from "@/src/procurement/stripe-checkout";
 
 export async function startReportCheckout(organizationId: string, draftId: string) {
@@ -27,16 +28,21 @@ export async function startReportCheckout(organizationId: string, draftId: strin
   if (!config) return { error: "Checkout is unavailable." };
   const product = live ? liveCheckoutProduct : testCheckoutProduct;
 
-  const deadline = Date.parse(order.approved_at) + checkoutWindowMs;
-  if (!order.stripe_session_id && checkoutExpired(deadline)) {
+  const deadline = Date.parse(order.checkout_until);
+  if (checkoutExpired(deadline)) {
     return { error: "The checkout window expired. Contact the project reviewer to continue." };
   }
 
   let paymentUrl: string;
   try {
-    const session = order.stripe_session_id
+    const prior = order.stripe_session_id
       ? await config.stripe.checkout.sessions.retrieve(order.stripe_session_id)
-      : await config.stripe.checkout.sessions.create({
+      : null;
+    const replace = !prior || canReplaceSession(prior, order, live);
+    const attempt = createHash("sha256").update(JSON.stringify([
+      order.id, live, order.checkout_until, order.stripe_session_id,
+    ])).digest("hex");
+    const session = !replace && prior ? prior : await config.stripe.checkout.sessions.create({
         mode: "payment",
         payment_method_types: ["card"],
         client_reference_id: order.id,
@@ -51,22 +57,27 @@ export async function startReportCheckout(organizationId: string, draftId: strin
         }],
         success_url: `${config.origin}${returnPath}?checkout=returned`,
         cancel_url: `${config.origin}${returnPath}`,
-      }, { idempotencyKey: `kk-sourcing-${live ? "live" : "test"}-${order.id}` });
+      }, { idempotencyKey: `kk-sourcing-${attempt}` });
 
     const stripeUrl = session.url ? URL.parse(session.url) : null;
     if (session.livemode !== live || !(live ? liveSessionId : testSessionId).test(session.id) ||
-        session.client_reference_id !== order.id || session.metadata?.project_id !== order.project_id ||
+        (!replace && session.id !== order.stripe_session_id) || session.payment_status !== "unpaid" ||
+        session.amount_total !== reportPriceCents || session.currency !== reportCurrency ||
+        session.client_reference_id !== order.id || session.metadata?.order_id !== order.id ||
+        session.metadata?.project_id !== order.project_id ||
         session.metadata?.product !== product || !stripeUrl ||
         stripeUrl.origin !== "https://checkout.stripe.com" || session.status !== "open") {
       return { error: "This checkout is closed. Refresh for the latest payment status." };
     }
 
-    if (!order.stripe_session_id) {
+    if (checkoutExpired(deadline)) return { error: "Checkout expired. Contact KK to review your scope." };
+    if (replace) {
       const { data: bound, error: bindingError } = await config.database.from("procurement_report_orders")
         .update({ stripe_session_id: session.id })
         .eq("id", order.id)
         .eq("project_id", order.project_id)
-        .or(`stripe_session_id.is.null,stripe_session_id.eq.${session.id}`)
+        .eq("checkout_until", order.checkout_until)
+        .or(`stripe_session_id.${prior ? "eq." + prior.id : "is.null"},stripe_session_id.eq.${session.id}`)
         .is("paid_at", null)
         .select("id")
         .maybeSingle();

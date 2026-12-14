@@ -3,9 +3,21 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   serverExternalPackages: ["pdfkit"],
   outputFileTracingIncludes: {
+    "/api/store/checkout": ["./private/products/*.zip"],
+    "/api/store/download": ["./private/products/*.zip"],
     "/portal/workspace/\\[organizationId\\]/draft/\\[draftId\\]/report": [
       "./node_modules/@fontsource/noto-sans/files/noto-sans-latin-{400,700}-normal.woff",
     ],
+  },
+  async headers() {
+    return [{
+      source: "/products/order",
+      headers: [
+        { key: "Cache-Control", value: "private, no-store" },
+        { key: "Referrer-Policy", value: "no-referrer" },
+        { key: "X-Robots-Tag", value: "noindex" },
+      ],
+    }];
   },
   images: {
     remotePatterns: [

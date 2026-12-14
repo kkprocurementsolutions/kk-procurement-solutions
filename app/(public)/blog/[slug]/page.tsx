@@ -1,3 +1,4 @@
+import { ProductLink } from "@/app/(public)/products/product-ui";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -29,7 +30,7 @@ type Post = {
     };
     alt?: string;
   };
-  body: any[];
+  body: import("react").ComponentProps<typeof PortableText>["value"];
   relatedArticles?: {
     _id: string;
     title: string;
@@ -251,6 +252,12 @@ export default async function BlogPostPage({
     ? categoryLabels[post.category] || post.category
     : "Procurement";
 
+  const productLink = {
+    "supplier-cost-reduction": ["procurement-savings-tracker", "Explore the procurement savings tracker"],
+    "strategic-sourcing": ["rfq-supplier-comparison", "Explore the supplier comparison workbook"],
+    "supplier-negotiation": ["rfq-supplier-comparison", "Explore the supplier comparison workbook"],
+    "international-sourcing": ["advanced-landed-cost-calculator", "Explore the advanced landed cost workbook"],
+  }[slug === "domestic-vs-overseas-sourcing-total-landed-cost" ? "international-sourcing" : post.category ?? ""];
   const articleUrl = `https://kk-procurement-solutions.com/blog/${post.slug}`;
 
   const imageUrl = post.featuredImage?.asset
@@ -356,6 +363,11 @@ export default async function BlogPostPage({
         <div className="px-6 py-14">
           <div className="mx-auto max-w-3xl">
             <PortableText value={post.body} components={components} />
+            {productLink && (
+              <ProductLink slug={productLink[0]} className="mt-8 inline-block font-semibold text-blue-700 underline">
+                {productLink[1]}
+              </ProductLink>
+            )}
 
             <aside className="mt-14 rounded-2xl bg-slate-950 p-8 text-white sm:p-10">
               <h2 className="text-2xl font-bold">

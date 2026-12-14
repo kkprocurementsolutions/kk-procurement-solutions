@@ -1,0 +1,214 @@
+// Isolated route tests. No network, real credentials, customer data or paid files.
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const __dirname = import.meta.dirname;
+const assert = require("node:assert/strict");
+const test = require("node:test");
+const ts = require("typescript");
+const fs = require("node:fs");
+const path = require("node:path");
+const crypto = require("node:crypto");
+const Stripe = require("stripe");
+const origin = "https://shop.example.org";
+const secret = crypto.randomBytes(32).toString("hex");
+const stripe = new Stripe("sk_test_fixture");
+const env = {
+  KK_STORE_ENABLED: "true",
+  KK_STORE_ORIGIN: origin,
+  KK_STORE_STRIPE_TEST_KEY: "sk_test_fixture",
+  KK_STORE_STRIPE_WEBHOOK_SECRET: "whsec_" + secret,
+  KK_STORE_SUPABASE_URL: origin,
+  KK_STORE_SUPABASE_SECRET: secret,
+  KK_STORE_LINK_SECRET: secret,
+  KK_STORE_EMAIL_FROM: "test@example.org",
+  RESEND_API_KEY: secret,
+};
+const rows = new Map(),
+  sessions = new Map(),
+  messages = [];
+const db = {
+  from(table) {
+    let id, change;
+    return {
+      async upsert(data) {
+        if (table === "digital_product_revocations") {
+          for (const r of rows.values())
+            if (r.payment_intent_id === data.payment_intent_id)
+              r.revoked_at = new Date().toISOString();
+        } else if (!rows.has(data.session_id))
+          rows.set(data.session_id, {
+            ...data,
+            paid_at: new Date().toISOString(),
+          });
+        return {};
+      },
+      update(v) {
+        change = v;
+        return this;
+      },
+      select() {
+        return this;
+      },
+      eq(k, v) {
+        id = v;
+        if (change) Object.assign(rows.get(id), change);
+        return this;
+      },
+      single() {
+        return { data: rows.get(id) };
+      },
+      maybeSingle() {
+        return this.single();
+      },
+    };
+  },
+};
+let key;
+const mocks = {
+  "server-only": {},
+  "next/headers": { cookies: async () => ({ get: () => undefined }) },
+  "node:fs/promises": {
+    access: async () => {},
+    readFile: async (p) => Buffer.from(path.basename(p)),
+  },
+  "@supabase/supabase-js": { createClient: () => db },
+  resend: {
+    Resend: class {
+      emails = {
+        send: async (message) => {
+          messages.push(message);
+          return {};
+        },
+      };
+    },
+  },
+  stripe: class {
+    webhooks = stripe.webhooks;
+    checkout = {
+      sessions: {
+        retrieve: async (id) => sessions.get(id),
+        create: async (params) => {
+          const id = "cs_test_" + crypto.randomBytes(12).toString("hex");
+          key = id;
+          const price = params.line_items[0].price_data;
+          sessions.set(id, {
+            id,
+            metadata: params.metadata,
+            customer_details: { email: "test@example.org" },
+            payment_intent: { id: "pi_" + id, latest_charge: {} },
+            livemode: false,
+            mode: params.mode,
+            status: "complete",
+            payment_status: "paid",
+            currency: price.currency,
+            amount_total: price.unit_amount,
+            amount_subtotal: price.unit_amount,
+            line_items: { has_more: false, data: [{ price, quantity: 1 }] },
+          });
+          return { id, url: origin + "/fixture" };
+        },
+      },
+    };
+  },
+};
+function load(file) {
+  const filename = path.resolve(__dirname, "..", file + ".ts");
+  const code = ts.transpileModule(fs.readFileSync(filename, "utf8"), {
+    compilerOptions: {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.CommonJS,
+      esModuleInterop: true,
+    },
+  }).outputText;
+  const out = {};
+  function resolve(name) {
+    if (Object.hasOwn(mocks, name)) return mocks[name];
+    if (name.startsWith("@/")) return load(name.slice(2));
+    if (name.startsWith("./")) return load(path.join(path.dirname(file), name));
+    if (["node:crypto", "node:path", "next/server"].includes(name))
+      return require(name);
+    throw Error(name);
+  }
+  new Function("require", "exports", "process", code)(resolve, out, {
+    env,
+    cwd: () => "/fixtures",
+  });
+  return out;
+}
+const route = (name) => load("app/api/store/" + name + "/route").POST;
+const checkout = route("checkout"),
+  webhook = route("webhook"),
+  download = route("download"),
+  order = route("order");
+const { termsVersion, bundle } = load("src/store/catalog");
+const request = (body) =>
+  new Request(origin, { method: "POST", headers: { origin }, body });
+const start = (slug) =>
+  checkout(request(JSON.stringify({ slug, termsVersion })));
+function event(type, object, live = false) {
+  const payload = JSON.stringify({ type, livemode: live, data: { object } });
+  const signature = stripe.webhooks.generateTestHeaderString({
+    payload,
+    secret: env.KK_STORE_STRIPE_WEBHOOK_SECRET,
+  });
+  return webhook(
+    new Request(origin, {
+      method: "POST",
+      headers: { "stripe-signature": signature },
+      body: payload,
+    }),
+  );
+}
+test("reject bundle, unsigned webhook and live events", async () => {
+  assert.equal((await start(bundle)).status, 400);
+  assert.equal((await webhook(request("{}"))).status, 400);
+  assert.equal(
+    (await event("checkout.session.completed", {}, true)).status,
+    400,
+  );
+});
+for (const [slug, price] of [
+  ["rfq-supplier-comparison", 5900],
+  ["procurement-savings-tracker", 4900],
+  ["advanced-landed-cost-calculator", 3900],
+]) {
+  test(slug + " simulated checkout, replay, access and refund", async () => {
+    const before = messages.length;
+    const res = await start(slug);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get("set-cookie"), /HttpOnly/i);
+    const session = sessions.get(key);
+    assert.equal(session.amount_total, price);
+    for (let i = 0; i < 2; i++)
+      assert.equal(
+        (await event("checkout.session.completed", session)).status,
+        204,
+      );
+    assert.equal(rows.get(key).product_slug, slug);
+    assert.equal(messages.length, before + 1);
+    const token = messages.at(-1).text.match(/#([a-f0-9]{64})/)[1];
+    const read = (t) =>
+      download(request(new URLSearchParams({ sessionId: key, token: t })));
+    assert.equal((await read("wrong")).status, 404);
+    assert.equal(
+      (
+        await (
+          await order(request(JSON.stringify({ sessionId: key, token })))
+        ).json()
+      ).state,
+      "ready",
+    );
+    assert.equal(await (await read(token)).text(), slug + ".zip");
+    const row = rows.get(key),
+      paid = row.paid_at;
+    row.paid_at = new Date(0).toISOString();
+    assert.equal((await read(token)).status, 404);
+    row.paid_at = paid;
+    await event("charge.refunded", {
+      metadata: session.metadata,
+      payment_intent: session.payment_intent.id,
+      refunded: true,
+    });
+    assert.equal((await read(token)).status, 404);
+  });
+}

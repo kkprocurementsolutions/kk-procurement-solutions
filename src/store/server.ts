@@ -15,8 +15,10 @@ export function sessionPattern(live: boolean) {
 function productionSettings() {
   const { VERCEL, KK_STORE_ORIGIN, KK_STORE_STRIPE_LIVE_KEY: stripeKey,
     KK_STORE_STRIPE_LIVE_WEBHOOK_SECRET: webhookSecret, KK_STORE_LINK_SECRET: linkSecret,
-    KK_STORE_SUPABASE_URL: databaseUrl, KK_STORE_SUPABASE_SECRET: databaseSecret,
-    KK_STORE_EMAIL_FROM: from, KK_STORE_RESEND_API_KEY: resendKey } = process.env;
+    KK_STORE_SUPABASE_URL: databaseUrl, KK_STORE_SUPABASE_SECRET: storeSecret,
+    KK_STORE_EMAIL_FROM: from, KK_STORE_RESEND_API_KEY: resendKey = process.env.RESEND_API_KEY } = process.env;
+  const databaseSecret = storeSecret ?? (databaseUrl === process.env.NEXT_PUBLIC_SUPABASE_URL
+    ? process.env.KK_PROCUREMENT_SUPABASE_SECRET_KEY : undefined);
   if (VERCEL !== "1" || KK_STORE_ORIGIN !== site || process.env.KK_STORE_PRIVATE_PREVIEW === "true" ||
       process.env.KK_STORE_TEST_BUYER || process.env.KK_STORE_STRIPE_TEST_KEY ||
       stripeKey === process.env.KK_STRIPE_LIVE_SECRET_KEY || webhookSecret === process.env.KK_STRIPE_LIVE_WEBHOOK_SECRET ||

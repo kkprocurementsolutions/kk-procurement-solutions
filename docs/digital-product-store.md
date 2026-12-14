@@ -61,7 +61,7 @@ The ignored `private/products` directory is the packaging source. The server rea
 
 ## Release approval
 
-Production checkout defaults to off. Approve the one-entity internal-use license and support-reviewed refund policy. Before accepting live orders, confirm sales tax configuration, retention, receipt sender, live Stripe credentials, durable delivery monitoring, and production deployment. Keep the independent portal's credentials and event destination separate.
+Production checkout defaults to off. Approve the one-entity internal-use license and support-reviewed refund policy. Before accepting live orders, confirm sales tax configuration, retention, receipt sender, live Stripe credentials, durable delivery monitoring, and production deployment. Keep the independent portal's Stripe credentials and event destination separate.
 
 ## Production preparation
 
@@ -75,13 +75,13 @@ Set only on the Vercel Production environment serving `kk-procurement-solutions.
 | KK_STORE_ORIGIN | https://kk-procurement-solutions.com |
 | KK_STORE_SUPABASE_URL | https://wugnlrrdohzuvcacrmhf.supabase.co |
 | KK_STORE_EMAIL_FROM | KK Procurement Solutions <inquiries@kk-procurement-solutions.com> |
-| KK_STORE_SUPABASE_SECRET | Dedicated server secret. It bypasses RLS throughout the project. Keep it server-only. |
-| KK_STORE_RESEND_API_KEY | Dedicated sending-only key for the verified domain |
+| KK_STORE_SUPABASE_SECRET | Optional server-only override. When absent, production uses `KK_PROCUREMENT_SUPABASE_SECRET_KEY` only if `NEXT_PUBLIC_SUPABASE_URL` matches the pinned KK store URL. This key bypasses RLS across the project. Limit store operations to store tables and private product files. |
+| KK_STORE_RESEND_API_KEY | Optional sending-only override. When absent, use the website’s server-only `RESEND_API_KEY`. An empty override disables the store. |
 | KK_STORE_LINK_SECRET | Generate 32 random bytes encoded as hex once in a secure password manager. Preserve across deployments for existing links. |
 | KK_STORE_STRIPE_LIVE_KEY | Dedicated restricted key on the approved merchant account. Checkout Sessions write and read, Payment Intents and Charges read for expanded retrieval. No refund write permission. |
 | KK_STORE_STRIPE_LIVE_WEBHOOK_SECRET | Signing secret specific to the store endpoint below |
 
-Use the same live KK merchant account as the $199 report. Verify the account by locating the existing destination ending in `/api/procurement/stripe-live-webhook`. Leave that destination, its subscriptions and the report credentials untouched. Create a separate restricted key and a separate signing secret for the workbook store. The store rejects credentials identical to the report values. Both destinations can receive unrelated events from the account. Verify each handler ignores the other product and rejects signatures from the other destination.
+Use the same live KK merchant account as the $199 report. Verify the account by locating the existing destination ending in `/api/procurement/stripe-live-webhook`. Leave that destination, its subscriptions and the report credentials untouched. Create a separate restricted key and a separate signing secret for the workbook store. The store rejects Stripe credentials identical to the report values. Both destinations can receive unrelated events from the account. Verify each handler ignores the other product and rejects signatures from the other destination.
 
 Do not set sandbox credentials or a test buyer on Production. The portal webhook and its credentials are independent. Use a dedicated Stripe Snapshot destination at `https://kk-procurement-solutions.com/api/store/webhook` for checkout.session.completed, charge.refunded and charge.dispute.created. Keep delivery disabled until the endpoint is deployed and configured. Confirm an unsigned POST returns 400, then verify signed delivery in Stripe. A 503 means the service is unavailable. A 400 alone does not verify delivery. Do not create a paid live transaction to check connectivity.
 

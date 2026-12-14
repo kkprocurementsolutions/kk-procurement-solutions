@@ -3,7 +3,7 @@ import { Resend } from "resend";
 
 export const runtime = "nodejs";
 
-const emailAddress = "sourcing@kk-procurement-solutions.com";
+const emailAddress = "contact@kk-procurement-solutions.com";
 
 function clean(value: unknown, maxLength = 200): string {
   return typeof value === "string"
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
     const resend = new Resend(process.env.RESEND_API_KEY);
 
     const { error } = await resend.emails.send({
-      from: "KK Procurement Website <inquiries@kk-procurement-solutions.com>",
+      from: "KK Procurement Website <contact@kk-procurement-solutions.com>",
       to: [emailAddress],
       replyTo: email,
       subject: `New Sourcing Inquiry - ${company.replace(/[\r\n]/g, " ")}`,

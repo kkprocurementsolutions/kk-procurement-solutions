@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ProductLink } from "@/app/products/product-ui";
 import LandedCostCalculator from "@/components/LandedCostCalculator";
 
 export const metadata: Metadata = {
@@ -42,6 +43,13 @@ export default function LandedCostCalculatorPage() {
 
         <div className="mt-10">
           <LandedCostCalculator />
+          <aside className="mt-8 rounded-xl border border-slate-200 bg-white p-6 text-slate-950">
+            <h2 className="text-xl font-bold">Compare landed costs across suppliers and SKUs</h2>
+            <p className="mt-2 text-slate-600">The advanced Excel workbook adds multi-SKU scenarios, tooling amortization, annual projections and tariff sensitivity.</p>
+            <ProductLink slug="advanced-landed-cost-calculator" source="free-calculator" className="mt-4 inline-block font-bold text-blue-700 underline">
+              View Advanced Landed Cost Calculator Pro · $39
+            </ProductLink>
+          </aside>
         </div>
 
         <section className="mt-20 max-w-4xl">

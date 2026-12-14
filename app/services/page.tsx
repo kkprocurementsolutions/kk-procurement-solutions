@@ -1,3 +1,4 @@
+import { ProductLink } from "@/app/products/product-ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -159,6 +160,10 @@ export default function ServicesPage() {
           >
             Open Landed Cost Calculator
           </Link>
+          <div className="mt-4 flex flex-wrap gap-4">
+            <ProductLink slug="rfq-supplier-comparison" className="font-semibold text-blue-600 underline dark:text-sky-300">Supplier comparison workbook</ProductLink>
+            <ProductLink slug="procurement-savings-tracker" className="font-semibold text-blue-600 underline dark:text-sky-300">Procurement savings workbook</ProductLink>
+          </div>
         </div>
       </section>
 

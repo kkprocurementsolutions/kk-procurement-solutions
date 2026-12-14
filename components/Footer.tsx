@@ -127,10 +127,10 @@ export default function Footer() {
               <div>
                 <p className="text-slate-500">Email</p>
                 <a
-                  href="mailto:sourcing@kk-procurement-solutions.com"
+                  href="mailto:contact@kk-procurement-solutions.com"
                   className="break-words transition hover:text-blue-400"
                 >
-                  sourcing@kk-procurement-solutions.com
+                  contact@kk-procurement-solutions.com
                 </a>
               </div>
 

@@ -14,9 +14,9 @@ CONTENT = json.loads((SOURCE / "guide-content.json").read_text())
 NAVY = colors.HexColor("#10284B")
 BLUE = colors.HexColor("#1265A8")
 SLATE = colors.HexColor("#35445A")
-SUPPORT = "sourcing@kk-procurement-solutions.com"
-LICENSE = """KK PROCUREMENT SOLUTIONS
-Commercial end-user license | Policy version 2026-12-10
+SUPPORT = "contact@kk-procurement-solutions.com"
+LICENSE = f"""KK PROCUREMENT SOLUTIONS
+Commercial end-user license | Policy version 2026-12-14
 
 KK Procurement Solutions grants the purchaser a perpetual, nonexclusive
 license to use and adapt the purchased files for internal business purposes
@@ -28,14 +28,16 @@ Solutions retains ownership of the original files.
 
 Contact support with the order reference if a file is inaccessible,
 materially defective or purchased twice. Refund and cancellation rights
-provided by applicable law apply. Any approved refund ends the license for
-the refunded files.
+provided by applicable law apply. A full refund ends the license for
+the refunded files and disables future downloads. A partial refund preserves
+access. Downloads are suspended if a payment dispute is opened. Save a
+local copy within 30 days of payment verification.
 
 Workbook estimates reflect your inputs and are for business planning.
 Validate financial assumptions, exchange rates, customs valuation and
 duty obligations independently.
 
-Support: sourcing@kk-procurement-solutions.com
+Support: {SUPPORT}
 Policy: https://kk-procurement-solutions.com/products/policies
 """
 
@@ -67,7 +69,7 @@ def build_guide(slug, data):
         para("KK PROCUREMENT SOLUTIONS  /  QUICK START", "brand"),
         Spacer(1, 7),
         para(data["title"], "title"),
-        para("Version 1.0.0  |  December 10, 2026", "context"),
+        para("Version 1.0.1  |  December 14, 2026", "context"),
         para("Open the example first to see fictional data in use. Then save a working copy of the clean workbook. Amber cells accept inputs. Light blue cells calculate results. Keep automatic calculation on.", "body"),
     ]
     for heading, text in data["steps"]:

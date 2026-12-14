@@ -294,10 +294,10 @@ export default function PrivacyPolicyPage() {
               <p className="mt-2">
                 Email:{" "}
                 <a
-                  href="mailto:sourcing@kk-procurement-solutions.com"
+                  href="mailto:contact@kk-procurement-solutions.com"
                   className="text-blue-400 transition hover:text-blue-300"
                 >
-                  sourcing@kk-procurement-solutions.com
+                  contact@kk-procurement-solutions.com
                 </a>
               </p>
 

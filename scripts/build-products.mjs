@@ -1,7 +1,7 @@
 import { Workbook, SpreadsheetFile } from "@oai/artifact-tool";
 import { writeFile, mkdir, rm } from "node:fs/promises";
 
-const release = "Version 1.0.0  •  December 10, 2026";
+const release = "Version 1.0.1  •  December 14, 2026";
 const navy = "#10284B", blue = "#1265A8", muted = "#475569";
 const money = '#,##0.00;[Red](#,##0.00);0.00';
 const pct = '0.0%';
@@ -89,7 +89,7 @@ const guide = {
 function notes(w,key, demo) {
   const p = guide[key];
   const s = grid(w,"Start Here",p.title,`${release}  •  ${demo?"Fictional example data":"Clean customer edition"}`,["Step","Instructions"],[26,105]);
-  s.getRange("A6:B14").values = [...p.steps,["Color legend","Amber cells are editable. Light blue cells contain formulas. Review red flags before relying on results."],["Compatibility","Designed for modern desktop Microsoft Excel (.xlsx). Automatic calculation should be enabled. No macros, live rates or external links."],["Support","sourcing@kk-procurement-solutions.com"]];
+  s.getRange("A6:B14").values = [...p.steps,["Color legend","Amber cells are editable. Light blue cells contain formulas. Review red flags before relying on results."],["Compatibility","Designed for modern desktop Microsoft Excel (.xlsx). Automatic calculation should be enabled. No macros, live rates or external links."],["Support","contact@kk-procurement-solutions.com"]];
   s.getRange("A6:B14").format = {wrapText:true,rowHeight:43,verticalAlignment:"center",font:{name:"Arial",size:10,color:navy}};
   s.getRange("A6:A14").format.font = {name:"Arial",size:10,bold:true,color:navy};
 }

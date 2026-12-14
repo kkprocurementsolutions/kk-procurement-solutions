@@ -3,7 +3,7 @@ import { Resend } from "resend";
 
 export const runtime = "nodejs";
 
-const emailAddress = "sourcing@kk-procurement-solutions.com";
+const emailAddress = "contact@kk-procurement-solutions.com";
 
 function clean(value: unknown, maxLength = 200): string {
   return typeof value === "string"

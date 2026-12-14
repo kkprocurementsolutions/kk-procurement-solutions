@@ -1,8 +1,8 @@
 export const checksums: Readonly<Record<string, string>> = {
   "advanced-landed-cost-calculator":
-    "d0152515ff2ba112224d011149804bf7dddbc2cc5526e2164e5cba77eb2a40c0",
+    "26f30566630bae107c59e4727afbcf3428c3e808e89fe718cd0aa03294514fc9",
   "procurement-savings-tracker":
-    "a881d413614b9b148b5695bac2d101820bc480c3f244b99c720ff9462f5b5bc4",
+    "7c9563a336e2a78216e4ae8e5566a7ffb97325cfd079e67ad4f2c915c1857611",
   "rfq-supplier-comparison":
-    "f5b6ef8f3d85ea2ac6f5af16c8ea8804a8b118d4306c80a670c9ab14b08ffbbd",
+    "a74f21598642e24f7f46db524d28e16e3931850a8d874db05ae46944ffb34e49",
 };

@@ -40,7 +40,7 @@ const db = {
       assert.equal(bucket, "kk-digital-products");
       return {
         download: async (key) => {
-          assert.ok(key.startsWith("1.0.0/"));
+          assert.ok(key.startsWith("1.0.1/"));
           return {
             data: new Blob([corrupt ? "wrong" : asset(path.basename(key))]),
           };
@@ -419,6 +419,8 @@ test("production checkout requires explicit activation and pause preserves paid 
       assert.equal((await event("checkout.session.completed", session, true)).status, 204);
       assert.equal(rows.get(key).product_slug, item);
       const email = messages.at(-1);
+      assert.equal(email.replyTo, "contact@kk-procurement-solutions.com");
+      assert.ok(email.text.includes(email.replyTo));
       assert.doesNotMatch(email.subject + email.text, /test order|test mode/i);
       const token = email.text.match(/#([a-f0-9]{64})/)[1];
       const read = () => download(post(new URLSearchParams({ sessionId: key, token })));

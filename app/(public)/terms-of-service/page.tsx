@@ -36,7 +36,7 @@ export default function TermsOfServicePage() {
             <p>We provide a staff-reviewed PDF with supplier leads, dated sources, fit and risk notes, evidence gaps and recommended next steps. Supplier outreach, quotations, samples, audits and negotiations require a separate agreement.</p>
             <p>A viable lead has evidence indicating that it appears to meet the agreed must-haves. We flag unknowns. You remain responsible for supplier verification and purchasing decisions.</p>
             <p>If we complete the agreed search and find zero viable leads, we refund the full fee to the original payment method. Incomplete requirements or a lack of matches in our internal library alone do not establish that outcome.</p>
-            <p>Full refunds end portal downloads for that report. Partial refunds preserve access to delivered reports. For questions, email sourcing@kk-procurement-solutions.com with your request reference.</p>
+            <p>Full refunds end portal downloads for that report. Partial refunds preserve access to delivered reports. For questions, email contact@kk-procurement-solutions.com with your request reference.</p>
           </div>
           <div>
             <h2 className="text-2xl font-bold text-white">
@@ -227,7 +227,7 @@ export default function TermsOfServicePage() {
 
             <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-900 p-6">
               <p>KK Procurement Solutions</p>
-              <p>Email: sourcing@kk-procurement-solutions.com</p>
+              <p>Email: contact@kk-procurement-solutions.com</p>
               <p>Phone: (413) 207-5197</p>
             </div>
           </div>

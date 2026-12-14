@@ -382,7 +382,7 @@ test("production checkout requires explicit activation and pause preserves paid 
     delete env.KK_STORE_SUPABASE_SECRET;
     env.NEXT_PUBLIC_SUPABASE_URL = "https://other.supabase.co";
     assert.equal(storeConfig(), null);
-    env.NEXT_PUBLIC_SUPABASE_URL = env.KK_STORE_SUPABASE_URL;
+    env.NEXT_PUBLIC_SUPABASE_URL = env.KK_STORE_SUPABASE_URL + "/";
     assert.equal(storeConfig().databaseSecret, env.KK_PROCUREMENT_SUPABASE_SECRET_KEY);
     env.RESEND_API_KEY = "re_website_fixture";
     assert.equal(storeConfig().resendKey, "re_fixture");

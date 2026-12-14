@@ -376,6 +376,21 @@ test("production checkout requires explicit activation and pause preserves paid 
       KK_STORE_RESEND_API_KEY: "re_fixture",
     });
     delete env.KK_STORE_STRIPE_TEST_KEY;
+    const { storeConfig } = load("src/store/server");
+    env.KK_PROCUREMENT_SUPABASE_SECRET_KEY = "sb_secret_shared_fixture";
+    assert.equal(storeConfig().databaseSecret, "sb_secret_fixture");
+    delete env.KK_STORE_SUPABASE_SECRET;
+    env.NEXT_PUBLIC_SUPABASE_URL = "https://other.supabase.co";
+    assert.equal(storeConfig(), null);
+    env.NEXT_PUBLIC_SUPABASE_URL = env.KK_STORE_SUPABASE_URL;
+    assert.equal(storeConfig().databaseSecret, env.KK_PROCUREMENT_SUPABASE_SECRET_KEY);
+    env.RESEND_API_KEY = "re_website_fixture";
+    assert.equal(storeConfig().resendKey, "re_fixture");
+    delete env.KK_STORE_RESEND_API_KEY;
+    assert.equal(storeConfig().resendKey, env.RESEND_API_KEY);
+    delete env.RESEND_API_KEY;
+    assert.equal(storeConfig(), null);
+    env.RESEND_API_KEY = "re_website_fixture";
     assert.equal((await buy(slug)).status, 403);
     env.KK_STORE_LIVE_CHECKOUT_ENABLED = "true";
     for (const [name, value] of Object.entries({

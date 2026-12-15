@@ -2,7 +2,7 @@ import "server-only";
 
 import type { portalServerDatabase } from "./portal-database";
 import { runSourcingWorkflow, staffSupplierLeads, type SupplierLead } from "./sourcing-workflow";
-import { supplierLibraryEnabled } from "./portal-config";
+import { directorEnabled, supplierLibraryEnabled } from "./portal-config";
 import { findSupplierEvidence } from "./supplier-library";
 import { searchSupplierWeb, supplierSearchConfigured } from "./supplier-web-search";
 
@@ -20,7 +20,7 @@ export async function runPaidOrderWorkflow(database: Database, orderId: string, 
   if (publicQuery && (!supplierSearchConfigured() || form.get("publicApproved") !== "on")) return "workflow_input";
 
   const { data: order, error: orderError } = await database.from("procurement_report_orders")
-    .select("fulfillment_status, research_workflow")
+    .select("fulfillment_status, research_workflow, stripe_session_id")
     .eq("id", orderId)
     .not("paid_at", "is", null)
     .is("refund_status", null)
@@ -29,6 +29,12 @@ export async function runPaidOrderWorkflow(database: Database, orderId: string, 
     .maybeSingle();
   if (orderError) return "failed";
   if (!order) return "changed";
+
+  if (directorEnabled() && order.stripe_session_id?.startsWith("cs_test_")) {
+    const { data, error } = await database.from("procurement_report_orders")
+      .select("director_plan").eq("id", orderId).maybeSingle();
+    if (error || !data || (!data.director_plan?.approval && (data.director_plan || !order.research_workflow))) return "changed";
+  }
 
   const { data: input, error: inputError } = await database.from("paid_order_research_inputs")
     .select("approved_scope, product_name, product_description, annual_volume, delivery_location")

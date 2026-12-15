@@ -24,3 +24,8 @@ export function sourcingWorkflowsEnabled() {
 export function supplierLibraryEnabled() {
   return sourcingWorkflowsEnabled() && process.env.KK_PROCUREMENT_SUPPLIER_LIBRARY_ENABLED === "true";
 }
+
+export function directorEnabled() {
+  return sourcingWorkflowsEnabled() && process.env.KK_PROCUREMENT_DIRECTOR_SANDBOX === "true" &&
+    process.env.VERCEL_ENV !== "production";
+}

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireFulfillmentStaff } from "@/src/procurement/fulfillment-staff";
 import { supplierSearchConfigured } from "@/src/procurement/supplier-web-search";
-import { researchDraftsEnabled, sourcingWorkflowsEnabled, supplierLibraryEnabled } from "@/src/procurement/portal-config";
+import { stage, type Plan } from "@/src/procurement/director";
+import { directorEnabled, researchDraftsEnabled, sourcingWorkflowsEnabled, supplierLibraryEnabled } from "@/src/procurement/portal-config";
 import { portalServerDatabase } from "@/src/procurement/portal-database";
 import type { SourcingWorkflowRecord } from "@/src/procurement/sourcing-workflow";
 import { reviewSandboxRefund } from "./refund-actions";
@@ -58,6 +59,10 @@ export default async function StaffDashboard({ searchParams }: {
     .order("paid_at", { ascending: false })
     .order("id", { ascending: false })
     .range(offset, offset + pageSize);
+  const sandboxIds = directorEnabled() ? orders?.data?.filter(o => o.stripe_session_id?.startsWith("cs_test_")).map(o => o.id) : [];
+  const plans = sandboxIds?.length ? await database?.from("procurement_report_orders")
+    .select("id, director_plan").in("id", sandboxIds) : null;
+  if (plans?.error) throw new Error("Check the Director sandbox migration.");
   const message = result && Object.hasOwn(feedback, result) ? feedback[result] : null;
 
   return (
@@ -78,6 +83,10 @@ export default async function StaffDashboard({ searchParams }: {
         {orders?.data?.slice(0, pageSize).map((order) => {
           const draft = "research_draft" in order && typeof order.research_draft === "string" ? order.research_draft : null;
           const workflow = "research_workflow" in order ? order.research_workflow as SourcingWorkflowRecord | null : null;
+          const sandbox = sandboxIds?.includes(order.id) && !order.refund_status && !order.manual_refund_status;
+          const plan = plans?.data?.find(p => p.id === order.id)?.director_plan as Plan | undefined;
+          const delivered = order.fulfillment_status === "delivered";
+          const phase = stage(plan ?? null, workflow, delivered);
           const sourceRows = workflow?.research?.filter((lead) => lead.origin === "staff" && !lead.libraryReviewedOn)
             .map(({ name, url, observation }) => `${name} | ${url} | ${observation}`).join("\n");
           const headingId = `order-${order.id}`;
@@ -98,7 +107,19 @@ export default async function StaffDashboard({ searchParams }: {
               </p>
               <h3 className="mt-4 text-sm font-semibold">Approved scope</h3>
               <p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-200">{order.approved_scope}</p>
-              {workflowEnabled && !refundHold && order.fulfillment_status !== "delivered" && (
+              {sandbox && (plan || (!workflow && !delivered)) && (
+                <Link className="mt-4 block rounded-lg border border-teal-800 bg-teal-950 p-3 text-teal-200"
+                  href={`/portal/staff/orders/${order.id}/director?page=${page}`}>
+                  Sandbox · Procurement Director · {phase} →
+                </Link>
+              )}
+              {plan?.approval && !delivered && <aside className="mt-3 space-y-2 rounded-lg bg-slate-900 p-4 text-sm text-slate-300">
+                <strong>Private research instructions</strong>
+                <p>{plan.strategy}</p>
+                <p>{plan.approval.resolution}</p>
+                {plan.review && plan.review.runId === workflow?.runId && <p>Risk findings · {plan.review.findings}</p>}
+              </aside>}
+              {(!sandbox || (plan ? plan.approval : workflow)) && workflowEnabled && !refundHold && order.fulfillment_status !== "delivered" && (
                 <div className="mt-5 rounded-lg border border-slate-700 bg-slate-950 p-4 sm:p-5">
                   <h3 className="font-semibold">Sourcing workflow</h3>
                   {workflow && (
@@ -157,7 +178,7 @@ export default async function StaffDashboard({ searchParams }: {
                   </button>
                 </form>
               )}
-              {!refundHold && order.fulfillment_status === "in_progress" && (!workflowEnabled || (workflow && workflow.quality.status !== "no_leads")) && (
+              {(!sandbox || (plan ? phase === "Quality review" : workflow)) && !refundHold && order.fulfillment_status === "in_progress" && (!workflowEnabled || (workflow && workflow.quality.status !== "no_leads")) && (
                 <form className="mt-5 grid gap-3" action={saveFulfillment.bind(null, order.id, "publish", page)}>
                   <label htmlFor={`report-${order.id}`} className="text-sm font-semibold">
                     {draft ? "Review and edit the draft" : "Reviewed report"}

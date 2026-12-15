@@ -77,7 +77,7 @@ export default function Home() {
           </h1>
 
           <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
-            From a single supplier search to ongoing procurement support, our team helps manufacturers and product companies compare options, negotiate pricing and manage suppliers. We use AI-assisted research and review the evidence behind each recommendation.
+            From a single supplier search to ongoing procurement support, our team helps manufacturers and product companies compare options, negotiate pricing, and manage suppliers. We use AI-assisted research and review the evidence behind each recommendation.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link href="/supplier-discovery" className="rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700">
@@ -107,7 +107,7 @@ export default function Home() {
             <div className="flex flex-col rounded-2xl border border-sky-500/60 bg-gradient-to-br from-blue-950 to-slate-900 p-8">
               <p className="text-sm font-semibold uppercase tracking-wider text-sky-300">{reportPriceLabel} one time</p>
               <h3 className="mt-4 text-2xl font-bold">Supplier Discovery Report</h3>
-              <p className="mt-4 leading-7 text-slate-300">Need a shortlist for one product? Get a staff-reviewed PDF with supplier fit, risks, dated sources and questions to verify.</p>
+              <p className="mt-4 leading-7 text-slate-300">Need a shortlist for one product? Get a staff-reviewed PDF with supplier fit, risks, dated sources, and questions to verify.</p>
               <p className="mt-6 flex-1 leading-7 text-slate-300">Allow 5–10 days after scope approval and payment. Outreach and quotes require a separate agreement.</p>
               <Link href="/supplier-discovery" className="mt-6 font-semibold text-sky-300 hover:underline">See what’s included →</Link>
             </div>
@@ -265,7 +265,7 @@ export default function Home() {
             </p>
 
             <p className="mt-5 leading-7 text-slate-300">
-              Our sourcing experience includes wood, metal, glass, packaging,
+              Our sourcing experience includes raw materials, packaging,
               manufactured components, and other supplier-driven categories.
               Engagements can range from benchmarking an existing supplier to
               identifying and qualifying entirely new sources of supply.
@@ -368,27 +368,6 @@ export default function Home() {
               </div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Small Resources Link */}
-      <section className="px-6 py-14 md:px-12 lg:px-20">
-        <div className="mx-auto flex max-w-6xl flex-col gap-5 rounded-2xl border border-slate-800 bg-slate-900/50 p-7 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="font-semibold text-white">Procurement Resources</p>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-400">
-              Explore practical guides on supplier cost reduction, strategic
-              sourcing, negotiations, total landed cost, and procurement
-              strategy.
-            </p>
-          </div>
-
-          <Link
-            href="/blog"
-            className="shrink-0 text-sm font-semibold text-blue-400 transition hover:text-blue-300"
-          >
-            Explore Resources →
-          </Link>
         </div>
       </section>
 

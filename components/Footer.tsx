@@ -88,38 +88,6 @@ export default function Footer() {
                   Tools
                 </Link>
               </li>
-              <li>
-                <Link href="/blog" className="hover:text-blue-400">
-                  Procurement Resources
-                </Link>
-              </li>
-
-              <li>
-                <Link
-                  href="/blog?topic=supplier-cost-reduction"
-                  className="hover:text-blue-400"
-                >
-                  Supplier Cost Reduction
-                </Link>
-              </li>
-
-              <li>
-                <Link
-                  href="/blog?topic=strategic-sourcing"
-                  className="hover:text-blue-400"
-                >
-                  Strategic Sourcing
-                </Link>
-              </li>
-
-              <li>
-                <Link
-                  href="/blog?topic=procurement-strategy"
-                  className="hover:text-blue-400"
-                >
-                  Procurement Strategy
-                </Link>
-              </li>
             </ul>
           </div>
 

@@ -303,7 +303,7 @@ export default async function BlogPostPage({
               href="/blog"
               className="text-sm font-semibold text-slate-300 hover:text-white"
             >
-              ← Procurement Resources
+              â† Procurement Resources
             </Link>
 
             <p className="mt-8 text-sm font-semibold uppercase tracking-[0.18em] text-slate-300">
@@ -360,7 +360,7 @@ export default async function BlogPostPage({
           </div>
         )}
 
-        <div className="px-6 py-14">
+        <div className="bg-white px-6 py-14 text-slate-900">
           <div className="mx-auto max-w-3xl">
             <PortableText value={post.body} components={components} />
             {productLink && (
@@ -426,7 +426,7 @@ export default async function BlogPostPage({
                   )}
 
                   <p className="mt-5 text-sm font-semibold text-slate-900">
-                    Read article →
+                    Read article â†’
                   </p>
                 </Link>
               ))}

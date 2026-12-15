@@ -170,3 +170,36 @@ Apply `20261212170000_portal_login.sql` after the intake review migration. Supab
 - Signed-in users can open **Sign-in settings** at `/portal/account` to choose a permanent optional username or change their password with email verification.
 - The server resolves names to confirmed account emails. Email and username share ten password attempts per account in five minutes, including successful attempts. This limit applies to portal requests. Keep Supabase's own Auth protections enabled. Email code access remains available when throttled.
 - Verify both password identifiers and code recovery with an owner-controlled test inbox. Never use production staff credentials for automated testing. Staff MFA is a separate rollout.
+
+## Procurement Director sandbox
+
+Use a separate development database and synthetic data only. Apply migrations through
+`20261215120000_director_sandbox.sql` in order. The plan belongs to the existing paid order
+and inherits its project and workspace. Customer roles cannot select the plan or the intake
+view. The migration adds a trigger that protects enrolled orders even after flag changes.
+Finish enrolled runs in the sandbox before disabling the feature.
+
+Enable the portal and staff access as above, plus `KK_PROCUREMENT_RESEARCH_DRAFTS_ENABLED=true`,
+`KK_PROCUREMENT_SOURCING_WORKFLOWS_ENABLED=true`, and `KK_PROCUREMENT_DIRECTOR_SANDBOX=true`.
+The Director UI rejects Vercel Production and requires a paid Stripe test order without
+a refund. Existing research runs without a plan remain on the previous workflow.
+From /portal/staff choose Procurement Director on a new test order. Save the plan,
+record answers to open questions, and approve before research. Staff perform each assignment.
+The suggested plan and risk notes stay private. Include any verified findings needed by the
+buyer in the reviewed report. Replacing a research run requires another risk review.
+Quality review and publication remain explicit staff actions. A missing match does not
+automatically authorize a refund. Commercial workflows are outside the discovery scope.
+
+The ten-day target uses elapsed time from payment. Log staff minutes and direct USD expenses
+manually, including any model expense. The log accepts 100 entries per sandbox order.
+For optional AI suggestions, configure server-only KK_DIRECTOR_OPENAI_KEY and KK_DIRECTOR_MODEL
+for an OpenAI Responses API model in the isolated sandbox. Without both, the local rules
+remain available. Only submit a reviewed, fictional synopsis without identifiers, confidential
+terms, or customer text. The request can incur charges. The model has no tools, sees no
+database records, and cannot approve work. No automatic messages are sent.
+
+Run `node --test tests/procurement-director.test.mjs` for an isolated PGlite exercise.
+The golf-cap case assumes 10,000 embroidered caps per SKU and 40,000 annually, five simulated
+sources, missing quality and certification details, and a fictional work log. It simulates
+payment and provider output. It exercises the actual SQL migrations and workflow functions,
+without hosted Stripe, Supabase, email, or model calls.

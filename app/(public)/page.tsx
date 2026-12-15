@@ -371,27 +371,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Small Resources Link */}
-      <section className="px-6 py-14 md:px-12 lg:px-20">
-        <div className="mx-auto flex max-w-6xl flex-col gap-5 rounded-2xl border border-slate-800 bg-slate-900/50 p-7 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="font-semibold text-white">Procurement Resources</p>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-400">
-              Explore practical guides on supplier cost reduction, strategic
-              sourcing, negotiations, total landed cost, and procurement
-              strategy.
-            </p>
-          </div>
-
-          <Link
-            href="/blog"
-            className="shrink-0 text-sm font-semibold text-blue-400 transition hover:text-blue-300"
-          >
-            Explore Resources →
-          </Link>
-        </div>
-      </section>
-
       {/* Final CTA */}
       <section className="px-6 pb-24 pt-6 md:px-12 lg:px-20">
         <div className="mx-auto max-w-5xl rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 to-slate-950 p-10 text-center md:p-14">

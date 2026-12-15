@@ -1,4 +1,3 @@
-import FooterArticleLinks from "./FooterArticleLinks";
 import Link from "next/link";
 
 export default function Footer() {
@@ -89,7 +88,6 @@ export default function Footer() {
                   Tools
                 </Link>
               </li>
-              <FooterArticleLinks />
             </ul>
           </div>
 

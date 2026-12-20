@@ -1,3 +1,4 @@
+import { savingsSandbox } from "@/src/procurement/portal-config";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireFulfillmentStaff } from "@/src/procurement/fulfillment-staff";
@@ -65,6 +66,7 @@ export default async function StaffDashboard({ searchParams }: {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/portal/workspace" className="text-sm font-semibold text-sky-300 hover:underline">← Your workspaces</Link>
         <Link href="/portal/staff/intake" className="text-sm font-semibold text-sky-300 hover:underline">Review intake and unpaid orders →</Link>
+        {savingsSandbox() && <Link className="text-sky-300" href="/portal/staff/savings">Savings assessment queue</Link>}
         {libraryEnabled && <Link href="/portal/staff/suppliers" className="text-sm font-semibold text-sky-300 hover:underline">Supplier evidence library</Link>}
       </div>
       <h1 className="mt-5 text-4xl font-bold tracking-tight">Report fulfillment</h1>

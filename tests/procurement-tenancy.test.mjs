@@ -82,6 +82,24 @@ test("portal migrations isolate tenants and permit only validated draft writes",
 
   await asUser(second);
   const { rows: [{ id: secondOrg }] } = await createOrganization(second);
+  await db.exec("reset role");
+  await db.exec(await readFile(new URL("../supabase/migrations/20261220160000_savings_assessment.sql", import.meta.url), "utf8"));
+  await db.exec("set role service_role");
+  const insertSavings = (price) => db.query(
+    "insert into savings_assessments (organization_id,created_by,brief,price_cents) values ($1,$2,'{}',$3)",
+    [firstOrg, first, price],
+  );
+  await assert.rejects(insertSavings(19900), { code: "23514" });
+  await insertSavings(29900);
+  await assert.rejects(insertSavings(29900), { code: "23505" });
+  const assessments = () => db.query("select price_cents from savings_assessments");
+  await asUser(first);
+  assert.deepEqual((await assessments()).rows, [{ price_cents: 29900 }]);
+  await assert.rejects(db.query("update savings_assessments set status='submitted'"), { code: "42501" });
+  await db.exec("set role anon");
+  await assert.rejects(assessments(), { code: "42501" });
+  await asUser(second);
+  assert.deepEqual((await assessments()).rows, []);
   assert.deepEqual((await db.query("select id from organizations")).rows, [{ id: secondOrg }]);
   assert.deepEqual((await db.query("select organization_id from organization_members")).rows, [
     { organization_id: secondOrg },

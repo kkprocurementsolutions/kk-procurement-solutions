@@ -36,3 +36,17 @@ Create a fresh order. Older test PaymentIntents lack the new assessment metadata
 - Staff should check item specifications, quantities, unit conversions, freight treatment and supplier capacity. Separate observed price differences from assumptions. Recalculate totals, remove double counting and specify a 90-day action plan. The public sample illustrates the full engagement. The private PDF contains the submitted totals, scope and staff-written findings.
 - Check the recipient against the workspace and current order before manually sending any update. Drafts never send automatically. Keep supplier prices and download URLs out of email.
 - Before live use, agree on data retention and deletion, test a signed Stripe delivery, verify the full return from Checkout in the same signed-in browser, verify staff pagination with multiple pages, and design a separate live order store and restricted credentials. The current code intentionally rejects production and live events.
+
+## Sandbox verification at 73f4d9a
+
+The local Next.js app used hosted KK Procurement AI Sandbox and Stripe sandbox Checkout. Stripe CLI forwarded the five configured event types to the local route. An unsigned request returned 400. The following seven deliveries returned 204 and matched Stripe event IDs, the checkout session or PaymentIntent, and the assessment in Supabase.
+
+| Step | Events recorded | Owner PDF | Second customer PDF |
+| --- | --- | --- | --- |
+| $299 paid and staff published | checkout.session.completed | 200, private and no-store | 404 |
+| $50 refunded | refund.created, charge.refunded, refund.updated | 200 | 404 |
+| Remaining $249 refunded | refund.created, charge.refunded, refund.updated | 404 | 404 |
+
+The published fictional PDF contained the $18,000 hinge and $12,000 carton opportunities. The portal displayed cumulative refunds of $50 and $299. A separate SDK-signed replay of the original completion after the full refund returned 204, left the seven rows unchanged, and did not restore access.
+
+The checkout browser and the signed-in buyer session were separate. The shared browser blocked inspection of the return page. Verify a same-session return and direct HTTPS delivery to a deployed test destination before release. No refund.failed event occurred in this run.

@@ -4,26 +4,74 @@ import { requireFulfillmentStaff } from "@/src/procurement/fulfillment-staff";
 import { sandbox } from "@/app/portal/savings/access";
 import { decide } from "@/app/portal/savings/actions";
 import { Summary } from "@/app/portal/savings/summary";
+function pageNumber(value?: string) {
+  return typeof value === "string" && /^[1-9]\d{0,6}$/.test(value)
+    ? Number(value)
+    : 1;
+}
+function Pages({
+  section,
+  pending,
+  approved,
+  more,
+}: {
+  section: "pending" | "approved";
+  pending: number;
+  approved: number;
+  more: boolean;
+}) {
+  const page = section === "pending" ? pending : approved;
+  const href = (n: number) => ({
+    pathname: "/portal/staff/savings",
+    query: { pending, approved, [section]: n },
+    hash: section,
+  });
+  if (page === 1 && !more) return null;
+  return (
+    <nav aria-label={section + " assessments"} className="my-4 flex gap-5">
+      {page > 1 && (
+        <Link className="text-sky-300" href={href(page - 1)}>
+          Previous
+        </Link>
+      )}
+      <span>Page {page}</span>
+      {more && (
+        <Link className="text-sky-300" href={href(page + 1)}>
+          Next
+        </Link>
+      )}
+    </nav>
+  );
+}
 export default async function Review({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; error?: string }>;
+  searchParams: Promise<{
+    pending?: string;
+    approved?: string;
+    saved?: string;
+    error?: string;
+  }>;
 }) {
   await requireFulfillmentStaff();
   const query = await searchParams;
+  const pending = pageNumber(query.pending),
+    approvals = pageNumber(query.approved);
   const { data, error } = await sandbox()
     .from("savings_assessments")
     .select("id,organization_id,brief,feedback,revision,updated_at")
     .eq("status", "submitted")
     .order("updated_at")
-    .limit(20);
+    .order("id")
+    .range((pending - 1) * 20, pending * 20);
   if (error) throw Error("Could not load savings queue.");
   const approved = await sandbox()
     .from("savings_assessments")
     .select("id,organization_id,brief,feedback")
     .eq("status", "approved")
     .order("updated_at", { ascending: false })
-    .limit(10);
+    .order("id")
+    .range((approvals - 1) * 10, approvals * 10);
   if (approved.error) throw Error("Cannot load approvals.");
   return (
     <section className="mx-auto max-w-3xl">
@@ -31,13 +79,18 @@ export default async function Review({
         ← Staff dashboard
       </Link>
       <h1 className="my-5 text-3xl font-bold">Savings assessment review</h1>
-      <p>Sandbox · $299 · Oldest 20 pending submissions · No live payments</p>
+      <p>Sandbox · $299 · Oldest submissions first · No live payments</p>
       {query.saved && <p role="status">Decision saved.</p>}
       {query.error && (
         <p role="alert">Check the latest revision and review note.</p>
       )}
-      {!data.length && <p className="mt-6">No assessments awaiting review.</p>}
-      {data.map((a) => (
+      <h2 id="pending" className="mt-8 text-xl">
+        Awaiting review
+      </h2>
+      {!data.length && (
+        <p className="mt-6">No pending assessments on this page.</p>
+      )}
+      {data.slice(0, 20).map((a) => (
         <article className="mt-6 rounded-xl bg-slate-900 p-5" key={a.id}>
           <h2 className="break-all font-bold">Workspace {a.organization_id}</h2>
           <Summary brief={a.brief} />
@@ -75,8 +128,16 @@ export default async function Review({
           </form>
         </article>
       ))}
-      <h2 className="mt-8 text-xl">Latest 10 approvals</h2>
-      {approved.data.map((a) => (
+      <Pages
+        section="pending"
+        pending={pending}
+        approved={approvals}
+        more={data.length > 20}
+      />
+      <h2 id="approved" className="mt-8 text-xl">
+        Approved assessments
+      </h2>
+      {approved.data.slice(0, 10).map((a) => (
         <article key={a.id} className="mt-6 rounded-xl bg-slate-900 p-5">
           <h3 className="break-all">Workspace {a.organization_id}</h3>
           <Summary brief={a.brief} />
@@ -84,6 +145,12 @@ export default async function Review({
           <Delivery id={a.id} org={a.organization_id} staff />
         </article>
       ))}
+      <Pages
+        section="approved"
+        pending={pending}
+        approved={approvals}
+        more={approved.data.length > 10}
+      />
     </section>
   );
 }

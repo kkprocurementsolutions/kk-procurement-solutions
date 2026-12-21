@@ -32,7 +32,7 @@ Create a fresh order. Older test PaymentIntents lack the new assessment metadata
 
 ## Pilot decisions and release checks
 
-- Proposed terms for review only: one $299 PDF, 5–10 business days after approval and payment, full refund if KK cannot deliver the agreed assessment. No minimum savings guarantee. Confirm cancellation rights and correction requests before release.
+- Pilot terms: one $299 PDF, 5–10 business days after approval and payment, full refund if KK cannot deliver the agreed assessment. No minimum savings guarantee. Confirm cancellation rights and correction requests before release.
 - Staff should check item specifications, quantities, unit conversions, freight treatment and supplier capacity. Separate observed price differences from assumptions. Recalculate totals, remove double counting and specify a 90-day action plan. The public sample illustrates the full engagement. The private PDF contains the submitted totals, scope and staff-written findings.
 - Check the recipient against the workspace and current order before manually sending any update. Drafts never send automatically. Keep supplier prices and download URLs out of email.
-- Before live use, agree on data retention and deletion, test a signed Stripe delivery, verify the full return from Checkout in the same signed-in browser, replace the capped staff list with a complete queue, and design a separate live order store and restricted credentials. The current code intentionally rejects production and live events.
+- Before live use, agree on data retention and deletion, test a signed Stripe delivery, verify the full return from Checkout in the same signed-in browser, verify staff pagination with multiple pages, and design a separate live order store and restricted credentials. The current code intentionally rejects production and live events.

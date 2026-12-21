@@ -1,7 +1,7 @@
 import "server-only";
 import Stripe from "stripe";
 import { savingsSandbox } from "@/src/procurement/portal-config";
-import { paymentState } from "@/src/procurement/savings-payment";
+import { paymentState, refundCents } from "@/src/procurement/savings-payment";
 import { sandbox } from "./access";
 
 export function settings() {
@@ -16,7 +16,11 @@ export function settings() {
     return null;
   return {
     origin,
-    stripe: new Stripe(key, { timeout: 8000, maxNetworkRetries: 1 }),
+    stripe: new Stripe(key, {
+      httpClient: Stripe.createFetchHttpClient(),
+      timeout: 15000,
+      maxNetworkRetries: 1,
+    }),
   };
 }
 
@@ -41,6 +45,7 @@ export async function order(id: string) {
     if (state === "paid" || state === "partial")
       return {
         state,
+        refunded: refundCents(session),
         report: data.report as string | null,
         date: data.published_at as string | null,
       };

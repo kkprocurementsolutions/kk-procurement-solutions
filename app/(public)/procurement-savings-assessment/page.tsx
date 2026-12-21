@@ -1,3 +1,4 @@
+import { AssessmentTerms } from "@/app/portal/savings/terms";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { savingsSandbox } from "@/src/procurement/portal-config";
@@ -113,6 +114,7 @@ export default function Page() {
             </div>
           ))}
         </div>
+        <AssessmentTerms />
         <p className="mb-6 max-w-3xl leading-7">
           Savings depend on your data and supplier terms. We can’t guarantee a
           reduction. Outreach, negotiations, and implementation require a

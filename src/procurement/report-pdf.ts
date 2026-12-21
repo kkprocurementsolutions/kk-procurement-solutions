@@ -55,7 +55,8 @@ export async function renderReportPdf(report: string, deliveredAt: string, produ
       previousBlank = false;
       continue;
     }
-    const heading = previousBlank && sections.test(value);
+    const heading = previousBlank && (sections.test(value) ||
+      (savings && /^(purchase records reviewed|spend breakdown|savings opportunities|supplier consolidation|assumptions|confidence|90-day (action )?plan|hardware|packaging)$/i.test(value)));
     previousBlank = false;
     if (heading) {
       if (pdf.y > 685) pdf.addPage();

@@ -115,6 +115,9 @@ export async function checkout(org: string, id: string) {
       const s = await config.stripe.checkout.sessions.create(
         {
           mode: "payment",
+          payment_intent_data: {
+            metadata: { assessment: id, product: "savings" },
+          },
           payment_method_types: ["card"],
           success_url: back,
           cancel_url: back,

@@ -84,6 +84,10 @@ export function SavingsForm({
         whole quantities, and prices with up to two decimals. Enter freight
         separately only if excluded from unit prices. Maximum 1,000 rows.
       </p>
+      <p className="text-sm text-slate-300">
+        The four example rows cover $348,000 in hinges and cartons from the $2
+        million furniture sample. They exclude upholstery and freight.
+      </p>
       <div className="flex flex-wrap gap-5 text-sky-300">
         <a
           download="kk-savings-template.csv"

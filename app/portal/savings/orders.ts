@@ -1,19 +1,13 @@
 import "server-only";
 import Stripe from "stripe";
-import { savingsSandbox } from "@/src/procurement/portal-config";
+import { savingsTestOrigin } from "@/src/procurement/portal-config";
 import { paymentState, refundCents } from "@/src/procurement/savings-payment";
 import { sandbox } from "./access";
 
 export function settings() {
   const key = process.env.KK_SAVINGS_STRIPE_TEST_KEY;
-  const origin = process.env.KK_SAVINGS_TEST_ORIGIN;
-  if (
-    !savingsSandbox() ||
-    !key?.startsWith("sk_test_") ||
-    !origin ||
-    !/^http:\/\/(localhost|127\.0\.0\.1):[0-9]+$/.test(origin)
-  )
-    return null;
+  const origin = savingsTestOrigin();
+  if (!origin || !key?.startsWith("sk_test_")) return null;
   return {
     origin,
     stripe: new Stripe(key, {
@@ -49,7 +43,13 @@ export async function order(id: string) {
         report: data.report as string | null,
         date: data.published_at as string | null,
       };
-    if (state === "open") return { state, url: session.url };
+    if (state === "open")
+      return {
+        state,
+        url: session.url,
+        returnUrl: session.success_url,
+        cancelUrl: session.cancel_url,
+      };
     return { state };
   } catch {
     return { state: "unverified" } as const;

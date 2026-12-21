@@ -43,6 +43,9 @@ function Pages({
     </nav>
   );
 }
+// Native form posts need an Origin even before hydration. Keep external referrers private.
+export const metadata = { referrer: "same-origin" } as const;
+
 export default async function Review({
   searchParams,
 }: {

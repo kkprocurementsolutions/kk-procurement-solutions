@@ -32,3 +32,18 @@ export function savingsSandbox() {
   return process.env.KK_SAVINGS_SANDBOX === "true" &&
     process.env.VERCEL_ENV !== "production" && isolated;
 }
+
+// Use one canonical host for sign-in, checkout and return. Never trust a
+// forwarded host or a customer-supplied redirect URL.
+export function savingsTestOrigin() {
+  if (!savingsSandbox()) return null;
+  const origin = process.env.KK_SAVINGS_TEST_ORIGIN;
+  if (!origin || URL.parse(origin)?.origin !== origin) return null;
+  if (process.env.VERCEL_ENV === "preview") {
+    if (process.env.NEXT_PUBLIC_SUPABASE_URL !== "https://wkwgaboghnoguwxjihxo.supabase.co") return null;
+    const hosts = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL];
+    return hosts.some(host => host && /^[a-z0-9-]+\.vercel\.app$/.test(host) && origin === "https://" + host)
+      ? origin : null;
+  }
+  return /^http:\/\/(localhost|127\.0\.0\.1):[0-9]+$/.test(origin) ? origin : null;
+}

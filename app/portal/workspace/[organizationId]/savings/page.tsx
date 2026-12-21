@@ -6,6 +6,9 @@ import { Summary } from "@/app/portal/savings/summary";
 import { submit } from "@/app/portal/savings/actions";
 import { submissionEnabled } from "@/src/procurement/portal-config";
 import { stages, type Stage } from "@/src/procurement/savings";
+// Native form posts need an Origin even before hydration. Keep external referrers private.
+export const metadata = { referrer: "same-origin" } as const;
+
 export default async function Savings({
   params,
   searchParams,
@@ -13,6 +16,7 @@ export default async function Savings({
   params: Promise<{ organizationId: string }>;
   searchParams: Promise<{
     checkoutError?: string;
+    checkout?: string;
     edit?: string;
     error?: string;
   }>;
@@ -36,9 +40,12 @@ export default async function Savings({
         Procurement Savings Assessment
       </h1>
       <p>$299 one time · Sandbox · No live payments</p>
+      {query.checkout === "cancel" && (
+        <p role="status">You left checkout. Check the payment status below before trying again.</p>
+      )}
       {query.checkoutError && (
         <p role="alert">
-          Test checkout unavailable. Refresh and verify scope approval.
+          Test checkout unavailable. Use the configured test site and check scope approval.
         </p>
       )}
       {query.error && (
@@ -50,6 +57,7 @@ export default async function Savings({
       {data.map((a) => (
         <article
           key={a.id}
+          id={"assessment-" + a.id}
           className="my-6 rounded-xl border border-slate-700 bg-slate-900 p-5"
         >
           <h2 className="text-xl font-bold">{stages[a.status as Stage]}</h2>

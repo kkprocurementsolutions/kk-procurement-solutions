@@ -179,3 +179,40 @@ test("signed savings events reconcile against current session, including late co
   metadata.product = "other";
   assert.equal(await eventObservation(signed, api, saved), null);
 });
+
+import { savingsTestOrigin } from "../src/procurement/portal-config.ts";
+test("checkout returns only to a canonical local or matching preview origin", (t) => {
+  const original = process.env;
+  t.after(() => {
+    process.env = original;
+  });
+  process.env = {
+    KK_PROCUREMENT_PORTAL_ENABLED: "true",
+    KK_SAVINGS_SANDBOX: "true",
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "fixture",
+    NEXT_PUBLIC_SUPABASE_URL: "https://wkwgaboghnoguwxjihxo.supabase.co",
+    KK_SAVINGS_TEST_ORIGIN: "http://127.0.0.1:3786",
+  };
+  assert.equal(savingsTestOrigin(), process.env.KK_SAVINGS_TEST_ORIGIN);
+  process.env.VERCEL_ENV = "preview";
+  process.env.VERCEL_URL = "kk-build.vercel.app";
+  process.env.VERCEL_BRANCH_URL = "kk-review.vercel.app";
+  for (const bad of [
+    "http://127.0.0.1:3786",
+    "https://kk-build.vercel.app/path",
+    "https://kk-build.vercel.app.example.com",
+    "https://kk-procurement-solutions.com",
+    "https://different.vercel.app",
+    "https://user@kk-review.vercel.app",
+    "http://kk-review.vercel.app",
+  ]) {
+    process.env.KK_SAVINGS_TEST_ORIGIN = bad;
+    assert.equal(savingsTestOrigin(), null);
+  }
+  for (const host of [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]) {
+    process.env.KK_SAVINGS_TEST_ORIGIN = "https://" + host;
+    assert.equal(savingsTestOrigin(), "https://" + host);
+  }
+  process.env.VERCEL_ENV = "production";
+  assert.equal(savingsTestOrigin(), null);
+});

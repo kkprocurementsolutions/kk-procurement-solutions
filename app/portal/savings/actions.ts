@@ -1,4 +1,5 @@
 "use server";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireFulfillmentStaff } from "@/src/procurement/fulfillment-staff";
 import { readBrief, savingsPrice } from "@/src/procurement/savings";
@@ -106,11 +107,23 @@ export async function checkout(org: string, id: string) {
   const config = settings();
   const path = "/portal/workspace/" + org + "/savings";
   const failed = path + "?checkoutError=1";
-  if (!config || !(await approved(org, id, user.id))) redirect(failed);
+  if (
+    !config ||
+    (await headers()).get("origin") !== config.origin ||
+    !(await approved(org, id, user.id))
+  )
+    redirect(failed);
+  const back = config.origin + path;
+  const success = back + "?checkout=return#assessment-" + id;
+  const cancel = back + "?checkout=cancel#assessment-" + id;
   const current = await order(id);
-  let url = current.state === "open" ? current.url : null;
+  let url =
+    current.state === "open" &&
+    current.returnUrl === success &&
+    current.cancelUrl === cancel
+      ? current.url
+      : null;
   if (current.state === "new") {
-    const back = config.origin + path;
     try {
       const s = await config.stripe.checkout.sessions.create(
         {
@@ -119,8 +132,8 @@ export async function checkout(org: string, id: string) {
             metadata: { assessment: id, product: "savings" },
           },
           payment_method_types: ["card"],
-          success_url: back,
-          cancel_url: back,
+          success_url: success,
+          cancel_url: cancel,
           metadata: { assessment: id, product: "savings" },
           line_items: [
             {

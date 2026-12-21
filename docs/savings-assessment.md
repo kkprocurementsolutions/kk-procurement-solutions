@@ -50,3 +50,14 @@ The local Next.js app used hosted KK Procurement AI Sandbox and Stripe sandbox C
 The published fictional PDF contained the $18,000 hinge and $12,000 carton opportunities. The portal displayed cumulative refunds of $50 and $299. A separate SDK-signed replay of the original completion after the full refund returned 204, left the seven rows unchanged, and did not restore access.
 
 The checkout browser and the signed-in buyer session were separate. The shared browser blocked inspection of the return page. Verify a same-session return and direct HTTPS delivery to a deployed test destination before release. No refund.failed event occurred in this run.
+
+## Hosted rehearsal
+
+Use a dedicated staging deployment with sandbox credentials only. Keep the KK site's deployment protection intact. A redirect to Vercel sign-in for the webhook POST means Stripe cannot reach the application. Do not embed access credentials in a webhook URL.
+
+- Use the Preview target and the verified KK AI Sandbox database. Set KK_SAVINGS_TEST_ORIGIN to the exact HTTPS origin of VERCEL_BRANCH_URL or VERCEL_URL, without a trailing slash. Use this same host throughout the buyer session. Scope keys to staging and do not inherit production environment variables.
+- Keep portal pages authenticated. Only the signed webhook needs public machine access. Configure a separate Stripe sandbox destination with its own secret and the five event types above. Require a 400 on unsigned POST, then a 204 **and** a matching event row on genuine delivery.
+- Start a fresh approved assessment. Cancel once, resume the same session, pay with a test card and verify the browser returns to the specific assessment without losing sign-in. Return query parameters control navigation only. Payment must still be verified server-side. Sessions issued against an old return URL cannot be resumed on another host.
+- Confirm partial and full refunds, cross-customer isolation and duplicate delivery. Disable temporary destinations and remove staging credentials after the exercise.
+
+Production requires a separate live order and event store, restricted credentials, independent enablement for checkout and webhook reconciliation, and a reviewed rollout. Do not point these sandbox tables or routes at live Stripe.

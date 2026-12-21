@@ -97,3 +97,79 @@ export async function decide(id: string, revision: number, form: FormData) {
     .maybeSingle();
   redirect(path + (error || !data ? "?error=1" : "?saved=1"));
 }
+
+import { approved, order, settings } from "./orders";
+import { paymentState } from "@/src/procurement/savings-payment";
+
+export async function checkout(org: string, id: string) {
+  const { user } = await owner(org, true);
+  const config = settings();
+  const path = "/portal/workspace/" + org + "/savings";
+  const failed = path + "?checkoutError=1";
+  if (!config || !(await approved(org, id, user.id))) redirect(failed);
+  const current = await order(id);
+  let url = current.state === "open" ? current.url : null;
+  if (current.state === "new") {
+    const back = config.origin + path;
+    try {
+      const s = await config.stripe.checkout.sessions.create(
+        {
+          mode: "payment",
+          payment_method_types: ["card"],
+          success_url: back,
+          cancel_url: back,
+          metadata: { assessment: id, product: "savings" },
+          line_items: [
+            {
+              quantity: 1,
+              price_data: {
+                unit_amount: savingsPrice,
+                currency: "usd",
+                product_data: {
+                  name: "Procurement Savings Assessment (sandbox)",
+                },
+              },
+            },
+          ],
+        },
+        { idempotencyKey: "savings-" + id },
+      );
+      if (paymentState(s, id) === "open") {
+        const { error } = await sandbox()
+          .from("savings_test_orders")
+          .insert({ assessment_id: id, session_id: s.id });
+        if (!error) url = s.url;
+      }
+    } catch {
+      url = null;
+    }
+  }
+  redirect(url?.startsWith("https://checkout.stripe.com/") ? url : failed);
+}
+
+export async function publish(id: string, form: FormData) {
+  const staff = await requireFulfillmentStaff(true);
+  const report = String(form.get("report") ?? "").trim();
+  const path = "/portal/staff/savings";
+  const current = await order(id);
+  if (
+    !("report" in current) ||
+    current.report ||
+    report.length < 80 ||
+    report.length > 15000 ||
+    form.get("reviewed") !== "on"
+  )
+    redirect(path + "?error=1");
+  const { data, error } = await sandbox()
+    .from("savings_test_orders")
+    .update({
+      report,
+      published_at: new Date().toISOString(),
+      published_by: staff.id,
+    })
+    .eq("assessment_id", id)
+    .is("published_at", null)
+    .select("assessment_id")
+    .maybeSingle();
+  redirect(path + (error || !data ? "?error=1" : "?saved=1"));
+}

@@ -26,6 +26,9 @@ export function supplierLibraryEnabled() {
 }
 
 export function savingsSandbox() {
+  const url = portalConfig()?.url ?? "";
+  const isolated = url === "https://wkwgaboghnoguwxjihxo.supabase.co" ||
+    /^http:\/\/(127\.0\.0\.1|localhost):[0-9]+\/?$/.test(url);
   return process.env.KK_SAVINGS_SANDBOX === "true" &&
-    process.env.VERCEL_ENV !== "production" && /^http:\/\/(127\.0\.0\.1|localhost):[0-9]+\/?$/.test(portalConfig()?.url ?? "");
+    process.env.VERCEL_ENV !== "production" && isolated;
 }

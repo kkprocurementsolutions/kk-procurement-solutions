@@ -1,3 +1,4 @@
+import { Delivery } from "@/app/portal/savings/delivery";
 import Link from "next/link";
 import { owner } from "@/app/portal/savings/access";
 import { SavingsForm } from "@/app/portal/savings/form";
@@ -10,7 +11,11 @@ export default async function Savings({
   searchParams,
 }: {
   params: Promise<{ organizationId: string }>;
-  searchParams: Promise<{ edit?: string; error?: string }>;
+  searchParams: Promise<{
+    checkoutError?: string;
+    edit?: string;
+    error?: string;
+  }>;
 }) {
   const { organizationId: org } = await params;
   const { name, client } = await owner(org);
@@ -30,7 +35,12 @@ export default async function Savings({
       <h1 className="my-4 text-3xl font-bold">
         Procurement Savings Assessment
       </h1>
-      <p>$299 one time · Sandbox · Payments disabled</p>
+      <p>$299 one time · Sandbox · No live payments</p>
+      {query.checkoutError && (
+        <p role="alert">
+          Test checkout unavailable. Refresh and verify scope approval.
+        </p>
+      )}
       {query.error && (
         <p role="alert">
           Unable to submit. Check the latest draft and confirm before
@@ -55,11 +65,7 @@ export default async function Savings({
               payment is due.
             </p>
           )}
-          {a.status === "approved" && (
-            <p>
-              Your scope is approved. Checkout remains disabled in this sandbox.
-            </p>
-          )}
+          {a.status === "approved" && <Delivery id={a.id} org={org} />}
           {a.status === "draft" && !query.edit && (
             <>
               <Link className="text-sky-300" href="?edit=1">

@@ -1,3 +1,4 @@
+import { Delivery } from "@/app/portal/savings/delivery";
 import Link from "next/link";
 import { requireFulfillmentStaff } from "@/src/procurement/fulfillment-staff";
 import { sandbox } from "@/app/portal/savings/access";
@@ -17,13 +18,20 @@ export default async function Review({
     .order("updated_at")
     .limit(20);
   if (error) throw Error("Could not load savings queue.");
+  const approved = await sandbox()
+    .from("savings_assessments")
+    .select("id,organization_id,brief,feedback")
+    .eq("status", "approved")
+    .order("updated_at", { ascending: false })
+    .limit(10);
+  if (approved.error) throw Error("Cannot load approvals.");
   return (
     <section className="mx-auto max-w-3xl">
       <Link className="text-sky-300" href="/portal/staff">
         ← Staff dashboard
       </Link>
       <h1 className="my-5 text-3xl font-bold">Savings assessment review</h1>
-      <p>Sandbox · $299 · Oldest 20 pending submissions · No checkout</p>
+      <p>Sandbox · $299 · Oldest 20 pending submissions · No live payments</p>
       {query.saved && <p role="status">Decision saved.</p>}
       {query.error && (
         <p role="alert">Check the latest revision and review note.</p>
@@ -65,6 +73,15 @@ export default async function Review({
               Approve scope only
             </button>
           </form>
+        </article>
+      ))}
+      <h2 className="mt-8 text-xl">Latest 10 approvals</h2>
+      {approved.data.map((a) => (
+        <article key={a.id} className="mt-6 rounded-xl bg-slate-900 p-5">
+          <h3 className="break-all">Workspace {a.organization_id}</h3>
+          <Summary brief={a.brief} />
+          <p className="break-words">{a.feedback}</p>
+          <Delivery id={a.id} org={a.organization_id} staff />
         </article>
       ))}
     </section>

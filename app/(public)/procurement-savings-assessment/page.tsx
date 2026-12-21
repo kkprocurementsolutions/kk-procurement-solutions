@@ -14,7 +14,7 @@ export default function Page() {
   return (
     <main className="bg-white text-slate-950">
       <div className="bg-amber-100 p-2 text-center text-sm">
-        Sandbox preview · Fictional data only · Payments disabled
+        Sandbox preview · Fictional data only · No live payments
       </div>
       <section className="bg-slate-950 text-white">
         <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-[1.15fr_1fr] lg:items-center">

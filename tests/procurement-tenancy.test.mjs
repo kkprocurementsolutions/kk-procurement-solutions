@@ -84,6 +84,7 @@ test("portal migrations isolate tenants and permit only validated draft writes",
   const { rows: [{ id: secondOrg }] } = await createOrganization(second);
   await db.exec("reset role");
   await db.exec(await readFile(new URL("../supabase/migrations/20261220160000_savings_assessment.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/20261220170000_savings_test_delivery.sql", import.meta.url), "utf8"));
   await db.exec("set role service_role");
   const insertSavings = (price) => db.query(
     "insert into savings_assessments (organization_id,created_by,brief,price_cents) values ($1,$2,'{}',$3)",
@@ -92,9 +93,11 @@ test("portal migrations isolate tenants and permit only validated draft writes",
   await assert.rejects(insertSavings(19900), { code: "23514" });
   await insertSavings(29900);
   await assert.rejects(insertSavings(29900), { code: "23505" });
+  await db.exec("insert into savings_test_orders (assessment_id, session_id) select id, 'cs_test_fixture' from savings_assessments");
   const assessments = () => db.query("select price_cents from savings_assessments");
   await asUser(first);
   assert.deepEqual((await assessments()).rows, [{ price_cents: 29900 }]);
+  await assert.rejects(db.query("select report from savings_test_orders"), { code: "42501" });
   await assert.rejects(db.query("update savings_assessments set status='submitted'"), { code: "42501" });
   await db.exec("set role anon");
   await assert.rejects(assessments(), { code: "42501" });

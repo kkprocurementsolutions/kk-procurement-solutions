@@ -6,7 +6,9 @@ const colors = { ink: "#102C30", teal: "#006B5C", gray: "#43575B", pale: "#E9F4F
 const width = 516;
 const sections = /^(executive (summary|recommendation)|approved (scope|requirements|sourcing brief)|sourcing (brief|requirements)|requirements|scope|research (coverage|boundary)|reviewed findings|illustrative findings|shortlist and evidence|(?:preliminary )?supplier (comparison|leads|shortlist)(?: and comparison)?|cost (?:analysis|recommendation)|commercial comparison|risks and evidence gaps|verification|rfq and (qualification(?: plan)?|commercial comparison)|next steps?|(?:final sourcing )?recommendation|decision (?:gate|boundary))$/i;
 
-export async function renderReportPdf(report: string, deliveredAt: string, productName?: string) {
+export async function renderReportPdf(report: string, deliveredAt: string, productName?: string, savings = false) {
+  const title = savings ? "Procurement Savings Assessment" : "Supplier Discovery Report";
+  const label = savings ? "SAVINGS ASSESSMENT" : "SUPPLIER DISCOVERY";
   const fontDir = path.join(process.cwd(), "node_modules/@fontsource/noto-sans/files");
   const [regular, bold] = await Promise.all([
     readFile(path.join(fontDir, "noto-sans-latin-400-normal.woff")),
@@ -15,7 +17,7 @@ export async function renderReportPdf(report: string, deliveredAt: string, produ
   const pdf = new PDFDocument({
     size: "LETTER", margins: { top: 92, bottom: 62, left: 48, right: 48 },
     bufferPages: true, autoFirstPage: false,
-    info: { Title: productName ? `Supplier Discovery Report | ${productName}` : "Supplier Discovery Report", Author: "KK Procurement Solutions" },
+    info: { Title: productName ? `${title} | ${productName}` : title, Author: "KK Procurement Solutions" },
   });
   const chunks: Buffer[] = [];
   const finished = new Promise<Buffer>((resolve, reject) => {
@@ -29,8 +31,8 @@ export async function renderReportPdf(report: string, deliveredAt: string, produ
 
   const published = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "America/New_York" })
     .format(new Date(deliveredAt));
-  pdf.font("ReportBold").fontSize(9).fillColor(colors.teal).text(`SUPPLIER DISCOVERY  /  ${published.toUpperCase()}`, 48, 98);
-  pdf.moveDown(0.7).fontSize(30).fillColor(colors.ink).text("Supplier Discovery Report", { width });
+  pdf.font("ReportBold").fontSize(9).fillColor(colors.teal).text(`${label}  /  ${published.toUpperCase()}`, 48, 98);
+  pdf.moveDown(0.7).fontSize(30).fillColor(colors.ink).text(title, { width });
   if (productName) pdf.moveDown(0.3).fontSize(17).fillColor(colors.teal).text(productName, { width });
   pdf.moveDown(0.7);
   pdf.moveTo(48, pdf.y).lineTo(564, pdf.y).lineWidth(2).strokeColor(colors.teal).stroke();
@@ -87,7 +89,7 @@ export async function renderReportPdf(report: string, deliveredAt: string, produ
     pdf.font("ReportBold").fontSize(12).fillColor("white").text("KK", 54, 39, { lineBreak: false });
     pdf.fontSize(10).fillColor(colors.ink).text("KK PROCUREMENT SOLUTIONS", 88, 42, { lineBreak: false });
     pdf.moveTo(48, 741).lineTo(564, 741).lineWidth(1).strokeColor(colors.pale).stroke();
-    pdf.font("Report").fontSize(8).fillColor(colors.gray).text("SUPPLIER DISCOVERY", 48, 750, { lineBreak: false });
+    pdf.font("Report").fontSize(8).fillColor(colors.gray).text(label, 48, 750, { lineBreak: false });
     pdf.text(`${index + 1} / ${count}`, 529, 750, { lineBreak: false });
   }
   pdf.end();

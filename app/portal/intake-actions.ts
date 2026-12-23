@@ -1,5 +1,7 @@
 "use server";
 
+import { reportBrief } from "@/src/procurement/report-brief";
+
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireFulfillmentStaff } from "@/src/procurement/fulfillment-staff";
@@ -35,6 +37,12 @@ export async function recordDecision(
     return "Check your message and confirm the agreed scope before approving.";
   const db = portalServerDatabase();
   if (!db) return "Review is unavailable.";
+  if (decision === "approve" && process.env.KK_MANUAL_PDF_ENABLED === "true") {
+    const current = await db.from("staff_intake_queue").select("details").eq("id", target).maybeSingle();
+    if (current.error || !current.data?.details) return "Unable to verify the brief. Refresh before approving.";
+    const checked = reportBrief(current.data.details, content);
+    if (!checked.brief) return checked.error;
+  }
   const { data, error } = await db.rpc("record_intake_decision", {
     target,
     expected,

@@ -74,7 +74,7 @@ test("portal migrations isolate tenants and permit only validated draft writes",
   ]);
   await assert.rejects(createOrganization(first), { code: "23505" });
   assert.equal(new Set(intakeFields.map(({ name }) => name)).size, intakeFields.length);
-  const details = Object.fromEntries(intakeFields.map(({ name, maxLength }) => [name, "x".repeat(maxLength)]));
+  const details = Object.fromEntries(intakeFields.filter(f=>!f.name.startsWith("supplier_")).map(({ name, maxLength }) => [name, "x".repeat(maxLength)]));
   const { rows: [{ id: draft }] } = await createDraft(firstOrg, first, details);
   await assert.rejects(createDraft(firstOrg, first, { unknown: "value" }), { code: "23514" });
   await assert.rejects(createDraft(firstOrg, first, { product_name: { invalid: true } }), { code: "23514" });
@@ -82,6 +82,33 @@ test("portal migrations isolate tenants and permit only validated draft writes",
 
   await asUser(second);
   const { rows: [{ id: secondOrg }] } = await createOrganization(second);
+  await db.exec("reset role");
+  await db.exec(await readFile(new URL("../supabase/migrations/20261220160000_savings_assessment.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/20261220170000_savings_test_delivery.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/20261220180000_savings_test_events.sql", import.meta.url), "utf8"));
+  await db.exec("set role service_role");
+  const insertSavings = (price) => db.query(
+    "insert into savings_assessments (organization_id,created_by,brief,price_cents) values ($1,$2,'{}',$3)",
+    [firstOrg, first, price],
+  );
+  await assert.rejects(insertSavings(19900), { code: "23514" });
+  await insertSavings(29900);
+  await assert.rejects(insertSavings(29900), { code: "23505" });
+  await db.exec("insert into savings_test_orders (assessment_id, session_id) select id, 'cs_test_fixture' from savings_assessments");
+  const receipt = () => db.exec("insert into savings_test_events(event_id,assessment_id,event_type,observed_status,refunded_cents) select 'evt_1',assessment_id,'charge.refunded','partial',5000 from savings_test_orders");
+  await receipt();
+  await assert.rejects(receipt(), { code: "23505" });
+  await assert.rejects(db.exec("update savings_test_events set refunded_cents=1"), {code:"42501"});
+  const assessments = () => db.query("select price_cents from savings_assessments");
+  await asUser(first);
+  assert.deepEqual((await assessments()).rows, [{ price_cents: 29900 }]);
+  await assert.rejects(db.query("select * from savings_test_events"), { code: "42501" });
+  await assert.rejects(db.query("select report from savings_test_orders"), { code: "42501" });
+  await assert.rejects(db.query("update savings_assessments set status='submitted'"), { code: "42501" });
+  await db.exec("set role anon");
+  await assert.rejects(assessments(), { code: "42501" });
+  await asUser(second);
+  assert.deepEqual((await assessments()).rows, []);
   assert.deepEqual((await db.query("select id from organizations")).rows, [{ id: secondOrg }]);
   assert.deepEqual((await db.query("select organization_id from organization_members")).rows, [
     { organization_id: secondOrg },
@@ -296,6 +323,74 @@ test("portal migrations isolate tenants and permit only validated draft writes",
   assert.equal((await db.query("select order_id from paid_order_research_inputs where order_id = $1", [orderId])).rows.length, 1);
   await assert.rejects(db.query("update procurement_report_orders set research_draft = 'Draft before starting'"), { code: "23514" });
   await assert.rejects(db.query("update procurement_report_orders set approved_scope = 'Unauthorized scope change'"), { code: "42501" });
+  await db.exec("reset role");
+  const apply = async (connection, name) => {
+    const sql = await readFile(new URL("../supabase/migrations/"+name+".sql",import.meta.url),"utf8");
+    await connection.exec(sql);
+  };
+  for (const name of ["20261211150611_sandbox_report_refund","20261211152104_live_report_checkout"]) await apply(db,name);
+  await db.exec("alter table auth.users add column email text, add column deleted_at timestamptz");
+  await apply(db,"20261212170000_portal_login");
+
+  // Exercise the same four migrations twice, starting with a populated pre-pilot snapshot.
+  const pilot = ["20261216180000_intake_email","20261216190000_supplier_preferences","20261216210000_manual_pdf","20261217090000_paid_report_specs"];
+  const ordersBefore = async connection => (await connection.query(
+    "select id, approved_scope, paid_at, stripe_event_id, checkout_until, fulfillment_status from procurement_report_orders order by id"
+  )).rows;
+  const original = await ordersBefore(db);
+  assert.ok(original.some(o=>o.paid_at));
+  const snapshot = await db.dumpDataDir();
+  const restored = new PGlite({loadDataDir:snapshot});
+  try {
+    for (const connection of [db,restored]) {
+      assert.deepEqual(await ordersBefore(connection),original);
+      assert.equal((await connection.query("select to_regclass('public.paid_report_specs') obj")).rows[0].obj,null);
+      for (const name of pilot) await apply(connection,name);
+      assert.deepEqual(await ordersBefore(connection),original);
+      assert.deepEqual((await connection.query("select * from intake_email_queue")).rows,[]);
+      assert.deepEqual((await connection.query("select * from procurement_private.manual_pdfs")).rows,[]);
+      await connection.exec("set role authenticated");
+      await assert.rejects(connection.query("select * from paid_report_specs"),{code:"42501"});
+      await connection.exec("set role service_role");
+      assert.equal((await connection.query("select * from paid_report_specs where order_id=$1",[orderId])).rows.length,1);
+      await connection.exec("reset role");
+    }
+  } finally {
+    await restored.close();
+  }
+  await db.exec("begin; set role service_role");
+  const rpc = async (expr, values) => (await db.query("select "+expr+" result",values)).rows[0].result;
+  const pdf = Buffer.from("%PDF-1.7\n"+"A".repeat(120)+"\n%%EOF").toString("base64");
+  const stage = () => rpc("stage_manual_pdf($1,$2,$3)",[orderId,second,pdf]);
+  assert.equal(await stage(), null);
+  await db.query("update procurement_report_orders set fulfillment_status='in_progress' where id=$1",[orderId]);
+  const old = await stage(), current = await stage();
+  assert.ok(current && current !== old);
+  const preview = await rpc("preview_manual_pdf($1,$2)",[orderId,current]);
+  const release = (rev,hash) => rpc("approve_manual_pdf($1,$2,$3,$4)",[orderId,rev,hash,second]);
+  assert.equal(await release(old,preview.digest),false);
+  assert.equal(await release(current,"0".repeat(64)),false);
+  const download = () => rpc("owner_manual_pdf($1)",[orderId]);
+  await asUser(first);
+  assert.equal(await download(),null);
+  await db.exec("set role service_role");
+  assert.equal(await release(current,preview.digest),true);
+  assert.equal(await release(current,preview.digest),false);
+  assert.equal(await stage(),null);
+  await asUser(second);
+  assert.equal(await download(),null);
+  await asUser(first);
+  await asUser(first,true);
+  assert.equal(await download(),null);
+  await asUser(first);
+  assert.equal((await download()).replace(/\s/g,""),pdf);
+  for (const [status, amount, allowed] of [["partial",1000,true],["pending",1000,false],["succeeded",19900,false]]) {
+    await db.exec("set role service_role");
+    await db.query("update procurement_report_orders set manual_refund_status=$1,manual_refund_cents=$2,manual_refund_event_created=12 where id=$3",[status,amount,orderId]);
+    await asUser(first);
+    assert.equal(Boolean(await download()),allowed);
+  }
+  await db.exec("rollback; set role service_role");
   await db.query("update procurement_report_orders set fulfillment_status = 'in_progress', research_draft = 'Internal research draft', research_workflow = $2 where id = $1", [orderId, JSON.stringify({ runId: "fixture" })]);
   await assert.rejects(db.query(
     "update procurement_report_orders set fulfillment_status = 'delivered', report_delivered_at = now() where id = $1",

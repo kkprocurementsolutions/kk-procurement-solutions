@@ -9,8 +9,8 @@ export function isFulfillmentStaff(userId: string) {
     .some((id) => id.trim().toLowerCase() === userId);
 }
 
-export async function requireFulfillmentStaff(writable = false) {
-  const { user } = await requirePortalUser(writable);
+export async function requireFulfillmentStaff(writable = false, review = "") {
+  const { user } = await requirePortalUser(writable,review);
   if (!isFulfillmentStaff(user.id)) notFound();
   return user;
 }

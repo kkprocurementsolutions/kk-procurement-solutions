@@ -1,154 +1,191 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { experience, Experience } from "@/components/Experience";
+import { reportPriceLabel } from "@/src/procurement/report-pricing";
+
+const { years, savings, spend, negotiatedTerm } = experience;
+const title = "About our procurement consulting team";
+const description = `Meet KK Procurement Solutions. Our team brings ${years} years of procurement experience, ${spend} in spend managed, and ${savings} in career cost savings.`;
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: "/about" },
+  openGraph: {
+    title: "About KK Procurement Solutions",
+    description,
+    url: "/about",
+    type: "website",
+  },
+};
+const areas = [
+  [
+    "Supplier discovery",
+    "We turn product requirements into a shortlist of manufacturers and flag what still needs verification before you request quotes.",
+  ],
+  [
+    "Cost reduction",
+    "We compare invoices, order volumes, and specifications to find opportunities to reduce costs without compromising quality.",
+  ],
+  [
+    "Global sourcing and tariffs",
+    "We compare manufacturing locations, freight, duties, and lead times to see how tariff changes affect the total cost of each option.",
+  ],
+  [
+    "Supplier negotiations",
+    "We use competing offers and purchase history to prepare specific requests on price, minimum orders, and delivery commitments.",
+  ],
+  [
+    "Working capital",
+    `Our team has negotiated supplier payment terms of Net ${negotiatedTerm}. We weigh that flexibility against price and other terms.`,
+  ],
+  [
+    "Supply continuity",
+    "We look for critical parts that depend on a single factory and help you decide when to qualify a backup source.",
+  ],
+];
+const options = [
+  [
+    "Get a Sourcing Report",
+    `For ${reportPriceLabel}, receive a staff-reviewed supplier shortlist for one product, with dated sources, risks, and next steps.`,
+    "/supplier-discovery",
+  ],
+  [
+    "Discuss a custom project",
+    "We scope sourcing and cost reduction projects around your objectives. Fees can be fixed or based on an agreed percentage of verified savings.",
+    "/contact",
+  ],
+  [
+    "Explore ongoing support",
+    "Add purchasing capacity for recurring supplier reviews, negotiations, and sourcing decisions.",
+    "/managed-sourcing-partnerships",
+  ],
+];
+const wrap = "mx-auto max-w-6xl px-6 py-16 md:py-20";
+const heading = "text-3xl font-bold tracking-tight md:text-4xl";
+const action =
+  "inline-block rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-500";
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-slate-950 text-white">
-      <section className="px-6 py-24 md:px-12 lg:px-20">
-        <div className="mx-auto max-w-6xl">
-          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.25em] text-blue-400">
-            About KK Procurement Solutions
-          </p>
-
-          <h1 className="max-w-4xl text-4xl font-bold tracking-tight md:text-6xl">
-            Enterprise-level procurement experience built for growing businesses.
-          </h1>
-
-          <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
-            KK Procurement Solutions helps small and mid-sized businesses
-            improve supplier costs, strengthen procurement processes, and build
-            more resilient supply chains without the expense of a full-time
-            procurement department.
-          </p>
+    <main className="bg-slate-950 text-white">
+      <section className={wrap}>
+        <p className="text-sm font-semibold uppercase tracking-widest text-blue-400">
+          About KK Procurement Solutions
+        </p>
+        <h1 className="mt-5 max-w-4xl text-4xl font-bold tracking-tight md:text-6xl">
+          Procurement expertise built on experience.
+        </h1>
+        <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
+          We help manufacturers and product companies find suppliers, negotiate
+          terms, and control purchasing costs. Whether you’re buying your first
+          production run or reviewing an established supply base, we bring
+          hands-on purchasing experience and AI-assisted research to your
+          decision.
+        </p>
+        <div className="mt-8 flex flex-wrap items-center gap-6">
+          <Link className={action} href="/contact">
+            Discuss your procurement needs
+          </Link>
+          <Link className="text-sky-300 hover:underline" href="/services">
+            Explore our services →
+          </Link>
         </div>
       </section>
-
-      <section className="border-y border-slate-800 bg-slate-900/50 px-6 py-20 md:px-12 lg:px-20">
-        <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-2">
+      <Experience about />
+      <section className={wrap}>
+        <h2 className={heading}>Where we help</h2>
+        <div className="mt-8 grid gap-x-12 gap-y-8 md:grid-cols-2">
+          {areas.map(([label, copy]) => (
+            <div key={label} className="border-t border-slate-800 pt-5">
+              <h3 className="text-xl font-semibold">{label}</h3>
+              <p className="mt-2 leading-7 text-slate-300">{copy}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="bg-slate-900/70">
+        <div className={wrap + " grid items-center gap-10 md:grid-cols-2"}>
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.25em] text-blue-400">
-              Our Background
+            <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-blue-400">
+              Illustrative example
             </p>
-
-            <h2 className="mt-4 text-3xl font-bold md:text-4xl">
-              Practical sourcing leadership with real-world business impact.
+            <h2 className={heading}>
+              What would a 5% reduction mean for a manufacturer?
             </h2>
-          </div>
-
-          <div className="space-y-6 leading-8 text-slate-300">
-            <p>
-              KK Procurement Solutions was founded to bring structured,
-              strategic procurement support to businesses that rely heavily on
-              suppliers but may not have dedicated sourcing leadership in place.
+            <p className="mt-5 leading-7 text-slate-300">
+              On $5 million in annual purchases, a 5% reduction saves $250,000.
+              At a 10% incremental profit margin, it would take $2.5 million in
+              additional sales to generate the same profit.
             </p>
-
-            <p>
-              Our experience spans direct material sourcing, supplier
-              negotiations, cost reduction, contract management, supplier
-              relationship management, supply continuity, and cross-functional
-              execution across complex business environments.
-            </p>
-
-            <p>
-              The goal is simple: help businesses make smarter supplier
-              decisions, reduce avoidable costs, and create procurement
-              processes that support long-term growth.
+            <p className="mt-4 text-sm leading-6 text-slate-400">
+              Assumes unchanged volume and no implementation costs. Actual
+              results vary.
             </p>
           </div>
-        </div>
-      </section>
-
-      <section className="px-6 py-20 md:px-12 lg:px-20">
-        <div className="mx-auto max-w-6xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-blue-400">
-            Experience & Achievements
-          </p>
-
-          <h2 className="mt-4 text-3xl font-bold md:text-4xl">
-            Built on hands-on procurement, sourcing, and supplier management experience.
-          </h2>
-
-          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {[
-              "Managed direct material sourcing across multiple raw material categories",
-              "Led supplier negotiations focused on cost reduction and value creation",
-              "Supported enterprise-level cash flow and working capital improvement initiatives",
-              "Resolved supplier quality and continuity-of-supply challenges through cross-functional execution",
-              "Developed sourcing strategies to reduce risk and improve supplier performance",
-              "Supported new product development through supplier selection and sourcing execution",
-              "Managed supplier contracts, commercial terms, and pricing reviews",
-              "Built supplier diversification strategies to reduce dependency and improve resilience",
-              "Collaborated with operations, quality, supply chain, finance, and leadership teams",
-            ].map((item) => (
-              <div
-                key={item}
-                className="rounded-2xl border border-slate-800 bg-slate-900 p-6"
-              >
-                <p className="leading-7 text-slate-200">{item}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-slate-900 px-6 py-20 md:px-12 lg:px-20">
-        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-2 lg:items-center">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.25em] text-blue-400">
-              Why It Matters
-            </p>
-
-            <h2 className="mt-4 text-3xl font-bold md:text-4xl">
-              Many businesses are leaving money and leverage on the table.
-            </h2>
-
-            <p className="mt-5 leading-8 text-slate-300">
-              Supplier spend is often one of the largest cost areas for a
-              business, but many companies do not have the time, tools, or
-              procurement structure to manage it strategically. Better
-              procurement can improve margins, protect supply, reduce risk, and
-              create meaningful cash flow impact.
-            </p>
-          </div>
-
-          <div className="rounded-3xl border border-slate-800 bg-slate-950 p-8">
-            <h3 className="text-2xl font-bold">We help businesses with:</h3>
-
-            <ul className="mt-6 space-y-4 text-slate-300">
-              {[
-                "Finding supplier cost savings",
-                "Running better RFQs and bid comparisons",
-                "Improving supplier accountability",
-                "Reducing single-source risk",
-                "Strengthening procurement processes",
-                "Building clearer sourcing strategies",
-              ].map((item) => (
-                <li key={item} className="flex gap-3">
-                  <span className="text-blue-400">•</span>
-                  <span>{item}</span>
-                </li>
+          <table className="w-full text-left tabular-nums">
+            <caption className="sr-only">
+              Potential annual savings on $5 million of purchases
+            </caption>
+            <thead>
+              <tr>
+                <th className="pb-3">Cost reduction</th>
+                <th className="pb-3 text-right">Annual savings</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[2, 5, 8, 10].map((rate) => (
+                <tr
+                  key={rate}
+                  className={
+                    rate === 5
+                      ? "border-t border-slate-700 text-sky-300 font-bold"
+                      : "border-t border-slate-700"
+                  }
+                >
+                  <th className="py-3 font-medium">{rate}%</th>
+                  <td className="text-right">
+                    ${((5000000 * rate) / 100).toLocaleString("en-US")}
+                  </td>
+                </tr>
               ))}
-            </ul>
-          </div>
+            </tbody>
+          </table>
         </div>
       </section>
-
-      <section className="px-6 py-20 md:px-12 lg:px-20">
-        <div className="mx-auto max-w-4xl rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 to-slate-950 p-10 text-center">
-          <h2 className="text-3xl font-bold md:text-4xl">
-            Procurement support without unnecessary complexity.
-          </h2>
-
-          <p className="mt-5 text-slate-300">
-            KK Procurement Solutions brings practical, results-focused
-            procurement guidance to businesses that want stronger supplier
-            performance and better cost control.
-          </p>
-
-          <a
-            href="/contact"
-            className="mt-8 inline-block rounded-xl bg-blue-500 px-6 py-3 font-semibold text-white transition hover:bg-blue-400"
-          >
-            Start the Conversation
-          </a>
+      <section className={wrap}>
+        <h2 className={heading}>How we use AI in procurement</h2>
+        <p className="mt-5 max-w-3xl leading-7 text-slate-300">
+          We use AI to assist with supplier research. Our team checks sources,
+          flags gaps, and reviews recommendations before delivery.
+        </p>
+        <p className="mt-4 max-w-3xl leading-7 text-slate-300">
+          We’re building a proprietary AI procurement team to coordinate
+          projects, research markets, assess supplier risk, prepare quote
+          requests, compare costs, and support negotiations. Our goal is to make
+          the capabilities of a dedicated procurement department accessible to
+          smaller businesses while keeping people responsible for quality and
+          approvals.
+        </p>
+      </section>
+      <section className={wrap + " border-t border-slate-800"}>
+        <h2 className={heading}>Choose the support you need</h2>
+        <div className="my-8 grid gap-7 lg:grid-cols-3">
+          {options.map(([label, copy, href]) => (
+            <div key={href}>
+              <h3>
+                <Link
+                  className="font-semibold text-sky-300 hover:underline"
+                  href={href}
+                >
+                  {label} →
+                </Link>
+              </h3>
+              <p className="mt-3 leading-7 text-slate-300">{copy}</p>
+            </div>
+          ))}
         </div>
+        <Link href="/contact" className={action}>
+          Talk to us about your project
+        </Link>
       </section>
     </main>
   );

@@ -1,7 +1,10 @@
 "use server";
+import {reviewPath} from "@/src/procurement/staff-review";
 
 import { passwordIssue } from "@/src/procurement/login";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { notifyIntake } from "@/src/procurement/intake-mailer";
 import { isUuid, readIntake } from "@/src/procurement/intake";
 import { submissionEnabled } from "@/src/procurement/portal-config";
 import { portalClient, requirePortalUser } from "@/src/procurement/portal-session";
@@ -11,6 +14,10 @@ type AuthState = { email?: string; error?: string };
 export async function sendCode(_: AuthState, form: FormData): Promise<AuthState> {
   const email = String(form.get("email") ?? "").trim();
   const create = form.get("mode") === "signup";
+  if (process.env.KK_HOSTED_SANDBOX === "true" &&
+      !/^contact\+kkphase(?:19(?:staff|buyer|refund)?|20buyer)@kk-procurement-solutions\.com$/i.test(email)) {
+    return { error: "Use the designated sandbox mailbox." };
+  }
   const client = await portalClient(true);
   if (!client) return { error: "The portal is unavailable." };
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -52,7 +59,7 @@ export async function verifyCode(_: AuthState, form: FormData): Promise<AuthStat
     if (result.error) redirect("/portal/account?saved=failed");
     redirect("/portal/account?saved=password");
   }
-  redirect("/portal/workspace");
+  redirect(reviewPath(form.get("review")) ?? "/portal/workspace");
 }
 
 export async function signOut() {
@@ -129,5 +136,6 @@ export async function submitSourcingRequest(
   if (error?.code === "40001") return { error: "This draft changed after review. Refresh the page and review it again." };
   if (error?.code === "22023") return { error: "Complete the required fields in your draft before submitting." };
   if (error || !data) return { error: "The request could not be submitted. Check your workspace access and try again." };
+  after(() => notifyIntake(data));
   redirect(`/portal/workspace/${organizationId}/draft/${draftId}/review`);
 }

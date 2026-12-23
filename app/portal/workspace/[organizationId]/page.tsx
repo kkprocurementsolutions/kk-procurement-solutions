@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isUuid } from "@/src/procurement/intake";
-import { submissionEnabled } from "@/src/procurement/portal-config";
+import { savingsIntakeTable, savingsSandbox, submissionEnabled } from "@/src/procurement/portal-config";
 import { requirePortalUser } from "@/src/procurement/portal-session";
 
 export default async function OrganizationPage({ params }: { params: Promise<{ organizationId: string }> }) {
   const { organizationId } = await params;
   if (!isUuid(organizationId)) notFound();
-  const { client } = await requirePortalUser();
-  const { data: organization, error } = await client.from("organizations").select("name").eq("id", organizationId).maybeSingle();
+  const { client, user } = await requirePortalUser();
+  const { data: organization, error } = await client.from("organizations").select("name, owner_id").eq("id", organizationId).maybeSingle();
   if (error) throw new Error("Workspace could not be loaded");
   if (!organization) notFound();
 
@@ -33,6 +33,7 @@ export default async function OrganizationPage({ params }: { params: Promise<{ o
         <Link href={`${base}/new`} className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold hover:bg-blue-500">New sourcing draft</Link>
       </div>
 
+      {savingsIntakeTable() && organization.owner_id === user.id && <Link className="mt-6 block rounded-xl border border-teal-600 p-5 font-semibold text-teal-300" href={`/portal/workspace/${organizationId}/savings`}>Savings Assessment · $299{savingsSandbox() ? " · Sandbox" : ""} →</Link>}
       <RequestList title="Draft requests" requests={drafts} base={base} />
       {submissionEnabled() && submitted.length > 0 && (
         <RequestList title="Submitted requests" requests={submitted} base={base} submitted />

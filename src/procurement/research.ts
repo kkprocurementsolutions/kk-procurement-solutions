@@ -1,6 +1,7 @@
 import { assessFit, type Assessment, type FitFactor, type ResearchSource } from "./evidence.ts";
 
 export type SourcingRequest = {
+  preferences?: import("./preferences.ts").Preferences;
   productName: string;
   productDescription: string;
   annualVolume: string;

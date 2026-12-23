@@ -1,3 +1,4 @@
+import { reportDeliveryEstimate } from "@/src/procurement/report-delivery";
 import { reportPriceLabel } from "@/src/procurement/report-pricing";
 
 export default function TermsOfServicePage() {
@@ -32,7 +33,7 @@ export default function TermsOfServicePage() {
           </div>
           <div className="space-y-4 leading-7">
             <h2 className="text-2xl font-bold text-white">Supplier Discovery Report</h2>
-            <p>Submitting a brief is free. We review the requirements with you before payment. The one-time fee is {reportPriceLabel} USD per approved brief. We estimate delivery through your private portal within 5–10 days after scope approval and payment.</p>
+            <p>Submitting a brief is free. We review the requirements with you before payment. The one-time fee is {reportPriceLabel} USD per approved brief. We expect to deliver the report through your private portal {reportDeliveryEstimate}. Work begins once we confirm payment.</p>
             <p>We provide a staff-reviewed PDF with supplier leads, dated sources, fit and risk notes, evidence gaps and recommended next steps. Supplier outreach, quotations, samples, audits and negotiations require a separate agreement.</p>
             <p>A viable lead has evidence indicating that it appears to meet the agreed must-haves. We flag unknowns. You remain responsible for supplier verification and purchasing decisions.</p>
             <p>If we complete the agreed search and find zero viable leads, we refund the full fee to the original payment method. Incomplete requirements or a lack of matches in our internal library alone do not establish that outcome.</p>

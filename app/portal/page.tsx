@@ -1,3 +1,4 @@
+import { reviewPath } from "@/src/procurement/staff-review";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PasswordLogin } from "@/components/portal/password-forms";
@@ -7,8 +8,10 @@ import { portalClient } from "@/src/procurement/portal-session";
 export default async function PortalPage({
   searchParams,
 }: {
-  searchParams: Promise<{ mode?: string }>;
+  searchParams: Promise<{ mode?: string; review?:string }>;
 }) {
+  const {mode,review:target}=await searchParams;
+  const review=reviewPath(target)?target:undefined;
   const client = await portalClient();
   if (!client) {
     return (
@@ -29,9 +32,9 @@ export default async function PortalPage({
     data: { user },
   } = await client.auth.getUser();
   if (user?.email_confirmed_at && !user.is_anonymous)
-    redirect("/portal/workspace");
+    redirect(reviewPath(review) ?? "/portal/workspace");
 
-  const { mode } = await searchParams;
+
   const screen =
     mode === "signup" || mode === "code" || mode === "reset"
       ? mode
@@ -59,19 +62,19 @@ export default async function PortalPage({
       <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
       <p className="mt-3 text-sm leading-relaxed text-slate-300">{subtitle}</p>
       {screen === "password" ? (
-        <PasswordLogin />
+        <PasswordLogin review={review} />
       ) : (
-        <EmailForm key={screen} mode={screen === "code" ? "signin" : screen} />
+        <EmailForm review={review} key={screen} mode={screen === "code" ? "signin" : screen} />
       )}
       <nav className="mt-5 flex flex-wrap justify-between gap-4 text-sm font-medium text-sky-300">
         {screen !== "password" && (
-          <Link href="/portal">Sign in with password</Link>
+          <Link href={review?"/portal?review="+review:"/portal"}>Sign in with password</Link>
         )}
         {screen !== "reset" && (
           <Link href="/portal?mode=reset">Set or reset password</Link>
         )}
         {screen !== "code" && (
-          <Link href="/portal?mode=code">Use an email code</Link>
+          <Link href={"/portal?mode=code"+(review?"&review="+review:"")}>Use an email code</Link>
         )}
       </nav>
       {screen !== "signup" && (

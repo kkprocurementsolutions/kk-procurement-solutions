@@ -1,3 +1,5 @@
+import { reportDeliveryEstimate } from "@/src/procurement/report-delivery";
+import { Experience } from "@/components/Experience";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -90,6 +92,7 @@ export default function Home() {
           </p>
         </div>
       </section>
+      <Experience />
 
       {/* Engagement Options */}
       <section className="px-6 pb-20 md:px-12 lg:px-20">
@@ -108,7 +111,7 @@ export default function Home() {
               <p className="text-sm font-semibold uppercase tracking-wider text-sky-300">{reportPriceLabel} one time</p>
               <h3 className="mt-4 text-2xl font-bold">Supplier Discovery Report</h3>
               <p className="mt-4 leading-7 text-slate-300">Need a shortlist for one product? Get a staff-reviewed PDF with supplier fit, risks, dated sources, and questions to verify.</p>
-              <p className="mt-6 flex-1 leading-7 text-slate-300">Allow 5–10 days after scope approval and payment. Outreach and quotes require a separate agreement.</p>
+              <p className="mt-6 flex-1 leading-7 text-slate-300">Estimated delivery is {reportDeliveryEstimate}. Outreach, quotes and negotiations require a separate agreement.</p>
               <Link href="/supplier-discovery" className="mt-6 font-semibold text-sky-300 hover:underline">See what’s included →</Link>
             </div>
             <div className="flex flex-col rounded-2xl border border-slate-800 bg-slate-900 p-8">

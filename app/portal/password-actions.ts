@@ -1,4 +1,5 @@
 "use server";
+import {reviewPath} from "@/src/procurement/staff-review";
 
 import { redirect } from "next/navigation";
 import {
@@ -36,7 +37,7 @@ export async function passwordLogin(_: string, form: FormData) {
     result.data.user.is_anonymous
   )
     return failed;
-  redirect("/portal/workspace");
+  redirect(reviewPath(form.get("review")) ?? "/portal/workspace");
 }
 
 export async function claimUsername(_: string, form: FormData) {

@@ -1,3 +1,4 @@
+import { reportDeliveryEstimate, reportWindow } from "@/src/procurement/report-delivery";
 import { startReportCheckout } from "@/app/portal/checkout-actions";
 import { ReviewStatus } from "./intake-review";
 import { checkoutExpired, checkoutDeadline, reportPriceLabel } from "@/src/procurement/report-pricing";
@@ -21,6 +22,7 @@ export async function ReportCheckout({ client, organizationId, draftId, returned
   const history = !order && projectId && !error
     ? await client.from("intake_messages").select("revision,kind,body").eq("project_id", projectId).order("revision")
     : null;
+  const delivery = order && reportWindow(order.approved_at);
   const expired = order && checkoutExpired(Date.parse(order.checkout_until));
 
   return (
@@ -31,6 +33,10 @@ export async function ReportCheckout({ client, organizationId, draftId, returned
       {order && (
         <>
           <p className="mt-2 text-sm text-slate-300">{reportPriceLabel} one-time{live || (!checkoutEnabled && !order.stripe_session_id) ? "" : " · Stripe sandbox"}</p>
+          <p className="mt-2 text-sm text-slate-300">Estimated delivery is {reportDeliveryEstimate}. Research begins once payment is confirmed.</p>
+          {!order.paid_at && delivery?.overdue && (
+            <p className="mt-2 text-sm text-amber-200">The original estimate has passed. Please confirm a revised delivery date with us before paying.</p>
+          )}
           <h3 className="mt-4 text-sm font-semibold">Approved scope</h3>
           <p className="mt-1 break-words whitespace-pre-wrap text-sm text-slate-300">{order.approved_scope}</p>
           {!order.paid_at && <p className="mt-3 text-sm text-sky-200">

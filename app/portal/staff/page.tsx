@@ -1,3 +1,5 @@
+import { reportDeliveryEstimate, reportWindow } from "@/src/procurement/report-delivery";
+import { savingsIntakeTable } from "@/src/procurement/portal-config";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireFulfillmentStaff } from "@/src/procurement/fulfillment-staff";
@@ -22,7 +24,10 @@ const feedback: Record<string, string> = {
   library_failed: "The supplier library couldn’t be searched. Try again.",
   search_failed: "The search couldn’t finish. Retry or enter supplier evidence manually.",
   quality_hold: "Publication requires a current review and at least one citation from staff-verified evidence.",
+  preference_hold: "Review the supplier list, aliases and domains. Benchmark reports need the named supplier and two source domains.",
   published: "The report is available to the workspace owner.",
+  layout_hold: "PDF layout failed. Check text lengths and font support before retrying.",
+  packet_hold: "Report held. Check the order ID, evidence, exclusions and required report fields.",
   invalid: "Enter a report between 1 and 60,000 characters.",
   refund_ineligible: "This order is not eligible for a sandbox refund. Review the current research and approval.",
   refund_succeeded: "Stripe confirmed the sandbox refund. The confirmation is available in the customer portal.",
@@ -49,25 +54,32 @@ export default async function StaffDashboard({ searchParams }: {
   const libraryEnabled = supplierLibraryEnabled();
   const searchEnabled = workflowEnabled && !libraryEnabled && supplierSearchConfigured();
   const orderQuery = workflowEnabled
-    ? orderTable?.select("id, organization_id, approved_scope, paid_at, stripe_session_id, refund_status, manual_refund_status, fulfillment_status, report_delivered_at, research_draft, research_workflow")
+    ? orderTable?.select("id, organization_id, approved_scope, approved_at, paid_at, stripe_session_id, refund_status, manual_refund_status, fulfillment_status, report_delivered_at, research_draft, research_workflow")
     : draftsEnabled
-    ? orderTable?.select("id, organization_id, approved_scope, paid_at, stripe_session_id, refund_status, manual_refund_status, fulfillment_status, report_delivered_at, research_draft")
-    : orderTable?.select("id, organization_id, approved_scope, paid_at, stripe_session_id, refund_status, manual_refund_status, fulfillment_status, report_delivered_at");
+    ? orderTable?.select("id, organization_id, approved_scope, approved_at, paid_at, stripe_session_id, refund_status, manual_refund_status, fulfillment_status, report_delivered_at, research_draft")
+    : orderTable?.select("id, organization_id, approved_scope, approved_at, paid_at, stripe_session_id, refund_status, manual_refund_status, fulfillment_status, report_delivered_at");
   const orders = orderQuery && await orderQuery
     .not("paid_at", "is", null)
     .order("paid_at", { ascending: false })
     .order("id", { ascending: false })
     .range(offset, offset + pageSize);
+  const ids = orders?.data?.map(o => o.id) ?? [];
+  const prefs = ids.length ? await database?.from("paid_order_research_inputs").select("order_id,supplier_search,supplier_list").in("order_id",ids) : null;
+  if (prefs?.error) throw Error("Cannot verify supplier preferences");
+  const exact = process.env.KK_MANUAL_PDF_ENABLED === "true";
   const message = result && Object.hasOwn(feedback, result) ? feedback[result] : null;
 
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/portal/workspace" className="text-sm font-semibold text-sky-300 hover:underline">← Your workspaces</Link>
+        <Link href="/portal/staff/sales" className="text-sm font-semibold text-teal-300 hover:underline">Sales CRM →</Link>
+        <Link href="/portal/staff/sales/campaigns" className="text-sm font-semibold text-teal-300 hover:underline">Campaign review →</Link>
         <Link href="/portal/staff/intake" className="text-sm font-semibold text-sky-300 hover:underline">Review intake and unpaid orders →</Link>
+        {savingsIntakeTable() && <Link className="text-sky-300" href="/portal/staff/savings">Savings assessment queue</Link>}
         {libraryEnabled && <Link href="/portal/staff/suppliers" className="text-sm font-semibold text-sky-300 hover:underline">Supplier evidence library</Link>}
       </div>
-      <h1 className="mt-5 text-4xl font-bold tracking-tight">Report fulfillment</h1>
+      <h1 className="mt-5 text-4xl font-bold tracking-tight">Report fulfillment</h1><p className="my-4 rounded border border-teal-700 p-4">Manual fulfillment · For the first 10 paid orders across both products, record the owner, approved scope, payment, due date and PDF review in the launch log. Release only after checking the recipient and matching payment. Continue manual review until a separate decision.</p>
       <p className="mt-2 text-slate-300">Manage paid Supplier Discovery Report orders.</p>
       {message && <p role="status" className="mt-5 rounded-lg border border-slate-700 bg-slate-900 p-4">{message}</p>}
       {(!orders || orders.error) && (
@@ -76,11 +88,13 @@ export default async function StaffDashboard({ searchParams }: {
       {orders?.data?.length === 0 && <p className="mt-5 text-slate-300">No paid orders on this page.</p>}
       <div className="mt-7 grid gap-4">
         {orders?.data?.slice(0, pageSize).map((order) => {
+          const pref = prefs?.data?.find(p => p.order_id === order.id);
           const draft = "research_draft" in order && typeof order.research_draft === "string" ? order.research_draft : null;
           const workflow = "research_workflow" in order ? order.research_workflow as SourcingWorkflowRecord | null : null;
           const sourceRows = workflow?.research?.filter((lead) => lead.origin === "staff" && !lead.libraryReviewedOn)
             .map(({ name, url, observation }) => `${name} | ${url} | ${observation}`).join("\n");
           const headingId = `order-${order.id}`;
+          const delivery = reportWindow(order.approved_at);
           const refundStatus = order.refund_status ?? order.manual_refund_status;
           const refundHold = refundStatus === "pending" || refundStatus === "succeeded" || refundStatus === "review";
           const status = refundStatus === "succeeded" ? "Refund confirmed"
@@ -96,6 +110,12 @@ export default async function StaffDashboard({ searchParams }: {
               <p className="mt-2 break-all text-sm text-slate-400">
                 Workspace {order.organization_id} · Paid {dateFormat.format(new Date(order.paid_at))}
               </p>
+              {delivery && !refundHold && order.fulfillment_status !== "delivered" && (
+                <p className="mt-2 text-sm text-slate-300">
+                  Estimated delivery · {delivery.dates} ET ({reportDeliveryEstimate})
+                  {delivery.overdue && <strong className="block text-amber-200">Past estimate. Confirm timing with the customer.</strong>}
+                </p>
+              )}
               <h3 className="mt-4 text-sm font-semibold">Approved scope</h3>
               <p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-200">{order.approved_scope}</p>
               {workflowEnabled && !refundHold && order.fulfillment_status !== "delivered" && (
@@ -160,7 +180,7 @@ export default async function StaffDashboard({ searchParams }: {
               {!refundHold && order.fulfillment_status === "in_progress" && (!workflowEnabled || (workflow && workflow.quality.status !== "no_leads")) && (
                 <form className="mt-5 grid gap-3" action={saveFulfillment.bind(null, order.id, "publish", page)}>
                   <label htmlFor={`report-${order.id}`} className="text-sm font-semibold">
-                    {draft ? "Review and edit the draft" : "Reviewed report"}
+                    {exact ? "Reviewed discovery report (JSON)" : draft ? "Review and edit the draft" : "Reviewed report"}
                   </label>
                   {draft && (
                     <p className="text-sm text-slate-300">
@@ -169,7 +189,8 @@ export default async function StaffDashboard({ searchParams }: {
                   )}
                   <textarea id={`report-${order.id}`} name="report" rows={12} required maxLength={60_000} defaultValue={draft ?? ""}
                     className="w-full rounded-lg border border-slate-600 bg-slate-950 p-3 text-sm text-white" />
-                  <p className="text-sm text-slate-300">Publishing makes this text available to the workspace owner.</p>
+                  <p className="text-sm text-slate-300">{exact ? `Paste a kk-discovery-v1 packet with orderId ${order.id}. Review all eight pages privately before release.` : "Publishing makes this text available to the workspace owner."}</p>
+                  {pref?.supplier_list && <label className="whitespace-pre-wrap break-words text-amber-200">Private · {pref.supplier_search}{"\n"}{pref.supplier_list}{"\n"}<input type="checkbox" required name="preferencesReviewed" /> I checked these names, aliases and domains.</label>}
                   {workflowEnabled && (
                     <>
                       <input type="hidden" name="workflowRunId" value={workflow?.runId} />
@@ -179,7 +200,7 @@ export default async function StaffDashboard({ searchParams }: {
                       </label>
                     </>
                   )}
-                  <button className="justify-self-start rounded-lg bg-sky-300 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-200">Publish report</button>
+                  <button className="justify-self-start rounded-lg bg-sky-300 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-200">{exact ? "Preview PDF" : "Publish report"}</button>
                 </form>
               )}
               {sandboxRefundEnabled && order.stripe_session_id?.startsWith("cs_test_") &&

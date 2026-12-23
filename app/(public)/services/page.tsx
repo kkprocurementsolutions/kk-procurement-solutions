@@ -106,6 +106,7 @@ export default function ServicesPage() {
           <p className="mt-6 max-w-3xl leading-7 text-slate-300">For a shortlist and evidence review, start with the fixed-price report. Supplier outreach, quotes, samples, audits and negotiation are separate services.</p>
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 font-medium">
             <Link href="/supplier-discovery" className="text-sky-300 underline underline-offset-4">Supplier Discovery Report · {reportPriceLabel}</Link>
+            <Link href="/procurement-savings-assessment" className="text-sky-300 underline underline-offset-4">Procurement Savings Assessment · $299</Link>
             <Link href="/managed-sourcing-partnerships" className="text-sky-300 underline underline-offset-4">Outsourced procurement</Link>
             <Link href="/ai-procurement" className="text-sky-300 underline underline-offset-4">AI-assisted sourcing</Link>
           </div>

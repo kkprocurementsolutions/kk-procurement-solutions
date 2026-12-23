@@ -4,6 +4,7 @@ import type Stripe from "stripe";
 import { liveCheckoutProduct, liveSessionId, paidReportSession, testCheckoutProduct, testSessionId } from "./checkout-event";
 import { reportCurrency, reportPriceCents } from "./report-pricing";
 import { reportCheckoutConfig } from "./stripe-checkout";
+import { refundAlreadyRecorded } from "./refund-snapshot";
 
 type Config = NonNullable<ReturnType<typeof reportCheckoutConfig>>;
 
@@ -17,7 +18,7 @@ async function recordManualRefund(config: Config, intentId: string, live: boolea
       session.metadata?.order_id !== session.client_reference_id) return;
 
   const orders = () => config.database.from("procurement_report_orders");
-  const { data: order, error } = await orders().select("id,paid_at,refund_status,manual_refund_status,manual_refund_event_created")
+  const { data: order, error } = await orders().select("id,paid_at,refund_status,manual_refund_status,manual_refund_cents,manual_refund_event_created")
     .eq("stripe_session_id", session.id).eq("project_id", session.metadata.project_id)
     .eq("id", session.client_reference_id).maybeSingle();
   if (error) throw error;
@@ -33,18 +34,22 @@ async function recordManualRefund(config: Config, intentId: string, live: boolea
   }
   if (refunded > reportPriceCents) throw new Error("Refund amount mismatch");
   const status = refunded === reportPriceCents ? "succeeded" : pending ? "pending" : refunded > 0 ? "partial" : null;
+  if (refundAlreadyRecorded(order, eventCreated, status, refunded)) return;
   const write = orders().update({ manual_refund_status: status, manual_refund_cents: refunded, manual_refund_event_created: eventCreated })
+    .eq("manual_refund_cents", order.manual_refund_cents)
     .eq("id", order.id).is("refund_status", null).or("manual_refund_status.is.null,manual_refund_status.neq.succeeded");
+  if (order.manual_refund_status === null) write.is("manual_refund_status", null);
+  else write.eq("manual_refund_status", order.manual_refund_status);
   const sameSnapshot = order.manual_refund_event_created == null
     ? write.is("manual_refund_event_created", null)
     : write.eq("manual_refund_event_created", order.manual_refund_event_created);
   const result = await sameSnapshot.select("id").maybeSingle();
   if (result.error) throw result.error;
   if (!result.data) {
-    const latest = await orders().select("manual_refund_status,manual_refund_event_created,refund_status")
+    const latest = await orders().select("manual_refund_status,manual_refund_cents,manual_refund_event_created,refund_status")
       .eq("id", order.id).single();
-    if (latest.error || !(latest.data?.refund_status || latest.data?.manual_refund_status === "succeeded" ||
-        Number(latest.data?.manual_refund_event_created) > eventCreated)) throw new Error("Refund state changed concurrently");
+    if (latest.error || !refundAlreadyRecorded(latest.data, eventCreated, status, refunded))
+      throw new Error("Refund state changed concurrently");
   }
 }
 

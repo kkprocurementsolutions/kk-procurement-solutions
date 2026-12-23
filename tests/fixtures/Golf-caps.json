@@ -1,0 +1,246 @@
+{
+  "brief": {
+    "product_name": "Performance golf caps",
+    "product_description": "Six-panel embroidered performance golf caps",
+    "materials": "Moisture-wicking polyester",
+    "order_quantities": "10,000 caps per SKU",
+    "annual_volume": "40,000 caps annually",
+    "delivery_location": "Chicago, IL",
+    "supplier_search": "New suppliers only",
+    "supplier_list": "WOVENLY | wovenlyco.com\nFOCUS Headwear | focusheadwear.com"
+  },
+  "packet": {
+    "format": "kk-discovery-v1",
+    "sources": [
+      {
+        "id": "N2",
+        "name": "NanCrown",
+        "url": "https://nancrown.com/custom/golf-caps",
+        "date": "2026-12-16",
+        "evidence": "six-panel golf cap. stretch woven polyester. flat and raised embroidery. Guangzhou manufacturing facility. over 100,000 caps per month reported on pricing page",
+        "quotes": {
+          "build": "six-panel golf cap",
+          "material": "stretch woven polyester",
+          "process": "flat and raised embroidery",
+          "site": "Guangzhou manufacturing facility",
+          "output": "over 100,000 caps per month reported on pricing page",
+          "quality": "",
+          "exception": ""
+        }
+      },
+      {
+        "id": "N1",
+        "name": "FairwayCres",
+        "url": "https://fairwaycres.com/product/custom-performance-golf-cap/",
+        "date": "2026-12-16",
+        "evidence": "structured six-panel golf cap. moisture-wicking polyester. 3D embroidery. inline and final quality checks",
+        "quotes": {
+          "build": "structured six-panel golf cap",
+          "material": "moisture-wicking polyester",
+          "process": "3D embroidery",
+          "site": "",
+          "output": "",
+          "quality": "inline and final quality checks",
+          "exception": ""
+        }
+      },
+      {
+        "id": "S1",
+        "name": "ZipaSports",
+        "url": "https://zipasports.com/sports-teamwear/golf/golf-caps-visors/",
+        "date": "2026-12-16",
+        "evidence": "Sialkot factory. six panels. embroidery. lightweight performance polyester",
+        "quotes": {
+          "build": "six panels",
+          "material": "lightweight performance polyester",
+          "process": "embroidery",
+          "site": "Sialkot factory",
+          "output": "",
+          "quality": "",
+          "exception": ""
+        }
+      },
+      {
+        "id": "S2",
+        "name": "NR Caps & Headwear",
+        "url": "https://www.nrcapsbd.com/about",
+        "date": "2026-12-15",
+        "evidence": "Tongi manufacturing facility. up to 182,000 pieces monthly. flat and 3D embroidery. staged quality checks",
+        "quotes": {
+          "build": "",
+          "material": "",
+          "process": "flat and 3D embroidery",
+          "site": "Tongi manufacturing facility",
+          "output": "up to 182,000 pieces monthly",
+          "quality": "staged quality checks",
+          "exception": ""
+        }
+      },
+      {
+        "id": "S3",
+        "name": "Chengsheng Golf",
+        "url": "https://www.chengshenggolf.com/oem-waterproof-golf-cap/",
+        "date": "2026-12-15",
+        "evidence": "six panels. logo embroidery. 95/5 polyester-spandex shell",
+        "quotes": {
+          "build": "six panels",
+          "material": "",
+          "process": "logo embroidery",
+          "site": "",
+          "output": "",
+          "quality": "",
+          "exception": "95/5 polyester-spandex shell"
+        }
+      },
+      {
+        "id": "S4",
+        "name": "Cap-Promo",
+        "url": "https://cappromos.com/about-us/",
+        "date": "2026-12-15",
+        "evidence": "owned sewing and embroidery facilities. embroidery facilities",
+        "quotes": {
+          "build": "",
+          "material": "",
+          "process": "embroidery facilities",
+          "site": "owned sewing and embroidery facilities",
+          "output": "",
+          "quality": "",
+          "exception": ""
+        }
+      },
+      {
+        "id": "S5",
+        "name": "DADA",
+        "url": "https://dadacorp.com/sub/sub05_01.php",
+        "date": "2026-12-15",
+        "evidence": "Main factory in Dhaka, Bangladesh.. in-house embroidery",
+        "quotes": {
+          "build": "",
+          "material": "",
+          "process": "in-house embroidery",
+          "site": "Main factory in Dhaka, Bangladesh.",
+          "output": "",
+          "quality": "",
+          "exception": ""
+        }
+      },
+      {
+        "id": "S6",
+        "name": "Athletic Edge Fashion Technology",
+        "url": "https://www.athleticedgefashion.com/pages/bangladesh-factory",
+        "date": "2026-12-15",
+        "evidence": "Sakhipur facility. sewing and embroidery",
+        "quotes": {
+          "build": "",
+          "material": "",
+          "process": "sewing and embroidery",
+          "site": "Sakhipur facility",
+          "output": "",
+          "quality": "",
+          "exception": ""
+        }
+      },
+      {
+        "id": "S7",
+        "name": "C-Ray",
+        "url": "https://www.crayheadwear.com/custom-golf-caps-manufacturer/",
+        "date": "2026-12-15",
+        "evidence": "300,000+ monthly output. 3D embroidery",
+        "quotes": {
+          "build": "",
+          "material": "",
+          "process": "3D embroidery",
+          "site": "",
+          "output": "300,000+ monthly output",
+          "quality": "",
+          "exception": ""
+        }
+      },
+      {
+        "id": "S8",
+        "name": "Huayi Hats Vietnam",
+        "url": "https://www.huayihats.vn/faq/",
+        "date": "2026-12-15",
+        "evidence": "incoming, in-process and final inspection",
+        "quotes": {
+          "build": "",
+          "material": "",
+          "process": "",
+          "site": "",
+          "output": "",
+          "quality": "incoming, in-process and final inspection",
+          "exception": ""
+        }
+      }
+    ],
+    "copy": {
+      "summary": "Start with FairwayCres. It describes the panel count, moisture-wicking polyester and embroidery on one model. NanCrown scores higher for factory information, but its stretch fabric needs confirmation. Require shell test results before ordering samples.",
+      "scope": "We screened the original leads and two additional product pages for construction, material and embroidery. Product claims remain unverified. No quotes or test reports were obtained.",
+      "priority": "Ask FairwayCres for performance evidence and NanCrown for a non-blended option in parallel. Keep ZipaSports as an alternative if you want another manufacturing country.",
+      "difference": "NanCrown reports a plant and monthly output. FairwayCres describes a more specific shell and production checks. ZipaSports shows polyester options but the wicking claim is for the sweatband. Review product evidence before using the score as a tie-breaker.",
+      "spec": "Fix the crown profile, fit, closure and visor curve. Confirm whether mechanical stretch is allowed and rule out elastane unless approved. Set logo size, position, stitch count and colors.",
+      "test": "Match the fabric lot to the test report. Set a moisture transport threshold for the shell. Compare the approved sample with production after washing for puckering, color transfer and logo alignment.",
+      "capacity": "Request a dated schedule for 10,000 units of each SKU. Reconcile the color split with the annual forecast and ask for available embroidery hours at your stitch count.",
+      "quote": "Compare decorated units on the same Chicago delivery basis. Separate digitizing, sampling, testing, packaging, import charges and delivery. Price each release separately from annual demand.",
+      "stop": "Pause any option supported only by sweatband claims or an unapproved blend. Move to sampling once fabric documentation and an available production window agree.",
+      "commercialDate": "2026-12-16",
+      "geography": "Compare Guangzhou and Sialkot on the same Chicago arrival date. Confirm the production address for FairwayCres before treating it as a third origin.",
+      "rfqDetails": "Provide fiber composition and shell wicking results by lot. Identify the sweatband separately. State fit, closure, visor and embroidery limits, including stitch allowance, thread colors and logo placement.",
+      "N2.site": "Guangzhou, China",
+      "N2.focus": "Factory scale and alternative embroidery methods.",
+      "N2.facts": "NanCrown offers six-panel styles, stretch woven polyester and flat or raised embroidery. Its pricing page reports a Guangzhou facility.",
+      "N2.gap": "Is the stretch polyester a blend, and does the outer fabric wick moisture?",
+      "N2.ask": "Ask for fiber percentages, moisture test results and a line allocation for each color. Confirm which plant performs embroidery.",
+      "N2.email": "sales@example.com",
+      "N2.phone": "+1 202-555-0143",
+      "N2.contactUrl": "https://nancrown.com/pricing",
+      "N2.productUrl": "https://nancrown.com/pricing",
+      "N2.factoryUrl": "https://nancrown.com/pricing",
+      "N2.minimum": "50 per style, color and size",
+      "N2.sample": "7–15 days after artwork and fabric confirmation",
+      "N2.bulk": "25–30 days from sample approval and agreed payment.",
+      "N2.output": "Reports over 100,000 caps per month. Factory output does not establish open embroidery slots.",
+      "N2.route": "Confirm the Guangzhou handoff point, export port and transit schedule. Compare ocean delivery with expedited sample service.",
+      "N2.verification": "Golf styles and pricing page reviewed. Timing is general guidance.",
+      "N1.site": "Plant unconfirmed",
+      "N1.focus": "One model ties all three product needs together.",
+      "N1.facts": "The performance golf cap page lists a six-panel shape in wicking polyester with 3D embroidery. It describes checks during production and at completion.",
+      "N1.gap": "Does the proposed shell meet the required wicking threshold at production scale?",
+      "N1.ask": "Obtain a shell test tied to the offered fabric and a stitched sample. Verify the factory address and release schedule.",
+      "N1.email": "sales@example.com",
+      "N1.phone": "+1 202-555-0143",
+      "N1.contactUrl": "https://fairwaycres.com/contact/",
+      "N1.productUrl": "https://fairwaycres.com/product/custom-performance-golf-cap/",
+      "N1.factoryUrl": "https://fairwaycres.com/product/custom-performance-golf-cap/",
+      "N1.minimum": "Confirm by quotation",
+      "N1.sample": "Typically 5–10 working days",
+      "N1.bulk": "Quoted after sample approval. Ask for a date at 10,000 units.",
+      "N1.output": "No cap-specific slot confirmed. Ask for sewing and embroidery throughput by week.",
+      "N1.route": "The contact page lists a Hong Kong office. Confirm the manufacturing country and export point before estimating freight to Chicago.",
+      "N1.verification": "Product and contact pages reviewed. Use the inquiry form or WhatsApp.",
+      "S1.site": "Sialkot, Pakistan",
+      "S1.focus": "A second origin for a polyester comparison.",
+      "S1.facts": "ZipaSports describes structured six-panel caps, lightweight polyester, a wicking band and embroidery. It reports manufacturing in Sialkot.",
+      "S1.gap": "Does the shell itself wick moisture on the same style?",
+      "S1.ask": "Request a fabric report and embroidered sample with matching revision numbers. Verify available production hours.",
+      "S1.email": "sales@example.com",
+      "S1.phone": "+1 202-555-0143",
+      "S1.contactUrl": "https://zipasports.com/sports-teamwear/golf/golf-caps-visors/",
+      "S1.productUrl": "https://zipasports.com/sports-teamwear/golf/golf-caps-visors/",
+      "S1.factoryUrl": "https://zipasports.com/sports-teamwear/golf/golf-caps-visors/",
+      "S1.minimum": "20–25 per design. Check exceptions.",
+      "S1.sample": "5–7 days for a physical sample",
+      "S1.bulk": "15–25 business days after design approval. Verify for the release.",
+      "S1.output": "Request a cap-specific allocation. The product page gives no reservation for this lot.",
+      "S1.route": "Ask for inland transit from Sialkot to the export port and an ocean schedule to the US. Keep courier time separate.",
+      "S1.verification": "Product and contact details reviewed on the golf page.",
+      "S2.reason": "Published embroidery and output lack a matching six-panel technical shell.",
+      "S3.reason": "The described polyester and spandex blend needs separate approval.",
+      "S4.reason": "Sewing and embroidery evidence lacks a matching shell specification.",
+      "S5.reason": "In-house embroidery alone cannot establish six-panel construction and fabric fit.",
+      "S6.reason": "The facility description leaves performance material and panel count open.",
+      "S7.reason": "Output and embroidery claims do not establish a suitable shell.",
+      "S8.reason": "Inspection steps are reported. A matching cap construction remains unconfirmed."
+    }
+  }
+}

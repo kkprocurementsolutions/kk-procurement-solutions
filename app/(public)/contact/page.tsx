@@ -1,5 +1,6 @@
 "use client";
 
+import { ExperienceLink } from "@/components/Experience";
 import { reportPriceLabel } from "@/src/procurement/report-pricing";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
@@ -108,6 +109,7 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
+      <ExperienceLink page="contact" />
 
       <section className="px-6 pb-24 md:px-12 lg:px-20">
         <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-3">

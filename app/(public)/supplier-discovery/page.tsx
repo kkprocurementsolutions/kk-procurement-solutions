@@ -1,3 +1,5 @@
+import { reportDeliveryEstimate } from "@/src/procurement/report-delivery";
+import { ExperienceLink } from "@/components/Experience";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { reportPriceLabel } from "@/src/procurement/report-pricing";
@@ -40,6 +42,7 @@ export default function SupplierDiscoveryPage() {
             <p className="mt-6 text-slate-300">
               <strong className="mr-2 text-3xl font-bold text-white">{reportPriceLabel}</strong> one-time per approved brief
             </p>
+            <p className="mt-2 text-slate-300">Estimated delivery is {reportDeliveryEstimate}.</p>
             <div className="mt-7 flex flex-wrap items-center gap-4">
               <Link href={intake} prefetch={false} className={primaryButton}>Submit a sourcing brief</Link>
               <a href={samplePdf} className="rounded-lg border border-slate-600 px-5 py-3 font-semibold text-slate-100 hover:border-sky-400">View sample PDF</a>
@@ -60,6 +63,7 @@ export default function SupplierDiscoveryPage() {
           </aside>
         </div>
       </section>
+      <ExperienceLink page="report" />
 
       <section className="mx-auto max-w-7xl px-6 py-14 md:px-10 lg:py-20" aria-labelledby="report-deliverables">
         <h2 id="report-deliverables" className="text-3xl font-bold tracking-tight">What’s included</h2>
@@ -94,8 +98,8 @@ export default function SupplierDiscoveryPage() {
         <h2 id="delivery-terms" className="text-3xl font-bold tracking-tight">Turnaround and refunds</h2>
         <dl className="mt-6 grid max-w-4xl gap-6 md:grid-cols-2">
           <div>
-            <dt className="font-semibold">5–10 days</dt>
-            <dd className="mt-2 leading-relaxed text-slate-300">The estimated delivery window starts once we approve the scope and receive payment. We’ll ask for any missing information during intake.</dd>
+            <dt className="font-semibold">{reportDeliveryEstimate}</dt>
+            <dd className="mt-2 leading-relaxed text-slate-300">We count Monday through Friday, starting the business day after approval. Please pay promptly so we can begin research and meet the estimate.</dd>
           </div>
           <div>
             <dt className="font-semibold">Full refund if no viable suppliers are found</dt>

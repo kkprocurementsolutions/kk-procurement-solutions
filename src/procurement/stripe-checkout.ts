@@ -1,5 +1,6 @@
 import "server-only";
 
+import { hostedSandbox } from "./intake-email";
 import Stripe from "stripe";
 import { portalServerDatabase } from "./portal-database";
 import type { requirePortalUser } from "./portal-session";
@@ -9,6 +10,7 @@ export function testCheckoutConfig() {
 }
 
 export function reportCheckoutConfig(live: boolean, forWebhook = false) {
+  if (process.env.KK_HOSTED_SANDBOX === "true" && (live || !hostedSandbox(process.env))) return null;
   const database = portalServerDatabase();
   const stripeKey = live ? process.env.KK_STRIPE_LIVE_SECRET_KEY : process.env.KK_STRIPE_TEST_SECRET_KEY;
   const webhookSecret = live ? process.env.KK_STRIPE_LIVE_WEBHOOK_SECRET : process.env.KK_STRIPE_TEST_WEBHOOK_SECRET;

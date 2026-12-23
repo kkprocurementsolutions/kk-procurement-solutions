@@ -1,4 +1,5 @@
 "use client";
+import { reportDeliveryEstimate } from "@/src/procurement/report-delivery";
 import { useActionState } from "react";
 import { recordDecision } from "@/app/portal/intake-actions";
 import { reportPriceLabel } from "@/src/procurement/report-pricing";
@@ -39,7 +40,7 @@ export function DecisionForm({
         <label className="block text-slate-200">
           <input name="confirm" type="checkbox" required /> I verified the
           requirements and agreed scope. Create one unpaid {reportPriceLabel}{" "}
-          order. This starts the seven-day checkout window.
+          order. Estimated delivery is {reportDeliveryEstimate}. Approval also starts the separate seven-day checkout window.
         </label>
       )}
       <p className="text-xs text-slate-400">

@@ -13,7 +13,7 @@ export async function proxy(request: NextRequest) {
           for (const { name, value } of updates) request.cookies.set(name, value);
           response = NextResponse.next({ request });
           for (const { name, value, options } of updates) {
-            response.cookies.set(name, value, { ...options, httpOnly: true });
+            response.cookies.set(name, value, { ...options, httpOnly: true, sameSite: "lax", path: "/", secure: process.env.VERCEL === "1" || options.secure });
           }
         },
       },

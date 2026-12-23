@@ -1,3 +1,4 @@
+import {screen,summary} from "./preferences.ts";
 import { runResearch, type ResearchProvider, type SourcingRequest } from "./research.ts";
 import { sampleCandidates, sampleFactorLabels } from "./sample-report.ts";
 
@@ -22,7 +23,7 @@ export async function createResearchDraft(request: SourcingRequest, approvedScop
   const result = await runResearch(request, catalogProvider, asOf);
   if (result.status === "needs_clarification") return null;
 
-  const candidates = result.candidates.map(({ name, sources, fit }, index) => [
+  const candidates = result.candidates.filter(r=>r.sources.every(s=>screen(request.preferences,r.name,s.url)==="clear")).map(({ name, sources, fit }, index) => [
     `${index + 1}. ${name}`,
     ...fit.factors.flatMap((factor) => factor.rating === null ? [] : [
       `${sampleFactorLabels[factor.factor]}: ${factor.rationale} [${factor.sourceIds.join(", ")}]`,
@@ -38,6 +39,7 @@ export async function createResearchDraft(request: SourcingRequest, approvedScop
 
   return [
     "Supplier Discovery Report",
+    ...(request.preferences?.entries.length?[summary(request.preferences)]:[]),
     `Executive summary\n${outcome}`,
     "Approved scope\n" + approvedScope.trim(),
     `Sourcing brief\nProduct: ${request.productName.trim()}\nRequirement: ${request.productDescription.trim()}\nAnnual volume: ${request.annualVolume.trim()}\nDelivery: ${request.deliveryLocation.trim()}`,

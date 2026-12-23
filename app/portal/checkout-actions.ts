@@ -1,5 +1,7 @@
 "use server";
 
+import { reportBrief } from "@/src/procurement/report-brief";
+
 import { createHash } from "node:crypto";
 import { redirect } from "next/navigation";
 import { canReplaceSession, liveCheckoutProduct, liveSessionId, testCheckoutProduct, testSessionId } from "@/src/procurement/checkout-event";
@@ -31,6 +33,13 @@ export async function startReportCheckout(organizationId: string, draftId: strin
   const deadline = Date.parse(order.checkout_until);
   if (checkoutExpired(deadline)) {
     return { error: "The checkout window expired. Contact the project reviewer to continue." };
+  }
+
+  if (process.env.KK_MANUAL_PDF_ENABLED === "true") {
+    const current = await config.database.from("staff_intake_queue").select("details,approved_scope")
+      .eq("order_id", order.id).eq("organization_id", organizationId).eq("request_id", draftId).maybeSingle();
+    if (current.error || !current.data?.details || !reportBrief(current.data.details, current.data.approved_scope ?? "").brief)
+      return { error: "KK needs to review the report requirements before checkout. Please contact the project reviewer." };
   }
 
   let paymentUrl: string;

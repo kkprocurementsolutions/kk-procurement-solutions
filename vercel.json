@@ -4,5 +4,6 @@
     "deploymentEnabled": {
       "feature/digital-product-store": false
     }
-  }
+  },
+  "buildCommand": "npm run build -- --webpack"
 }

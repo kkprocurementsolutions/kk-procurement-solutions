@@ -1,3 +1,4 @@
+import { reportDeliveryEstimate } from "@/src/procurement/report-delivery";
 import type { Metadata } from "next";
 import ReportNotice from "@/components/ReportNotice";
 import Link from "next/link";
@@ -16,7 +17,7 @@ export default function HowItWorksPage() {
       <ol className="mt-8 list-decimal space-y-5 pl-6 text-slate-300">
         <li><strong className="text-white">Define the requirements.</strong> Share the product, volume, geography and required certifications. Review your request and resolve any open questions.</li>
         <li><strong className="text-white">Agree on scope.</strong> We review your brief and ask for clarification if needed. Payment is due only after approval when checkout is available.</li>
-        <li><strong className="text-white">Receive a staff review.</strong> We research manufacturers, check dated sources and flag risks and unknowns. Allow 5–10 days after approval and payment.</li>
+        <li><strong className="text-white">Receive a staff review.</strong> We research manufacturers, check dated sources and flag risks and unknowns. Expect your report {reportDeliveryEstimate}.</li>
         <li><strong className="text-white">Use your sourcing report.</strong> Download the PDF in your private workspace. Your team makes final supplier and purchasing decisions.</li>
       </ol>
       <ReportNotice />

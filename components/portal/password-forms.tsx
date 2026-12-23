@@ -6,10 +6,11 @@ const field =
   "mt-2 block w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-3 text-white focus:outline-sky-400";
 const button =
   "w-full rounded-lg bg-sky-300 px-4 py-3 font-semibold text-slate-950 hover:bg-sky-200 disabled:opacity-60";
-export function PasswordLogin() {
+export function PasswordLogin({review}:{review?:string}) {
   const [error, action, pending] = useActionState(passwordLogin, "");
   return (
     <form action={action} className="mt-6 space-y-5">
+      {review && <input type="hidden" name="review" value={review} />}
       <label className="block">
         Email or username
         <input

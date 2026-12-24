@@ -4,6 +4,7 @@ import { sampleBrief, sampleCandidates, sampleFactorLabels, sampleResearchDate }
 
 export const metadata: Metadata = {
   title: "Sample Supplier Discovery Report",
+  alternates: { canonical: "/supplier-discovery/sample-report" },
   description: "A sample supplier comparison with source links and verification questions for die-cast aluminum enclosures.",
 };
 

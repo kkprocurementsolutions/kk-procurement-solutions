@@ -1,3 +1,4 @@
+import { assessmentMetadata, eligible } from "@/src/seo/public";
 import { ExperienceLink } from "@/components/Experience";
 import { AssessmentTerms } from "@/app/portal/savings/terms";
 import Link from "next/link";
@@ -9,10 +10,9 @@ import {
   savingsCheckoutEnabled,
 } from "@/src/procurement/portal-config";
 export const dynamic = "force-dynamic";
-export const metadata = {
-  title: "Procurement Savings Assessment | $299",
-  robots: { index: false, follow: false },
-};
+export function generateMetadata() {
+  return assessmentMetadata(eligible(savingsIntakeTable()));
+}
 const sample = "/samples/kk-savings-assessment-furniture.pdf";
 const button =
   "inline-block rounded-lg bg-teal-700 px-6 py-3 font-semibold text-white hover:bg-teal-800";

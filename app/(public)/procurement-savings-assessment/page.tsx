@@ -47,12 +47,15 @@ export default function Page() {
             <p className="mb-5 text-xl font-semibold">
               $299 once · Scope review before payment
             </p>
+            <p className="mb-5 text-slate-200">
+              Prepare a CSV with 6–12 consecutive months of purchases in USD, up to 1,000 rows. Use supplier codes. Your PDF and 90-day plan take 5–10 business days after approval and payment. Savings aren’t guaranteed.
+            </p>
             <div className="flex flex-wrap items-center gap-5">
               <Link
                 className={button}
                 href={intake ? "/portal/workspace" : sample}
               >
-                {intake ? "Start your assessment →" : "View sample PDF →"}
+                {intake ? "Open workspace for scope review →" : "View sample PDF →"}
               </Link>
               {intake && (
                 <a className="underline underline-offset-4" href={sample}>
@@ -143,7 +146,7 @@ export default function Page() {
           separate agreement.
         </p>
         <Link className={button} href={intake ? "/portal/workspace" : sample}>
-          {intake ? "Start your assessment →" : "View sample PDF →"}
+          {intake ? "Open workspace for scope review →" : "View sample PDF →"}
         </Link>
       </section>
     </main>

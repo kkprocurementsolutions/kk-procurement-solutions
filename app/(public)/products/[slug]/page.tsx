@@ -51,6 +51,9 @@ export default async function ProductPage({ params }: Props) {
             <p className="text-3xl font-bold">{productPrice(product.price)} <span className="text-base font-normal text-slate-300">USD</span></p>
             <p className="text-sm text-slate-300">{live ? "One-time price" : "Planned one-time price"}</p>
           </div>
+          {product.slug === "procurement-savings-tracker" && <p className="mt-4 text-sm leading-6 text-slate-200">
+            Includes a blank workbook, a filled example, and a PDF guide. Use Microsoft 365 desktop Excel or Excel 2021 or newer on Windows or Mac. No macros required.
+          </p>}
           {enabled ? (
             <BuyProduct slug={product.slug} price={productPrice(product.price)} enabled live={live} />
           ) : (

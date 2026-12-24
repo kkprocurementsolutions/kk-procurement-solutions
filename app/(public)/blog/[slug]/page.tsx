@@ -1,3 +1,4 @@
+import { savingsIntakeTable } from "@/src/procurement/portal-config";
 import { ProductLink } from "@/app/(public)/products/product-ui";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -252,6 +253,9 @@ export default async function BlogPostPage({
     ? categoryLabels[post.category] || post.category
     : "Procurement";
 
+  const guide = slug === "procurement-savings-tracker" ? "tracker" :
+    slug === "procurement-savings-dashboard-excel" ? "dashboard" : null;
+  const choose = !!guide;
   const productLink = {
     "supplier-cost-reduction": ["procurement-savings-tracker", "Explore the procurement savings tracker"],
     "strategic-sourcing": ["rfq-supplier-comparison", "Explore the supplier comparison workbook"],
@@ -363,13 +367,29 @@ export default async function BlogPostPage({
         <div className="bg-white px-6 py-14 text-slate-900">
           <div className="mx-auto max-w-3xl">
             <PortableText value={post.body} components={components} />
-            {productLink && (
+            {choose ? (
+              <section aria-label="Savings options" data-guide={guide} className="mt-10 border-t border-slate-200 pt-8">
+                <h2 className="text-2xl font-bold">{guide === "tracker" ? "Ready to track your own price changes?" : "What would help with your next monthly review?"}</h2>
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  <div className="rounded-xl bg-slate-100 p-5">
+                    <h3 className="font-semibold">I want to track savings myself</h3>
+                    <p className="my-3">Review the Excel workbook, a worked example, and a quick-start guide. The one-time price covers all three.</p>
+                    <ProductLink slug="procurement-savings-tracker" className="font-semibold text-blue-800 underline">Preview Tracker Pro — $49</ProductLink>
+                  </div>
+                  {savingsIntakeTable() && <div className="rounded-xl bg-teal-50 p-5">
+                    <h3 className="font-semibold">I want a review of my purchases</h3>
+                    <p className="my-3">Send 6–12 months of purchase data for a staff-reviewed PDF and a 90-day plan. We confirm scope before payment. Savings aren’t guaranteed.</p>
+                    <Link href="/procurement-savings-assessment" className="font-semibold text-teal-900 underline">See the assessment and sample — $299</Link>
+                  </div>}
+                </div>
+              </section>
+            ) : productLink && (
               <ProductLink slug={productLink[0]} className="mt-8 inline-block font-semibold text-blue-700 underline">
                 {productLink[1]}
               </ProductLink>
             )}
 
-            <aside className="mt-14 rounded-2xl bg-slate-950 p-8 text-white sm:p-10">
+            {!choose && <aside className="mt-14 rounded-2xl bg-slate-950 p-8 text-white sm:p-10">
               <h2 className="text-2xl font-bold">
                 {post.ctaTitle || "Could Your Supplier Costs Be Lower?"}
               </h2>
@@ -396,7 +416,7 @@ export default async function BlogPostPage({
                   </Link>
                 )}
               </div>
-            </aside>
+            </aside>}
           </div>
         </div>
       </article>

@@ -304,10 +304,10 @@ export default async function BlogPostPage({
         <header className="bg-slate-950 px-6 py-16 text-white sm:py-20">
           <div className="mx-auto max-w-4xl">
             <Link
-              href="/blog"
+              href="/tools"
               className="text-sm font-semibold text-slate-300 hover:text-white"
             >
-              â† Procurement Resources
+              Procurement tools
             </Link>
 
             <p className="mt-8 text-sm font-semibold uppercase tracking-[0.18em] text-slate-300">

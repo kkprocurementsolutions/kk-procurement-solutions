@@ -9,21 +9,25 @@ import {
   eligible,
   assessment,
 } from "@/src/seo/public";
-export const revalidate = 3600;
+
+// Read the published dataset at request time, independently of the deployment.
+export const dynamic = "force-dynamic";
+const origin = client.withConfig({ useCdn: false, perspective: "published" });
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const slugs = await client.fetch<string[]>(
-    `*[${publishedPost}].slug.current`,
+  const posts = await origin.fetch<{ slug: string; _updatedAt: string }[]>(
+    `*[${publishedPost}]{"slug": slug.current, _updatedAt}`,
     {},
-    { perspective: "published", next: { revalidate: 3600 } },
+    { cache: "no-store" },
   );
-  return [
+  const dates = new Map(posts.map(post => [post.slug, post._updatedAt]));
+  const pages = [
     "/",
     "/about",
     "/services",
     "/industries",
     "/managed-sourcing-partnerships",
     "/contact",
-    "/blog",
     "/supplier-discovery",
     "/supplier-discovery/sample-report",
     "/how-it-works",
@@ -33,7 +37,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/products/policies",
     ...standaloneProducts.map((product) => `/products/${product.slug}`),
     "/pricing",
-    ...articlePaths(slugs),
     ...(eligible(savingsIntakeTable()) ? [assessment] : []),
   ].map((path) => ({ url: site + path }));
+  const articles = articlePaths([...dates.keys()]).map(path => ({
+    url: site + path,
+    lastModified: dates.get(path.slice("/blog/".length)),
+  }));
+  return [...pages, ...articles];
 }

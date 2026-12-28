@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [{ source: "/blog", destination: "/tools", permanent: true }];
+  },
   serverExternalPackages: ["pdfkit"],
   outputFileTracingIncludes: {
     "/portal/staff": ["./node_modules/@fontsource/noto-sans/files/noto-sans-latin-{400,700}-normal.woff"],

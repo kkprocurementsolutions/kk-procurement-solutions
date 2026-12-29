@@ -56,7 +56,7 @@ export default async function Page({
       (view === "Unassigned" && !a.owner) ||
       (view === "Stopped" && c.stop) ||
       (view === "Pending" && c.messages.some((m) => m.state === "Pending")) ||
-      (view === "Approved" && c.approved === 5) ||
+      (view === "Approved" && c.approved === c.messages.length) ||
       (view === "Needs edits" && c.edits),
   );
   const selected = filtered.find((x) => x.a.id === q.account) || filtered[0],
@@ -85,8 +85,9 @@ export default async function Page({
         </div>
         <h1 className="my-2 text-3xl font-bold">Campaign review</h1>
         <p>
-          {rows.length} accounts · {total} of {rows.length * 5} drafts approved
-          · {rows.filter((x) => x.c.stop).length} stopped
+          {rows.length} accounts · {total} of{" "}
+          {rows.reduce((sum, row) => sum + row.c.messages.length, 0)} drafts
+          approved · {rows.filter((x) => x.c.stop).length} stopped
         </p>
         <p className="mt-2 text-sm text-slate-300">
           Email and LinkedIn are alternative paths. Timing is illustrative.
@@ -146,14 +147,19 @@ export default async function Page({
                     ? "Stopped"
                     : c.edits
                       ? "Needs edits"
-                      : c.approved + "/5 approved"}
+                      : c.approved + "/" + c.messages.length + " approved"}
                 </span>
               </Link>
             ))}
           </nav>
         </aside>
         {selected ? (
-          <Detail {...selected} index={step} link={link} viewer={user.id} />
+          <Detail
+            {...selected}
+            index={selected.c.messages[step] ? step : 0}
+            link={link}
+            viewer={user.id}
+          />
         ) : (
           <p>No matching campaigns.</p>
         )}
@@ -190,7 +196,8 @@ function Detail({
       </Link>
       <div className="rounded-xl bg-slate-950/70 p-4 text-sm">
         <strong>
-          {c.route} · {a.profile.person}
+          {c.route} ·{" "}
+          {a.profile.person || a.profile.email || "Buyer unverified"}
         </strong>
         <p>
           {a.profile.role} · Target role — {a.profile.buyer}

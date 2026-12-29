@@ -108,6 +108,12 @@ export default async function Sales({
       >
         Review campaigns →
       </Link>
+      <Link
+        href="/portal/staff/sales/new"
+        className="ml-5 text-teal-300 font-semibold"
+      >
+        Add prospect + opening email
+      </Link>
       <div className="rounded-2xl border border-slate-700 bg-slate-900 p-6">
         <p className="text-xs font-semibold uppercase tracking-widest text-teal-300">
           Agent 25 · Contact intelligence

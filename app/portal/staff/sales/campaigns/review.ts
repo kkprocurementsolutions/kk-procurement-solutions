@@ -13,7 +13,11 @@ type CampaignDraft = {
 // Keep prospect names and unsent messages out of public source and client bundles.
 const encoded = process.env.KK_STAFF_CAMPAIGNS_GZIP_BASE64;
 const drafts: CampaignDraft[] = encoded
-  ? JSON.parse(gunzipSync(Buffer.from(encoded, "base64"), { maxOutputLength: 1048576 }).toString("utf8"))
+  ? JSON.parse(
+      gunzipSync(Buffer.from(encoded, "base64"), {
+        maxOutputLength: 1048576,
+      }).toString("utf8"),
+    )
   : [];
 export const path = "/portal/staff/sales/campaigns";
 export const stops = [
@@ -37,6 +41,8 @@ export type Account = {
   revision: number;
   profile: {
     company: string;
+    openingTopic?: string;
+    email?: string;
     person: string;
     role: string;
     risk: string;
@@ -52,9 +58,25 @@ export type Account = {
   };
 };
 export function campaign(a: Account) {
-  const base = drafts.find(
-    (d) => d.id === a.id && d.company === a.profile.company,
-  );
+  const opening = a.campaign_review?.items?.[0];
+  const base: CampaignDraft | undefined =
+    a.profile.openingTopic && opening
+      ? {
+          id: a.id,
+          company: a.profile.company,
+          path: "Supplier discovery",
+          topic: a.profile.openingTopic,
+          route: "Find buyer",
+          messages: [
+            {
+              label: "First email",
+              when: "Day 0",
+              subject: opening.subject,
+              body: opening.body,
+            },
+          ],
+        }
+      : drafts.find((d) => d.id === a.id && d.company === a.profile.company);
   if (
     !base ||
     a.profile.authorized !== false ||
@@ -109,6 +131,7 @@ export function update(a: Account, f: FormData, uid: string) {
     return null;
   const i = Number(index),
     old = c.messages[i];
+  if (!old) return null;
   const audit = { updated_by: uid, revision: a.revision + 1 },
     stamp = { by: uid, at: new Date().toISOString() };
   if (action === "stop") {

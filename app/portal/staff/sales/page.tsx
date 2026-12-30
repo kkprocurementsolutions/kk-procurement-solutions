@@ -1,3 +1,12 @@
+import {
+  milestones,
+  research,
+  pending,
+  approved,
+  matchesCompany,
+  statuses,
+  milestone,
+} from "./pipeline";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { access } from "./access";
@@ -40,9 +49,37 @@ async function save(data: FormData) {
     (stage === "Do not contact" && val("lock") !== "on")
   )
     redirect(path + "?message=invalid");
+  const progress = val("milestone");
+  const email = val("contactEmail").toLowerCase();
+  const { data: current } = await db
+    .from("kk_sales_accounts")
+    .select("profile,revision,stage,campaign_review")
+    .eq("id", id)
+    .maybeSingle();
+  if (
+    !current ||
+    current.revision !== revision ||
+    (current.stage === "Do not contact" && stage !== current.stage)
+  )
+    redirect(path + "?message=conflict");
+  if (
+    !data.has("milestone") ||
+    (progress && !milestones.includes(progress)) ||
+    (email &&
+      (current.profile.email || !matchesCompany(current.profile.source, email)))
+  )
+    redirect(path + "?message=invalid");
+  const review = {
+    ...current.campaign_review,
+    draftOnly: true,
+    milestone: progress,
+  };
+  if (!current.profile.email && data.has("contactEmail"))
+    review.contactEmail = email;
   const { data: row, error } = await db
     .from("kk_sales_accounts")
     .update({
+      campaign_review: review,
       stage,
       owner,
       task,
@@ -67,7 +104,7 @@ export default async function Sales({
   const params = await searchParams;
   const { data, error } = await db
     .from("kk_sales_accounts")
-    .select("id,profile,stage,owner,due,task,notes,revision");
+    .select("id,profile,stage,owner,due,task,notes,revision,campaign_review");
   if (error || !data)
     return (
       <p>
@@ -81,6 +118,12 @@ export default async function Sales({
     "Purchasing evidence",
     "Manual review",
     "Due now",
+    research,
+    pending,
+    approved,
+    "Needs edits",
+    ...milestones,
+    "Stopped",
     ...stages,
   ];
   const view = String(params.view || choices[0]);
@@ -94,7 +137,9 @@ export default async function Sales({
             ? r.stage !== stages[4] && r.due && r.due <= today
             : stages.includes(view)
               ? r.stage === view
-              : true,
+              : choices.includes(view) && view !== choices[0]
+                ? statuses(r).includes(view)
+                : true,
     )
     .sort((a, b) => a.profile.rank - b.profile.rank);
   return (
@@ -125,8 +170,9 @@ export default async function Sales({
         </p>
         <p className="mt-2 text-sm">
           Published roles and company addresses are separate findings. Mail
-          routing does not confirm a mailbox or buying authority. All work stays
-          internal.
+          routing does not confirm a mailbox or buying authority. Opening
+          approval covers wording only. Record sales progress manually after
+          contact.
         </p>
       </div>
       {params.message && (
@@ -134,7 +180,7 @@ export default async function Sales({
           {params.message === "saved"
             ? "Review saved."
             : params.message === "invalid"
-              ? "Check your entries. Permanent suppression needs confirmation."
+              ? "Check the email domain and other entries. Permanent suppression needs confirmation."
               : "Save failed. Reload to check for a newer review or a permanent hold."}
         </p>
       )}
@@ -165,7 +211,7 @@ export default async function Sales({
               <strong className="text-white">
                 {p.rank}. {p.company}
               </strong>{" "}
-              · <span className="text-teal-200">{p.status}</span>
+              · <span className="text-teal-200">{statuses(r).join(" · ")}</span>
               <span className="mt-1 block text-sm text-slate-300">
                 {r.stage} · {r.owner || "Unassigned"} · {r.task || "No task"}{" "}
                 {r.due && " · " + r.due}
@@ -180,6 +226,7 @@ export default async function Sales({
                 >
                   Review campaign →
                 </Link>
+                <p>Contact evidence · {p.status}</p>
                 <p>Target role · {p.buyer}</p>
                 <p>
                   {p.person
@@ -199,7 +246,13 @@ export default async function Sales({
               </div>
               <div className="break-words">
                 <p>
-                  {p.email || "No email identified"} · {p.channel}
+                  {p.email ||
+                    r.campaign_review.contactEmail ||
+                    "No email identified"}{" "}
+                  ·{" "}
+                  {r.campaign_review.contactEmail
+                    ? "Staff-recorded inbox"
+                    : p.channel}
                 </p>
                 <p>
                   {p.mx} · Checked {p.observed}
@@ -212,12 +265,42 @@ export default async function Sales({
                 >
                   Company source
                 </a>
-                <p className="text-amber-200">{p.risk}</p>
+                <p className="text-amber-200">
+                  {r.campaign_review.contactEmail
+                    ? "Purchasing authority unconfirmed."
+                    : p.risk}
+                </p>
               </div>
             </div>
             <form action={save} className="grid gap-3 text-sm md:grid-cols-2">
               <input type="hidden" name="id" value={r.id} />
               <input type="hidden" name="revision" value={r.revision} />
+              {!p.email && (
+                <label>
+                  Published business email (optional, same domain as company
+                  source)
+                  <input
+                    type="email"
+                    className={field}
+                    name="contactEmail"
+                    maxLength={200}
+                    defaultValue={r.campaign_review.contactEmail || ""}
+                  />
+                </label>
+              )}
+              <label>
+                Sales progress
+                <select
+                  className={field}
+                  name="milestone"
+                  defaultValue={milestone(r)}
+                >
+                  <option value="">Track opening approval automatically</option>
+                  {milestones.map((m) => (
+                    <option key={m}>{m}</option>
+                  ))}
+                </select>
+              </label>
               <label>
                 Account owner
                 <input

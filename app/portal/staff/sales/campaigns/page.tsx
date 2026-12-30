@@ -197,12 +197,19 @@ function Detail({
       <div className="rounded-xl bg-slate-950/70 p-4 text-sm">
         <strong>
           {c.route} ·{" "}
-          {a.profile.person || a.profile.email || "Buyer unverified"}
+          {a.profile.person ||
+            a.profile.email ||
+            a.campaign_review.contactEmail ||
+            "Contact research needed"}
         </strong>
         <p>
           {a.profile.role} · Target role — {a.profile.buyer}
         </p>
-        <p className="mt-2 text-amber-200">{a.profile.risk}</p>
+        <p className="mt-2 text-amber-200">
+          {a.campaign_review.contactEmail
+            ? "Staff-recorded inbox. Wording approval only."
+            : a.profile.risk}
+        </p>
       </div>
       {c.stop && (
         <p className="font-semibold text-amber-200">

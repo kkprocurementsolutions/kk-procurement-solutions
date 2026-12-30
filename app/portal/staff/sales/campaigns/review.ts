@@ -53,6 +53,8 @@ export type Account = {
   owner: string;
   campaign_review: {
     draftOnly?: boolean;
+    contactEmail?: string;
+    milestone?: string;
     stop?: string;
     items?: Record<string, Message>;
   };
@@ -181,6 +183,7 @@ export function update(a: Account, f: FormData, uid: string) {
   return {
     ...audit,
     campaign_review: {
+      ...a.campaign_review,
       draftOnly: true,
       items: { ...a.campaign_review.items, [index]: item },
     },

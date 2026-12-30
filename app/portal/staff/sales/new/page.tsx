@@ -1,3 +1,4 @@
+import { host, matchesCompany } from "../pipeline";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { access } from "../access";
@@ -9,8 +10,8 @@ export const metadata = {
 };
 const fields = [
   ["company", "Company", 120],
-  ["email", "Published business email", 200],
-  ["source", "Company contact page", 500],
+  ["email", "Published business email (optional)", 200],
+  ["source", "Company website or contact page", 500],
   ["topic", "Sourcing opportunity", 120],
   ["buyer", "Target role", 100],
   ["research", "Research notes", 1000],
@@ -28,7 +29,7 @@ async function create(form: FormData) {
       .trim()
       .replaceAll("\r\n", "\n");
     if (
-      !value ||
+      (!value && key !== "email") ||
       value.length > limit ||
       value.includes("\0") ||
       (key !== "body" && /[\r\n]/.test(value))
@@ -38,21 +39,8 @@ async function create(form: FormData) {
   });
   const [company, address, source, topic, buyer, notes, subject, body] = values;
   const email = address.toLowerCase();
-  if (
-    !/^[^@\s,;]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email) ||
-    !URL.canParse(source)
-  )
-    return fail("invalid");
-  const domain = email.split("@")[1],
-    url = new URL(source);
-  const host = (v: string) => v.replace(/^www\./, "");
-  if (
-    url.protocol !== "https:" ||
-    url.username ||
-    url.password ||
-    host(url.hostname) !== domain
-  )
-    return fail("invalid");
+  if (!matchesCompany(source, email)) return fail("invalid");
+  const domain = host(new URL(source).hostname);
   const { data, error } = await db
     .from("kk_sales_accounts")
     .select("id,profile");
@@ -91,10 +79,12 @@ async function create(form: FormData) {
       status: "Find buyer",
       person: "",
       role: "",
-      channel: "Shared inbox",
+      channel: email ? "Shared inbox" : "Contact research needed",
       mx: "Mail routing unverified",
       observed: at.slice(0, 10),
-      risk: "Shared inbox. Purchasing authority unconfirmed.",
+      risk: email
+        ? "Shared inbox. Purchasing authority unconfirmed."
+        : "No confirmed email. Research a contact before outreach.",
     },
     stage: "Review",
     owner: "",
@@ -108,7 +98,7 @@ async function create(form: FormData) {
         0: {
           body,
           subject,
-          note: "Shared inbox. Wording review only.",
+          note: "Wording review only.",
           state: "Pending",
           at,
           by: user.id,
@@ -140,8 +130,9 @@ export default async function New({
         Add supplier discovery prospect
       </h1>
       <p>
-        Staff review only. Use a company contact page on the same domain as the
-        shared inbox. Nothing will be sent or scheduled.
+        Staff review only. Leave email blank while researching a contact. If
+        supplied, use a published email on the company website’s domain. Nothing
+        will be sent or scheduled.
       </p>
       {error && (
         <p role="alert">
@@ -158,7 +149,7 @@ export default async function New({
         {fields.map(([name, label, maxLength]) => {
           const props = {
             name,
-            required: true,
+            required: name !== "email",
             maxLength,
             className:
               "block w-full rounded border border-slate-600 p-2 bg-slate-900",

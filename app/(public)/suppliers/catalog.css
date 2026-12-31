@@ -1,0 +1,156 @@
+.kkcat {
+  background: white;
+  color: #1e3951;
+  font: 16px/1.58 system-ui;
+  overflow-wrap: anywhere;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.kkcat * {
+  box-sizing: border-box;
+}
+.kkcat .band,
+.kkcat .hero,
+.kkcat .inside {
+  padding: 24px 6%;
+}
+.kkcat .band {
+  background: #082036;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.kkcat .band span,
+.kkcat .hero a,
+.kkcat footer a {
+  color: #75f0d9;
+}
+.kkcat .hero,
+.kkcat footer {
+  background: linear-gradient(115deg, #0b2847, #095557);
+  color: white;
+  padding-block: 36px;
+}
+.kkcat h1 {
+  font: bold clamp(30px, 5vw, 52px)/1.12 system-ui;
+  margin: 20px 0;
+  letter-spacing: -0.035em;
+}
+.kkcat h2 {
+  font: bold 23px/1.25 system-ui;
+  margin: 30px 0 12px;
+}
+.kkcat p {
+  margin: 10px 0;
+  max-width: 72ch;
+}
+.kkcat .hero p {
+  font-size: 19px;
+}
+.kkcat small,
+.kkcat dt {
+  font: bold 12px/1.6 system-ui;
+  text-transform: uppercase;
+  color: #07675e;
+  letter-spacing: 0.07em;
+}
+.kkcat dl,
+.kkcat .tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 12px;
+}
+.kkcat dl div,
+.kkcat aside,
+.kkcat .tiles a {
+  background: #edf6f6;
+  padding: 18px;
+  border-radius: 10px;
+}
+.kkcat dd {
+  margin: 6px 0;
+}
+.kkcat a {
+  color: #006568;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.kkcat .source {
+  display: block;
+  margin: 7px 0;
+}
+.kkcat .tiles a {
+  font-weight: 400;
+  color: #203951;
+  text-decoration: none;
+  border: 1px solid #d4e5e6;
+  background: white;
+}
+.kkcat .tiles a:hover {
+  border-color: #008779;
+}
+.kkcat strong {
+  display: block;
+  margin: 6px 0;
+  color: #005663;
+  font-size: 18px;
+}
+.kkcat footer {
+  margin: 32px 0 8px;
+  border-radius: 12px;
+  padding: 24px;
+}
+.kkcat footer h2 {
+  margin-top: 0;
+}
+.kkcat .offer {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 24px 0 14px;
+}
+.kkcat .offer .buy {
+  display: inline-block;
+  background: #7cf2d7;
+  color: #092c39;
+  text-decoration: none;
+  padding: 14px 18px;
+  border-radius: 8px;
+  font-weight: 750;
+}
+.kkcat .offer .buy:hover {
+  background: white;
+}
+.kkcat .credit,
+.kkcat .terms,
+.kkcat .region {
+  font-size: 14px;
+}
+.kkcat .credit {
+  border-top: 1px solid #cfdddd;
+  padding-top: 16px;
+  color: #446073;
+}
+.kkcat footer small {
+  color: #82f4dd;
+}
+.kkcat footer ul {
+  list-style: disc;
+  padding-left: 22px;
+  margin: 18px 0;
+}
+.kkcat footer li {
+  margin: 6px 0;
+}
+.kkcat .terms {
+  color: #daf4f5;
+}
+.kkcat .tiles {
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+}

@@ -1,0 +1,316 @@
+{
+  "categories": [
+    {
+      "id": "corrugated",
+      "name": "Corrugated boxes",
+      "compare": "Compare delivered cost at the same board grade, dimensions, and print coverage.",
+      "brief": "Inside dimensions, ECT or burst requirement, print versions, and delivery ZIP",
+      "path": "corrugated-boxes"
+    },
+    {
+      "id": "metal",
+      "name": "Sheet metal fabrication",
+      "compare": "Compare the finished assembly, including bends, fasteners, and coating.",
+      "brief": "Drawing revision, material, gauge, bend radii, and critical tolerances",
+      "path": "sheet-metal-fabrication"
+    },
+    {
+      "id": "additive",
+      "name": "Industrial 3D printing",
+      "compare": "Separate cosmetic prototypes from repeatable end-use parts.",
+      "brief": "CAD model, load case, resin or alloy, orientation, and surface finish",
+      "path": "industrial-3d-printing"
+    },
+    {
+      "id": "molding",
+      "name": "Plastic injection molding",
+      "compare": "Separate tooling spend from the cost of each accepted part.",
+      "brief": "Annual demand, resin grade, tool life, cavities, and inspection plan",
+      "path": "plastic-injection-molding"
+    },
+    {
+      "id": "flex",
+      "name": "Flexible packaging",
+      "compare": "Check machine compatibility before comparing per-unit prices.",
+      "brief": "Film barrier, food-contact use, seal window, dimensions, and volume per design",
+      "path": "flexible-packaging"
+    }
+  ],
+  "profiles": [
+    {
+      "id": 1,
+      "name": "Packlane",
+      "category": "corrugated",
+      "kind": "Online ordering",
+      "checked": "2026-12-31",
+      "source": "https://packlane.com/",
+      "region": "California, US",
+      "summary": "Packlane offers printed mailers, shipping boxes, and product cartons through an online design service.",
+      "path": "packlane"
+    },
+    {
+      "id": 2,
+      "name": "Packola",
+      "category": "corrugated",
+      "kind": "Online ordering",
+      "checked": "2026-12-31",
+      "source": "https://www.packola.com/",
+      "region": "California, US",
+      "summary": "Packola offers printed corrugated packaging and custom samples for brands testing a box design.",
+      "path": "packola"
+    },
+    {
+      "id": 4,
+      "name": "Packaging Corporation of America",
+      "category": "corrugated",
+      "kind": "Manufacturer",
+      "checked": "2026-12-31",
+      "source": "https://www.packagingcorp.com/",
+      "region": "United States",
+      "summary": "Packaging Corporation of America produces containerboard and converts corrugated material into packaging across a network of plants.",
+      "path": "packaging-corporation-of-america"
+    },
+    {
+      "id": 6,
+      "name": "The BoxMaker",
+      "category": "corrugated",
+      "kind": "Manufacturer",
+      "checked": "2026-12-31",
+      "source": "https://www.boxmaker.com/",
+      "region": "Washington and Arkansas, US",
+      "summary": "The BoxMaker produces digitally printed boxes and corrugated displays for retail programs.",
+      "path": "the-boxmaker"
+    },
+    {
+      "id": 7,
+      "name": "Wertheimer Box",
+      "category": "corrugated",
+      "kind": "Manufacturer",
+      "checked": "2026-12-31",
+      "source": "https://wertheimerbox.com/",
+      "region": "Illinois, US",
+      "summary": "Wertheimer Box manufactures corrugated shipping containers and displays for packaged products.",
+      "path": "wertheimer-box"
+    },
+    {
+      "id": 8,
+      "name": "SendCutSend",
+      "category": "metal",
+      "kind": "Manufacturer",
+      "checked": "2026-12-31",
+      "source": "https://sendcutsend.com/",
+      "region": "United States",
+      "summary": "SendCutSend accepts digital part files for metal cutting, forming, and finishing.",
+      "path": "sendcutsend"
+    },
+    {
+      "id": 9,
+      "name": "OSH Cut",
+      "category": "metal",
+      "kind": "Manufacturer",
+      "checked": "2026-12-31",
+      "source": "https://www.oshcut.com/",
+      "region": "Utah, US",
+      "summary": "OSH Cut offers laser cutting and forming for flat sheet and tubular components.",
+      "path": "osh-cut"
+    },
+    {
+      "id": 10,
+      "name": "Ponoko",
+      "category": "metal",
+      "kind": "Online ordering",
+      "checked": "2026-12-31",
+      "source": "https://www.ponoko.com/",
+      "region": "United States",
+      "summary": "Ponoko provides online laser cutting for custom shapes in metals and other sheet materials.",
+      "path": "ponoko"
+    },
+    {
+      "id": 11,
+      "name": "Metalcrafters, Inc.",
+      "category": "metal",
+      "kind": "Manufacturer",
+      "checked": "2026-12-31",
+      "source": "https://metalcraftersinc.com/",
+      "region": "Massachusetts, US",
+      "summary": "Metalcrafters combines precision sheet metal work with machining and electromechanical assembly.",
+      "path": "metalcrafters-inc"
+    },
+    {
+      "id": 12,
+      "name": "Protocase",
+      "category": "metal",
+      "kind": "Manufacturer",
+      "checked": "2026-12-31",
+      "source": "https://www.protocase.com/",
+      "region": "Canada and United States",
+      "summary": "Protocase builds custom enclosures and precision parts for equipment and electronics.",
+      "path": "protocase"
+    },
+    {
+      "id": 14,
+      "name": "Protolabs",
+      "category": "additive",
+      "kind": "Hybrid",
+      "checked": "2026-12-31",
+      "source": "https://www.protolabs.com/",
+      "region": "US presence and international partners",
+      "summary": "Protolabs offers plastic and metal printing through its own factories and a manufacturing network.",
+      "path": "protolabs"
+    },
+    {
+      "id": 15,
+      "name": "Fictiv",
+      "category": "additive",
+      "kind": "Network",
+      "checked": "2026-12-31",
+      "source": "https://www.fictiv.com/",
+      "region": "International network",
+      "summary": "Fictiv manages custom part production through partner facilities, including several polymer printing processes.",
+      "path": "fictiv"
+    },
+    {
+      "id": 17,
+      "name": "Xometry",
+      "category": "additive",
+      "kind": "Network",
+      "checked": "2026-12-31",
+      "source": "https://www.xometry.com/",
+      "region": "International network",
+      "summary": "Xometry connects buyers with manufacturers offering plastic and metal 3D printing.",
+      "path": "xometry"
+    },
+    {
+      "id": 19,
+      "name": "Stratasys Direct",
+      "category": "additive",
+      "kind": "Manufacturer",
+      "checked": "2026-12-31",
+      "source": "https://www.stratasys.com/en/stratasysdirect/",
+      "region": "United States",
+      "summary": "Stratasys Direct produces industrial parts using filament, resin, and powder-based printing methods.",
+      "path": "stratasys-direct"
+    },
+    {
+      "id": 20,
+      "name": "Quickparts",
+      "category": "additive",
+      "kind": "Manufacturing service",
+      "checked": "2026-12-31",
+      "source": "https://quickparts.com/",
+      "region": "US presence",
+      "summary": "Quickparts offers polymer and metal printing alongside cast urethane production.",
+      "path": "quickparts"
+    },
+    {
+      "id": 21,
+      "name": "Rex Plastics",
+      "category": "molding",
+      "kind": "Manufacturer",
+      "checked": "2026-12-31",
+      "source": "https://rexplastics.com/",
+      "region": "Washington, US",
+      "summary": "Rex Plastics offers mold making, prototyping, and injection molding for custom plastic parts.",
+      "path": "rex-plastics"
+    },
+    {
+      "id": 22,
+      "name": "The Rodon Group",
+      "category": "molding",
+      "kind": "Manufacturer",
+      "checked": "2026-12-31",
+      "source": "https://www.rodongroup.com/",
+      "region": "Pennsylvania, US",
+      "summary": "The Rodon Group uses automated injection molding for repeat production of plastic components.",
+      "path": "the-rodon-group"
+    },
+    {
+      "id": 24,
+      "name": "Plastic Molding Manufacturing",
+      "category": "molding",
+      "kind": "Manufacturer",
+      "checked": "2026-12-31",
+      "source": "https://www.plasticmoldingmfg.com/",
+      "region": "Massachusetts and Connecticut, US",
+      "summary": "Plastic Molding Manufacturing offers insert molding and two-shot processes that combine materials in a single part.",
+      "path": "plastic-molding-manufacturing"
+    },
+    {
+      "id": 25,
+      "name": "Mack Molding",
+      "category": "molding",
+      "kind": "Manufacturer",
+      "checked": "2026-12-31",
+      "source": "https://www.mack.com/",
+      "region": "Eastern United States",
+      "summary": "Mack Molding makes large molded parts and offers contract manufacturing for assemblies that also require metal components.",
+      "path": "mack-molding"
+    },
+    {
+      "id": 13,
+      "name": "3ERP",
+      "category": "molding",
+      "kind": "Hybrid",
+      "checked": "2026-12-31",
+      "source": "https://www.3erp.com/",
+      "region": "Guangdong, China",
+      "summary": "3ERP offers rapid tooling and injection molding for prototypes and production runs through internal and partner facilities.",
+      "path": "3erp"
+    },
+    {
+      "id": 28,
+      "name": "ePac Flexible Packaging",
+      "category": "flex",
+      "kind": "Manufacturing service",
+      "checked": "2026-12-31",
+      "source": "https://epacflexibles.com/",
+      "region": "North America",
+      "summary": "ePac Flexible Packaging supplies printed film on rolls and flexible pouches in stand-up and flat formats.",
+      "path": "epac-flexible-packaging"
+    },
+    {
+      "id": 29,
+      "name": "Glenroy",
+      "category": "flex",
+      "kind": "Manufacturer",
+      "checked": "2026-12-31",
+      "source": "https://www.glenroy.com/",
+      "region": "Wisconsin, US",
+      "summary": "Glenroy produces multilayer barrier films and flexible pouches, including formats with dispensing spouts.",
+      "path": "glenroy"
+    },
+    {
+      "id": 30,
+      "name": "TricorBraun Flex",
+      "category": "flex",
+      "kind": "Packaging provider",
+      "checked": "2026-12-31",
+      "source": "https://www.tricorbraunflex.com/",
+      "region": "Washington, US",
+      "summary": "TricorBraun Flex supplies stock and printed bags, along with one-way valves used in coffee packaging.",
+      "path": "tricorbraun-flex"
+    },
+    {
+      "id": 32,
+      "name": "Roastar",
+      "category": "flex",
+      "kind": "Packaging provider",
+      "checked": "2026-12-31",
+      "source": "https://www.roastar.com/",
+      "region": "United States",
+      "summary": "Roastar offers custom-printed stand-up pouches, gusseted bags, and flat-bottom bags.",
+      "path": "roastar"
+    },
+    {
+      "id": 34,
+      "name": "American Packaging Corporation",
+      "category": "flex",
+      "kind": "Manufacturer",
+      "checked": "2026-12-31",
+      "source": "https://americanpackaging.com/",
+      "region": "United States",
+      "summary": "American Packaging Corporation prints and laminates flexible films and supplies preformed pouches.",
+      "path": "american-packaging-corporation"
+    }
+  ]
+}

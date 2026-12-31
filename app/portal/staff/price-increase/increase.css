@@ -1,0 +1,179 @@
+.increase {
+  display: grid;
+  grid-template-columns: minmax(300px, 2fr) minmax(0, 3fr);
+  gap: 24px;
+  max-width: 1280px;
+  margin: auto;
+  font: 15px/1.5 system-ui;
+  color: #e6f2ff;
+  overflow-wrap: anywhere;
+}
+.increase * {
+  box-sizing: border-box;
+}
+.increase .edit,
+.increase article,
+.increase aside {
+  padding: clamp(15px, 2.3vw, 34px);
+  border-radius: 18px;
+  align-self: start;
+}
+.increase .edit {
+  background: #10273f;
+}
+.increase article,
+.increase aside {
+  background: white;
+  color: #12324b;
+}
+.increase h1,
+.increase h2,
+.increase h3 {
+  line-height: 1.15;
+  font-weight: bold;
+  margin: 18px 0 10px;
+}
+.increase h1,
+.increase article h2 {
+  font-size: 30px;
+}
+.increase h2 {
+  font-size: 21px;
+}
+.increase h3 {
+  font-size: 18px;
+  color: #086861;
+}
+.increase p {
+  margin: 10px 0;
+}
+.increase small {
+  color: #06817b;
+  letter-spacing: 1.2px;
+  font-weight: bold;
+}
+.increase .edit small {
+  color: #6be8ce;
+}
+.increase label {
+  display: block;
+  font-size: 13px;
+  margin: 9px 0;
+}
+.increase input,
+.increase textarea,
+.increase select {
+  display: block;
+  width: 100%;
+  border: 1px solid #426078;
+  background: #07182b;
+  color: white;
+  padding: 9px;
+  border-radius: 7px;
+  margin-top: 4px;
+  font: inherit;
+}
+.increase textarea {
+  min-height: 90px;
+}
+.increase button {
+  background: #69edd0;
+  color: #062b35;
+  padding: 11px;
+  border: 0;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.increase button:disabled {
+  opacity: 0.45;
+}
+.increase .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 10px;
+}
+.increase .line,
+.increase .headline {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.increase .headline {
+  background: #e3f6f3;
+  border-left: 4px solid teal;
+  padding: 15px;
+  font-size: 13px;
+  justify-content: space-between;
+}
+.increase b {
+  display: block;
+  font-size: 24px;
+}
+.increase table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.increase td,
+.increase th {
+  text-align: right;
+  padding: 5px 2px;
+  border-bottom: 1px solid #cbd8df;
+}
+.increase tr > :first-child {
+  text-align: left;
+}
+.increase blockquote {
+  border-left: 3px solid teal;
+  padding-left: 14px;
+  margin: 10px 0;
+}
+.increase a {
+  color: #075e83;
+  text-decoration: underline;
+}
+.increase [role="alert"] {
+  color: #9d3418;
+}
+@media (max-width: 850px) {
+  .increase {
+    display: block;
+  }
+  .increase article {
+    margin-top: 16px;
+  }
+  .increase table {
+    font-size: 12px;
+  }
+}
+@media print {
+  @page {
+    size: letter;
+    margin: 0.55in;
+  }
+  body {
+    background: white !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .increase {
+    display: block;
+    font-size: 11pt;
+  }
+  .increase article {
+    padding: 0;
+    margin: 0;
+  }
+  .increase .edit,
+  body > header {
+    display: none;
+  }
+  .increase .headline {
+    print-color-adjust: exact;
+  }
+  .increase table,
+  .increase blockquote {
+    break-inside: avoid;
+  }
+}

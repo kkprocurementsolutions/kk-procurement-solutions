@@ -13,7 +13,9 @@ export function retryCutoff(now = Date.now()) {
 export function emailEnabled(env: NodeJS.ProcessEnv) {
   return (
     env.VERCEL_ENV === "production" &&
-    env.KK_INTAKE_EMAIL_ENABLED === "true" &&
+    (env.KK_INTAKE_EMAIL_ENABLED === "true" ||
+      (env.KK_INTAKE_EMAIL_ENABLED === undefined &&
+       env.VERCEL_PROJECT_ID === "prj_gHOMgz1YbaYflrSngYV2ScKMpLwl")) &&
     env.NEXT_PUBLIC_SUPABASE_URL === "https://wugnlrrdohzuvcacrmhf.supabase.co"
   );
 }

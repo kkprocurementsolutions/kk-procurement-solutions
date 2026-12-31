@@ -1,3 +1,5 @@
+import { scheduleNotifications } from "@/src/procurement/notifications-server";
+import { paidNotice } from "@/src/procurement/notifications";
 import "server-only";
 
 import type Stripe from "stripe";
@@ -70,11 +72,12 @@ export async function handleReportPaymentWebhook(request: Request, live: boolean
   try {
     const payment = paidReportSession(event, live);
     if (payment) {
-      const { error } = await config.database.from("procurement_report_orders")
+      const { data, error } = await config.database.from("procurement_report_orders")
         .update({ paid_at: new Date().toISOString(), stripe_event_id: payment.event })
         .eq("id", payment.order).eq("project_id", payment.project).eq("stripe_session_id", payment.session)
-        .eq("amount_cents", reportPriceCents).eq("currency", reportCurrency).is("paid_at", null);
+        .eq("amount_cents", reportPriceCents).eq("currency", reportCurrency).is("paid_at", null).select("id").maybeSingle();
       if (error) throw error;
+      if (live && data) scheduleNotifications([paidNotice("sourcing",payment.order)]);
     }
     if (event.type === "refund.created" || event.type === "refund.updated" || event.type === "refund.failed" || event.type === "charge.refunded") {
       const intent = event.data.object.payment_intent;

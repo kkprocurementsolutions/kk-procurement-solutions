@@ -194,8 +194,7 @@ export default function Score({
                       <label>
                         <input required type="checkbox" name="consent" />I agree
                         to share my answers, scores, and contact details with KK
-                        Procurement Solutions for this review and receive a
-                        reply by email.
+                        Procurement Solutions for this review and receive my results and a reply by email.
                       </label>
                       <a
                         target="_blank"

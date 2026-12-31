@@ -1,3 +1,5 @@
+import { scheduleNotifications } from "@/src/procurement/notifications-server";
+import { paidNotice } from "@/src/procurement/notifications";
 import Stripe from "stripe";
 import { portalServerDatabase } from "@/src/procurement/portal-database";
 import { liveEventObservation } from "@/src/procurement/savings-payment";
@@ -52,6 +54,9 @@ export async function POST(request: Request) {
         .from("savings_live_events")
         .insert(observation);
       if (error && error.code !== "23505") throw error;
+      if (!error && observation.event_type === "checkout.session.completed" && observation.observed_status === "paid") {
+        scheduleNotifications([paidNotice("savings",observation.assessment_id)]);
+      }
     }
     return new Response(null, { status: 204 });
   } catch {

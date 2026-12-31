@@ -1,3 +1,5 @@
+import { scheduleNotifications } from "@/src/procurement/notifications-server";
+import { healthNotices } from "@/src/procurement/notifications";
 import { healthDatabase } from "@/src/health/database";
 import { intake } from "@/src/health/intake";
 
@@ -15,7 +17,12 @@ export async function POST(req: Request) {
   try {
     const db = healthDatabase();
     if (!db) return fail(503);
-    const { error } = await db.from("kk_health_requests").insert(row);
+    const { data, error } = await db
+      .from("kk_health_requests")
+      .insert(row)
+      .select("id")
+      .single();
+    if (!error && data) scheduleNotifications(healthNotices(data.id, row));
     if (error && error.code !== "23505") return fail(503);
     return new Response(null, { status: 202 });
   } catch {

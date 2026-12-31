@@ -27,16 +27,17 @@ async function update(form: FormData) {
 export default async function Inbox({
   searchParams,
 }: {
-  searchParams: Promise<{ conflict?: string; page?: string }>;
+  searchParams: Promise<{ conflict?: string; page?: string; request?: string }>;
 }) {
   const { db } = await access();
   const params = await searchParams;
   const page = Math.max(1, parseInt(params.page || "1") || 1);
-  const { data, error } = await db
+  const query = db
     .from("kk_health_requests")
     .select("id,created_at,email,company,answers,score,status")
-    .order("created_at", { ascending: false })
-    .range(20 * (page - 1), 20 * page);
+    .order("created_at", { ascending: false });
+  if (params.request) query.eq("id", params.request);
+  const { data, error } = await query.range(20 * (page - 1), 20 * page);
   return (
     <div className="space-y-5 text-slate-200">
       <Link className="text-teal-300" href="/portal/staff/sales">
@@ -45,9 +46,14 @@ export default async function Inbox({
       <h1 className="text-3xl font-bold">Procurement Health Score requests</h1>
       <p>
         Consent covers a reply about this review only. Verify identity and check
-        existing accounts and do-not-contact restrictions before replying. No
-        automatic emails.
+        existing accounts and do-not-contact restrictions before replying. A
+        results email is requested automatically. No marketing follow-ups.
       </p>
+      {params.request && (
+        <Link href={path} className="text-teal-300">
+          View all requests
+        </Link>
+      )}
       {params.conflict && (
         <p role="alert">
           Update failed or another reviewer changed this request. Check the
@@ -111,7 +117,7 @@ export default async function Inbox({
           </article>
         );
       })}
-      {page > 1 && (
+      {!params.request && page > 1 && (
         <Link href={path + "?page=" + (page - 1)}>Newer requests </Link>
       )}
       {data && data.length > 20 && (

@@ -2,7 +2,13 @@
 import { useState, useRef } from "react";
 import { areas, assess } from "../../../src/health-score";
 
-export default function Score({ preview = false }: { preview?: boolean }) {
+export default function Score({
+  preview = false,
+  ready = false,
+}: {
+  preview?: boolean;
+  ready?: boolean;
+}) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<number[]>(() => Array(10).fill(-1));
   const [state, status] = useState("idle");
@@ -123,108 +129,122 @@ export default function Score({ preview = false }: { preview?: boolean }) {
                   </a>
                 </section>
               )}
-              <section>
-                <h2>Want a second opinion?</h2>
-                {state === "done" ? (
-                  <p role="status">
-                    We accept one request per email per UTC day. Our team will
-                    review the first submission.
-                  </p>
-                ) : (
-                  <form
-                    onSubmit={async (e) => {
-                      e.preventDefault();
-                      if (preview) {
-                        status("preview");
-                        return;
-                      }
-                      const fields = Object.fromEntries(
-                        new FormData(e.currentTarget),
-                      );
-                      status("busy");
-                      try {
-                        const res = await fetch("/api/health-score", {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ ...fields, answers }),
-                        });
-                        status(res.ok ? "done" : "error");
-                      } catch {
-                        status("error");
-                      }
-                    }}
-                  >
-                    <p>
-                      Optional · Ask our team to discuss your results. Only the
-                      first request per email each day (UTC) is saved.
+              {ready || preview ? (
+                <section>
+                  <h2>Want a second opinion?</h2>
+                  {state === "done" ? (
+                    <p role="status">
+                      We accept one request per email per UTC day. Our team will
+                      review the first submission.
                     </p>
-                    <input
-                      hidden
-                      name="website"
-                      tabIndex={-1}
-                      autoComplete="off"
-                    />
-                    <label>
-                      Company
-                      <input
-                        required
-                        name="company"
-                        maxLength={120}
-                        pattern=".*\S.*"
-                        autoComplete="organization"
-                      />
-                    </label>
-                    <label>
-                      Work email
-                      <input
-                        required
-                        name="email"
-                        type="email"
-                        maxLength={200}
-                        autoComplete="email"
-                      />
-                    </label>
-                    <label>
-                      <input required type="checkbox" name="consent" />I agree
-                      to share my answers, scores, and contact details with KK
-                      Procurement Solutions for this review and receive a reply
-                      by email.
-                    </label>
-                    <a
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      href="/privacy-policy"
+                  ) : (
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        if (preview) {
+                          status("preview");
+                          return;
+                        }
+                        const fields = Object.fromEntries(
+                          new FormData(e.currentTarget),
+                        );
+                        status("busy");
+                        try {
+                          const res = await fetch("/api/health-score", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ ...fields, answers }),
+                          });
+                          status(res.ok ? "done" : "error");
+                        } catch {
+                          status("error");
+                        }
+                      }}
                     >
-                      Privacy policy
-                    </a>
-                    <footer>
-                      <button className="primary" disabled={state === "busy"}>
-                        {preview
-                          ? "Simulate request"
-                          : state === "busy"
-                            ? "Submitting…"
-                            : "Request a review"}
-                      </button>
-                    </footer>
-                    {state === "preview" && (
-                      <p role="status">Preview only. Nothing was sent.</p>
-                    )}
-                    {state === "error" && (
-                      <p role="alert">
-                        We couldn’t confirm your request. Check your details or{" "}
-                        <a
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          href="/contact"
-                        >
-                          contact us directly
-                        </a>
-                        .
+                      <p>
+                        Optional · Ask our team to discuss your results. Only
+                        the first request per email each day (UTC) is saved.
                       </p>
-                    )}
-                  </form>
-                )}
-              </section>
+                      <input
+                        hidden
+                        name="website"
+                        tabIndex={-1}
+                        autoComplete="off"
+                      />
+                      <label>
+                        Company
+                        <input
+                          required
+                          name="company"
+                          maxLength={120}
+                          pattern=".*\S.*"
+                          autoComplete="organization"
+                        />
+                      </label>
+                      <label>
+                        Work email
+                        <input
+                          required
+                          name="email"
+                          type="email"
+                          maxLength={200}
+                          autoComplete="email"
+                        />
+                      </label>
+                      <label>
+                        <input required type="checkbox" name="consent" />I agree
+                        to share my answers, scores, and contact details with KK
+                        Procurement Solutions for this review and receive a
+                        reply by email.
+                      </label>
+                      <a
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        href="/privacy-policy"
+                      >
+                        Privacy policy
+                      </a>
+                      <footer>
+                        <button className="primary" disabled={state === "busy"}>
+                          {preview
+                            ? "Simulate request"
+                            : state === "busy"
+                              ? "Submitting…"
+                              : "Request a review"}
+                        </button>
+                      </footer>
+                      {state === "preview" && (
+                        <p role="status">Preview only. Nothing was sent.</p>
+                      )}
+                      {state === "error" && (
+                        <p role="alert">
+                          We couldn’t confirm your request. Check your details
+                          or{" "}
+                          <a
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href="/contact"
+                          >
+                            contact us directly
+                          </a>
+                          .
+                        </p>
+                      )}
+                    </form>
+                  )}
+                </section>
+              ) : (
+                <section>
+                  <h2>Want a second opinion?</h2>
+                  <p>
+                    Your score stays private. Tell us which area you’d like to
+                    discuss.
+                  </p>
+                  <a target="_blank" rel="noopener noreferrer" href="/contact">
+                    Contact our team →
+                  </a>
+                </section>
+              )}
               <footer>
                 {state !== "done" && (
                   <button

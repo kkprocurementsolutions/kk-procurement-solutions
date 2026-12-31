@@ -1,5 +1,4 @@
-import { portalServerDatabase } from "@/src/procurement/portal-database";
-import { portalConfig } from "@/src/procurement/portal-config";
+import { healthDatabase } from "@/src/health/database";
 import { intake } from "@/src/health/intake";
 
 export async function POST(req: Request) {
@@ -13,15 +12,8 @@ export async function POST(req: Request) {
     return fail(413);
   const row = intake(await req.json().catch(() => null));
   if (!row) return fail(400);
-  if (
-    process.env.VERCEL_ENV !== "production" ||
-    process.env.VERCEL_PROJECT_ID !== "prj_gHOMgz1YbaYflrSngYV2ScKMpLwl" ||
-    portalConfig()?.url.replace(/\/$/, "") !==
-      "https://wugnlrrdohzuvcacrmhf.supabase.co"
-  )
-    return fail(503);
   try {
-    const db = portalServerDatabase();
+    const db = healthDatabase();
     if (!db) return fail(503);
     const { error } = await db.from("kk_health_requests").insert(row);
     if (error && error.code !== "23505") return fail(503);

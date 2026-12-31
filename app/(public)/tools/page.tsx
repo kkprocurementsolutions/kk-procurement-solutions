@@ -1,3 +1,4 @@
+import { HealthInvite } from "@/components/HealthInvite";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -29,8 +30,8 @@ export default function ToolsPage() {
             evaluate supplier costs and make informed
             purchasing decisions.
           </p>
+          <HealthInvite />
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 font-medium">
-            <Link href="/procurement-health-score" className="text-sky-300 underline underline-offset-4">Free Procurement Health Score</Link>
             <Link href="/tools/landed-cost-calculator" className="text-sky-300 underline underline-offset-4">Landed cost calculator</Link>
             <Link href="/how-it-works" className="text-sky-300 underline underline-offset-4">How supplier discovery works</Link>
             <Link href="/pricing" className="text-sky-300 underline underline-offset-4">Report pricing</Link>

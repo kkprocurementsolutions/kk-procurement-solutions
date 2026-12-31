@@ -1,3 +1,4 @@
+import { HealthInvite } from "@/components/HealthInvite";
 import { reportDeliveryEstimate } from "@/src/procurement/report-delivery";
 import { Experience } from "@/components/Experience";
 import type { Metadata } from "next";
@@ -92,6 +93,7 @@ export default function Home() {
           </p>
         </div>
       </section>
+      <div className="px-6"><HealthInvite /></div>
       <Experience />
 
       {/* Engagement Options */}

@@ -1,3 +1,4 @@
+import { HealthInvite } from "@/components/HealthInvite";
 import { savingsIntakeTable } from "@/src/procurement/portal-config";
 import { ProductLink } from "@/app/(public)/products/product-ui";
 import type { Metadata } from "next";
@@ -367,6 +368,20 @@ export default async function BlogPostPage({
         <div className="bg-white px-6 py-14 text-slate-900">
           <div className="mx-auto max-w-3xl">
             <PortableText value={post.body} components={components} />
+            {[
+              "procurement-audit",
+              "procurement-automation-tasks",
+              "procurement-kpis-for-purchasing-managers",
+              "procurement-strategy-plan",
+              "procurement-strategy-small-business",
+              "sourcing-strategy",
+              "spend-analysis-automation-multiple-locations",
+              "fractional-procurement-vs-full-time-buyer",
+              "outsourced-procurement-services-small-manufacturers",
+              "ai-procurement-small-business",
+              "how-to-reduce-supplier-costs-without-changing-suppliers",
+              "purchase-approval-workflow-automation",
+            ].includes(slug) && <HealthInvite />}
             {choose ? (
               <section aria-label="Savings options" data-guide={guide} className="mt-10 border-t border-slate-200 pt-8">
                 <h2 className="text-2xl font-bold">{guide === "tracker" ? "Ready to track your own price changes?" : "What would help with your next monthly review?"}</h2>

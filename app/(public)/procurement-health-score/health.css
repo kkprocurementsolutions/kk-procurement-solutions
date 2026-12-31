@@ -1,0 +1,164 @@
+.health {
+  background: #020617;
+  color: #f8fafc;
+  font:
+    16px/1.55 Arial,
+    sans-serif;
+  padding: 48px 16px 80px;
+  min-height: 100vh;
+}
+.health * {
+  box-sizing: border-box;
+}
+.health > div {
+  max-width: 730px;
+  margin: auto;
+}
+.health h1,
+.health h2,
+.health h3 {
+  font-weight: 700;
+  line-height: 1.13;
+  margin: 12px 0;
+}
+.health h1 {
+  font-size: clamp(32px, 5vw, 46px);
+  letter-spacing: -0.035em;
+  scroll-margin-top: 110px;
+  outline: none;
+}
+.health h2 {
+  font-size: 27px;
+}
+.health h3 {
+  font-size: 21px;
+}
+.health p {
+  color: #cbd5e1;
+  margin: 12px 0;
+}
+.health .eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #5eead4;
+  font-weight: bold;
+  margin: 0;
+}
+.health section {
+  border: 1px solid #334155;
+  background: #0f172a;
+  padding: clamp(16px, 4vw, 32px);
+  border-radius: 20px;
+  margin: 20px 0;
+}
+.health fieldset {
+  padding: 0;
+  border: none;
+  margin: 20px 0;
+  min-width: 0;
+}
+.health legend {
+  font-weight: bold;
+  padding: 0;
+}
+.health label,
+.health input:not([type]) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #16243a;
+  border-radius: 10px;
+  border: 1px solid #37465c;
+  margin: 8px 0;
+  cursor: pointer;
+}
+.health label:has(input:checked) {
+  border-color: #2dd4bf;
+  background: #10343f;
+}
+.health input {
+  accent-color: #2dd4bf;
+  flex-shrink: 0;
+}
+.health form label:has(input[name="company"], input[name="email"]) {
+  display: block;
+  background: none;
+  border: none;
+  padding: 0;
+}
+.health form input:not([type]),
+.health input[type="email"] {
+  display: block;
+  padding: 12px;
+  width: 100%;
+  background: #020617;
+  border: 1px solid #64748b;
+  border-radius: 8px;
+  color: white;
+  font: inherit;
+  cursor: text;
+  margin: 6px 0;
+}
+.health footer,
+.health .track {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  background: none;
+  padding: 0;
+  margin-top: 24px;
+}
+.health .track span {
+  flex: 1;
+  height: 5px;
+  background: #334155;
+  border-radius: 5px;
+}
+.health .track .active,
+.health .primary {
+  background: #5eead4;
+  color: #042f2e;
+}
+.health button {
+  cursor: pointer;
+  border: none;
+  background: #24334a;
+  color: white;
+  font: inherit;
+  font-weight: bold;
+  border-radius: 9px;
+  padding: 11px 16px;
+}
+.health button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.health button:enabled:hover,
+.health label:hover {
+  filter: brightness(1.2);
+}
+.health a,
+.health strong {
+  color: #7dd3fc;
+}
+.health a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.health strong {
+  font-size: 60px;
+}
+.health .metric {
+  margin: 16px 0;
+}
+.health b {
+  float: right;
+}
+.health progress {
+  display: block;
+  width: 100%;
+  accent-color: #2dd4bf;
+  height: 12px;
+}

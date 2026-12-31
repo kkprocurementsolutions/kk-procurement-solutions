@@ -30,6 +30,7 @@ export default function ToolsPage() {
             purchasing decisions.
           </p>
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 font-medium">
+            <Link href="/procurement-health-score" className="text-sky-300 underline underline-offset-4">Free Procurement Health Score</Link>
             <Link href="/tools/landed-cost-calculator" className="text-sky-300 underline underline-offset-4">Landed cost calculator</Link>
             <Link href="/how-it-works" className="text-sky-300 underline underline-offset-4">How supplier discovery works</Link>
             <Link href="/pricing" className="text-sky-300 underline underline-offset-4">Report pricing</Link>

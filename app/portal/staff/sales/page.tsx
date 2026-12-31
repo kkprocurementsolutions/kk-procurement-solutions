@@ -163,6 +163,7 @@ export default async function Sales({
         <p className="text-xs font-semibold uppercase tracking-widest text-teal-300">
           Agent 25 · Contact intelligence
         </p>
+        <Link href="/portal/staff/sales/health-score" className="text-teal-300 underline">Procurement Health Score requests →</Link>
         <h1 className="my-3 text-3xl font-semibold text-white">Sales CRM</h1>
         <p>
           {data.length} accounts · {data.filter((r) => r.owner).length} assigned

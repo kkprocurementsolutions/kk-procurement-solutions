@@ -41,6 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/how-it-works",
     "/ai-procurement",
     "/tools",
+    "/procurement-health-score",
     "/tools/landed-cost-calculator",
     "/products/policies",
     ...standaloneProducts.map((product) => `/products/${product.slug}`),

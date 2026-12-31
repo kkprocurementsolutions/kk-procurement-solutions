@@ -1,3 +1,4 @@
+import { indicators } from "@/src/markets/data";
 import glossary from "@/src/seo/glossary.json";
 import suppliers from "@/src/seo/suppliers.json";
 import type { MetadataRoute } from "next";
@@ -26,6 +27,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = [
     "/",
     "/about",
+    "/market-intelligence",
+    ...indicators.map(({ slug }) => `/market-intelligence/${slug}`),
     "/glossary",
     ...glossary.map(term => `/glossary/${term.slug}`),
     ...[...suppliers.categories, ...suppliers.profiles].map(page => `/suppliers/${page.path}`),

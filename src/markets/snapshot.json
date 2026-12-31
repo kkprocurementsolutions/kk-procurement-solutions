@@ -1,0 +1,362 @@
+[
+  {
+    "id": "WPU1017",
+    "points": [
+      {
+        "month": "2025-11",
+        "value": 291.556,
+        "preliminary": false
+      },
+      {
+        "month": "2025-12",
+        "value": 312.41,
+        "preliminary": false
+      },
+      {
+        "month": "2026-01",
+        "value": 315.369,
+        "preliminary": false
+      },
+      {
+        "month": "2026-02",
+        "value": 325.105,
+        "preliminary": false
+      },
+      {
+        "month": "2026-03",
+        "value": 331.357,
+        "preliminary": false
+      },
+      {
+        "month": "2026-04",
+        "value": 341.57,
+        "preliminary": false
+      },
+      {
+        "month": "2026-05",
+        "value": 349.997,
+        "preliminary": false
+      },
+      {
+        "month": "2026-06",
+        "value": 359.945,
+        "preliminary": false
+      },
+      {
+        "month": "2026-07",
+        "value": 374.679,
+        "preliminary": false
+      },
+      {
+        "month": "2026-08",
+        "value": 381.212,
+        "preliminary": true
+      },
+      {
+        "month": "2026-09",
+        "value": 389.074,
+        "preliminary": true
+      },
+      {
+        "month": "2026-10",
+        "value": 398.942,
+        "preliminary": true
+      },
+      {
+        "month": "2026-11",
+        "value": 404.979,
+        "preliminary": true
+      }
+    ],
+    "checked": "2026-12-31",
+    "fallback": false
+  },
+  {
+    "id": "WPU102501",
+    "points": [
+      {
+        "month": "2025-11",
+        "value": 311.964,
+        "preliminary": false
+      },
+      {
+        "month": "2025-12",
+        "value": 320.588,
+        "preliminary": false
+      },
+      {
+        "month": "2026-01",
+        "value": 328.673,
+        "preliminary": false
+      },
+      {
+        "month": "2026-02",
+        "value": 349.365,
+        "preliminary": false
+      },
+      {
+        "month": "2026-03",
+        "value": 353.17,
+        "preliminary": false
+      },
+      {
+        "month": "2026-04",
+        "value": 367.769,
+        "preliminary": false
+      },
+      {
+        "month": "2026-05",
+        "value": 385.055,
+        "preliminary": false
+      },
+      {
+        "month": "2026-06",
+        "value": 392.719,
+        "preliminary": false
+      },
+      {
+        "month": "2026-07",
+        "value": 386.341,
+        "preliminary": false
+      },
+      {
+        "month": "2026-08",
+        "value": 369.343,
+        "preliminary": true
+      },
+      {
+        "month": "2026-09",
+        "value": 369.158,
+        "preliminary": true
+      },
+      {
+        "month": "2026-10",
+        "value": 371.066,
+        "preliminary": true
+      },
+      {
+        "month": "2026-11",
+        "value": 362.45,
+        "preliminary": true
+      }
+    ],
+    "checked": "2026-12-31",
+    "fallback": false
+  },
+  {
+    "id": "WPU10250238",
+    "points": [
+      {
+        "month": "2025-11",
+        "value": 435.963,
+        "preliminary": false
+      },
+      {
+        "month": "2025-12",
+        "value": 451.372,
+        "preliminary": false
+      },
+      {
+        "month": "2026-01",
+        "value": 479.549,
+        "preliminary": false
+      },
+      {
+        "month": "2026-02",
+        "value": 480.051,
+        "preliminary": false
+      },
+      {
+        "month": "2026-03",
+        "value": 481.429,
+        "preliminary": false
+      },
+      {
+        "month": "2026-04",
+        "value": 487.065,
+        "preliminary": false
+      },
+      {
+        "month": "2026-05",
+        "value": 512.212,
+        "preliminary": false
+      },
+      {
+        "month": "2026-06",
+        "value": 517.549,
+        "preliminary": false
+      },
+      {
+        "month": "2026-07",
+        "value": 503.661,
+        "preliminary": false
+      },
+      {
+        "month": "2026-08",
+        "value": 520.432,
+        "preliminary": true
+      },
+      {
+        "month": "2026-09",
+        "value": 529.511,
+        "preliminary": true
+      },
+      {
+        "month": "2026-10",
+        "value": 509.864,
+        "preliminary": true
+      },
+      {
+        "month": "2026-11",
+        "value": 509.728,
+        "preliminary": true
+      }
+    ],
+    "checked": "2026-12-31",
+    "fallback": false
+  },
+  {
+    "id": "WPU066",
+    "points": [
+      {
+        "month": "2025-11",
+        "value": 257.278,
+        "preliminary": false
+      },
+      {
+        "month": "2025-12",
+        "value": 253.552,
+        "preliminary": false
+      },
+      {
+        "month": "2026-01",
+        "value": 252.962,
+        "preliminary": false
+      },
+      {
+        "month": "2026-02",
+        "value": 258.5,
+        "preliminary": false
+      },
+      {
+        "month": "2026-03",
+        "value": 263.464,
+        "preliminary": false
+      },
+      {
+        "month": "2026-04",
+        "value": 277.033,
+        "preliminary": false
+      },
+      {
+        "month": "2026-05",
+        "value": 309.985,
+        "preliminary": false
+      },
+      {
+        "month": "2026-06",
+        "value": 299.249,
+        "preliminary": false
+      },
+      {
+        "month": "2026-07",
+        "value": 282.029,
+        "preliminary": false
+      },
+      {
+        "month": "2026-08",
+        "value": 280.462,
+        "preliminary": true
+      },
+      {
+        "month": "2026-09",
+        "value": 278.955,
+        "preliminary": true
+      },
+      {
+        "month": "2026-10",
+        "value": 282.49,
+        "preliminary": true
+      },
+      {
+        "month": "2026-11",
+        "value": 287.29,
+        "preliminary": true
+      }
+    ],
+    "checked": "2026-12-31",
+    "fallback": false
+  },
+  {
+    "id": "WPU09150301",
+    "points": [
+      {
+        "month": "2025-11",
+        "value": 357.144,
+        "preliminary": false
+      },
+      {
+        "month": "2025-12",
+        "value": 357.141,
+        "preliminary": false
+      },
+      {
+        "month": "2026-01",
+        "value": 357.238,
+        "preliminary": false
+      },
+      {
+        "month": "2026-02",
+        "value": 357.459,
+        "preliminary": false
+      },
+      {
+        "month": "2026-03",
+        "value": 356.679,
+        "preliminary": false
+      },
+      {
+        "month": "2026-04",
+        "value": 356.087,
+        "preliminary": false
+      },
+      {
+        "month": "2026-05",
+        "value": 364.933,
+        "preliminary": false
+      },
+      {
+        "month": "2026-06",
+        "value": 370.127,
+        "preliminary": false
+      },
+      {
+        "month": "2026-07",
+        "value": 377.434,
+        "preliminary": false
+      },
+      {
+        "month": "2026-08",
+        "value": 386.296,
+        "preliminary": true
+      },
+      {
+        "month": "2026-09",
+        "value": 389.345,
+        "preliminary": true
+      },
+      {
+        "month": "2026-10",
+        "value": 391.075,
+        "preliminary": true
+      },
+      {
+        "month": "2026-11",
+        "value": 415.006,
+        "preliminary": true
+      }
+    ],
+    "checked": "2026-12-31",
+    "fallback": false
+  }
+]

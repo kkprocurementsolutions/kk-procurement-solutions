@@ -1,0 +1,182 @@
+.kmi {
+  font: 16px/1.5 system-ui;
+  color: #15334a;
+  background: #eef4f6;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: clamp(10px, 2vw, 26px);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.kmi * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.kmi .mast,
+.kmi .box {
+  padding: clamp(18px, 2.4vw, 32px);
+  border-radius: 16px;
+  background: white;
+  border: 1px solid #d5e3eb;
+}
+.kmi .mast,
+.kmi .navy {
+  background: linear-gradient(125deg, #081c36, #075360);
+  color: white;
+}
+.kmi small {
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.07em;
+  color: #046e68;
+  text-transform: uppercase;
+}
+.kmi h1,
+.kmi h2 {
+  font-weight: 730;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  margin: 12px 0;
+  color: inherit;
+}
+.kmi h1 {
+  font-size: clamp(31px, 4vw, 50px);
+}
+.kmi h2 {
+  font-size: 25px;
+}
+.kmi p {
+  margin: 10px 0 18px;
+}
+.kmi a {
+  color: #006962;
+  font-weight: 650;
+  text-decoration: underline;
+}
+.kmi .mast small,
+.kmi .navy small,
+.kmi .navy a {
+  color: #8cf4db;
+}
+.kmi .tabs,
+.kmi .pair {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 14px 0;
+}
+.kmi .tabs a {
+  padding: 10px 14px;
+  text-decoration: none;
+  border-radius: 10px;
+  background: white;
+  flex: auto;
+  text-align: center;
+}
+.kmi .tabs a[aria-current],
+.kmi .tabs a:hover {
+  background: #00675e;
+  color: white;
+}
+.kmi .grid,
+.kmi .split,
+.kmi .fields,
+.kmi .metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+  gap: 14px;
+}
+.kmi a.box {
+  color: #163449;
+  text-decoration: none;
+  font-weight: 400;
+}
+.kmi a.box:hover {
+  border-color: teal;
+}
+.kmi .grid svg {
+  width: 48%;
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 6%;
+}
+.kmi b {
+  font-size: 26px;
+}
+.kmi strong,
+.kmi output {
+  display: block;
+  font-size: 19px;
+  color: #046a63;
+}
+.kmi .metrics {
+  grid-template-columns: repeat(4, 1fr);
+  background: #eef7f6;
+  padding: 12px;
+  gap: 6px;
+  border-radius: 8px;
+}
+.kmi .plot {
+  display: flex;
+  gap: 8px;
+}
+.kmi .plot div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.kmi .plot svg {
+  width: 100%;
+}
+.kmi input,
+.kmi select {
+  color: #103852;
+  background: white;
+  padding: 10px;
+  font: inherit;
+  border: 1px solid #adc3d0;
+  border-radius: 8px;
+  display: block;
+  width: 100%;
+}
+.kmi .model,
+.kmi .tail {
+  margin-top: 14px;
+}
+.kmi output {
+  margin-top: 18px;
+  font-weight: bold;
+}
+.kmi summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+.kmi table {
+  width: 100%;
+  font-size: 14px;
+  text-align: left;
+}
+.kmi .fine,
+.kmi .mast span {
+  font-size: 14px;
+}
+.kmi em {
+  display: block;
+  padding: 10px;
+  background: #fff2cd;
+  color: #6a4200;
+  margin: 10px 0;
+}
+@media (min-width: 850px) {
+  .kmi .split {
+    grid-template-columns: 1.6fr 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .kmi .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+}

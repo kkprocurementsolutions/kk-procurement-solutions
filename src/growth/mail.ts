@@ -2,11 +2,14 @@ import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { Resend } from "resend";
 import { site } from "./model";
+export const pilotInbox = "contact@kk-procurement-solutions.com";
+export const pilot = () => process.env.KK_MARKET_MAIL === "pilot";
 export function enabled() {
   return (
-    process.env.KK_MARKET_MAIL === "true" &&
+    (pilot() ||
+      (process.env.KK_MARKET_MAIL === "true" &&
+        !!process.env.KK_MAILING_ADDRESS?.trim())) &&
     !!process.env.RESEND_API_KEY &&
-    !!process.env.KK_MAILING_ADDRESS?.trim() &&
     (process.env.KK_MARKET_SECRET?.length ?? 0) >= 32
   );
 }
@@ -28,7 +31,7 @@ export async function mail(
   message: { text: string; subject: string },
   stop?: string,
 ) {
-  if (!enabled()) throw Error("Disabled");
+  if (!enabled() || (pilot() && to !== pilotInbox)) throw Error("Disabled");
   const { data, error } = await new Resend(
     process.env.RESEND_API_KEY,
   ).emails.send(
@@ -37,6 +40,7 @@ export async function mail(
       replyTo: "contact@kk-procurement-solutions.com",
       to: [to],
       ...message,
+      subject: (pilot() ? "[Internal pilot] " : "") + message.subject,
       ...(stop
         ? {
             headers: {

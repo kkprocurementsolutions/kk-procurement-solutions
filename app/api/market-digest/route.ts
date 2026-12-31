@@ -1,5 +1,5 @@
 import { growth } from "@/src/growth/server";
-import { enabled, sign, mail } from "@/src/growth/mail";
+import { pilot, pilotInbox, enabled, sign, mail } from "@/src/growth/mail";
 import { issues, digest, site } from "@/src/growth/model";
 import { readings } from "@/src/markets/server";
 export const maxDuration = 60;
@@ -34,6 +34,7 @@ export async function GET(req: Request) {
           { sent, failed, scanned, remaining: true },
           { status: 503 },
         );
+      if (pilot() && member.email !== pilotInbox) continue;
       scanned++;
       const eligible = issues(series, member.topics, now);
       if (!eligible.length) continue;
@@ -73,7 +74,9 @@ export async function GET(req: Request) {
           digest(
             fresh,
             site + "/market-preferences#" + stop,
-            process.env.KK_MAILING_ADDRESS!,
+            pilot()
+              ? "Internal preview only · Not for distribution"
+              : process.env.KK_MAILING_ADDRESS!,
           ),
           stop,
         );

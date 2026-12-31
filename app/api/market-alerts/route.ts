@@ -1,6 +1,13 @@
 import { randomBytes } from "node:crypto";
 import { growth, channel } from "@/src/growth/server";
-import { enabled, mail, hash, verify } from "@/src/growth/mail";
+import {
+  pilot,
+  pilotInbox,
+  enabled,
+  mail,
+  hash,
+  verify,
+} from "@/src/growth/mail";
 import { validTopics, site } from "@/src/growth/model";
 import { indicators } from "@/src/markets/data";
 const reply = (status: number) => new Response(null, { status });
@@ -39,6 +46,14 @@ export async function POST(req: Request) {
   if (!enabled()) return reply(503);
   const email =
     typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  if (
+    pilot() &&
+    (!process.env.CRON_SECRET ||
+      req.headers.get("authorization") !==
+        "Bearer " + process.env.CRON_SECRET ||
+      email !== pilotInbox)
+  )
+    return reply(403);
   const topics = body.topics;
   if (
     !validTopics(topics) ||

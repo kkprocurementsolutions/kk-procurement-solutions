@@ -21,19 +21,26 @@ export function healthNotices(
   const result = assess(row.answers);
   if (!result || row.consent_version !== "review-v1") return [];
   const priorities = result.rows.filter((r) => r.score < 100).slice(0, 2);
-  const summary = [
-    "Procurement Health Score — " + result.score + "/100",
-    ...result.rows.map((r) => r.name + " · " + r.score + "%"),
-    "",
-    "Suggested next steps",
-    ...(priorities.length
-      ? priorities.map((r) => r.action + "\n" + r.offer + " — " + site + r.href)
-      : [
-          "Review one purchase each quarter and monitor market trends at " +
-            site +
-            "/market-intelligence",
-        ]),
-  ].join("\n");
+  const summary = (staff: boolean) =>
+    [
+      "Procurement Health Score — " + result.score + "/100",
+      ...result.rows.map((r) => r.name + " · " + r.score + "%"),
+      "",
+      "Suggested next steps",
+      ...(priorities.length
+        ? priorities.map((r) =>
+            staff
+              ? r.action + "\n" + r.offer + " — " + site + r.href
+              : r.action,
+          )
+        : [
+            staff
+              ? "Review one purchase each quarter and monitor market trends at " +
+                site +
+                "/market-intelligence"
+              : "Review one purchase each quarter and check for changes in supplier performance.",
+          ]),
+    ].join("\n");
   const envelope = staffEnvelope();
   const company =
     row.company.replace(/[^\p{L}\p{N} &'-]/gu, " ").trim() || "Company";
@@ -53,7 +60,7 @@ export function healthNotices(
           site + "/portal/staff/sales/health-score?request=" + id,
           "Company (self-reported) · " + company,
           "Email · " + row.email,
-          summary,
+          summary(true),
         ].join("\n\n"),
       },
     },
@@ -66,9 +73,9 @@ export function healthNotices(
         subject: "Your Procurement Health Score results",
         text: [
           "Thank you for requesting a review. Our team received your answers.",
-          summary,
+          summary(false),
           "This self-assessment reflects the answers provided. It does not predict savings or rank your company against peers.",
-          "Reply to discuss your priorities with KK Procurement Solutions. If you did not request this review, you can disregard this email.",
+          "If you did not request this review, you can disregard this email.",
         ].join("\n\n"),
       },
     },

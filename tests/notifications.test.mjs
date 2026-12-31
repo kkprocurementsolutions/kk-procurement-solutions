@@ -24,8 +24,14 @@ test("only valid review results are sent, with staff details isolated", () => {
   assert.equal(customer.message.replyTo, inbox);
   assert.doesNotMatch(customer.message.text, /staff|Company|qa@example/);
   assert.match(customer.message.text, /65\/100/);
-  assert.match(customer.message.text, /\$199/);
-  assert.match(customer.message.text, /\$299/);
+  assert.match(staff.message.text, /\$199/);
+  assert.match(staff.message.text, /\$299/);
+  for (const answers of [row.answers, Array(10).fill(2)]) {
+    assert.doesNotMatch(
+      healthNotices("id", { ...row, answers })[1].message.text,
+      /https?:|\$|Sourcing Report|Savings Assessment/,
+    );
+  }
   assert.notEqual(customer.key, staff.key);
 });
 test("a transient error retries the same notice without duplicating its counterpart", async () => {

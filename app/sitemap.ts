@@ -1,3 +1,4 @@
+import glossary from "@/src/seo/glossary.json";
 import suppliers from "@/src/seo/suppliers.json";
 import type { MetadataRoute } from "next";
 import { site, standaloneProducts } from "@/src/store/catalog";
@@ -25,6 +26,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = [
     "/",
     "/about",
+    "/glossary",
+    ...glossary.map(term => `/glossary/${term.slug}`),
     ...[...suppliers.categories, ...suppliers.profiles].map(page => `/suppliers/${page.path}`),
     "/services",
     "/industries",

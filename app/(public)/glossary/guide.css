@@ -1,0 +1,101 @@
+.kkg {
+  max-width: 1080px;
+  margin: auto;
+  padding: clamp(10px, 3vw, 30px);
+  font: 17px/1.6 system-ui;
+  color: #17334c;
+  overflow-wrap: anywhere;
+}
+.kkg * {
+  box-sizing: border-box;
+}
+.kkg header {
+  background: linear-gradient(115deg, #081e38, #08505a);
+  color: white;
+  padding: clamp(24px, 5vw, 54px);
+  border-radius: 18px;
+}
+.kkg small {
+  color: #087066;
+  text-transform: uppercase;
+  font: bold 12px/1.6 system-ui;
+  letter-spacing: 0.1em;
+  display: block;
+}
+.kkg header small,
+.kkg header a {
+  color: #89f2db;
+}
+.kkg header a {
+  margin: 0 0 26px;
+}
+.kkg h1 {
+  color: white;
+  font-size: clamp(32px, 5vw, 54px);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  margin: 10px 0 16px;
+}
+.kkg header p {
+  font-size: 1.13em;
+  max-width: 65ch;
+  margin: 0;
+}
+.kkg .cards,
+.kkg .columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(292px, 100%), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.kkg article {
+  padding: 24px;
+  border-radius: 16px;
+  border: 1px solid #d5e2ea;
+  background: white;
+}
+.kkg h2 {
+  font: bold 22px/1.25 system-ui;
+  color: #102d46;
+  margin: 6px 0 14px;
+}
+.kkg p {
+  margin: 0 0 18px;
+}
+.kkg a {
+  display: block;
+  color: #006860;
+  font-weight: 650;
+  margin-top: 12px;
+  text-underline-offset: 4px;
+  text-decoration: underline;
+}
+.kkg aside {
+  border-left: 4px solid #07897f;
+  background: #eaf6f4;
+  padding: 18px;
+  margin: 20px 0 24px;
+}
+.kkg aside p {
+  margin: 6px 0 0;
+}
+.kkg .offer {
+  background: #e5f4f5;
+  margin-bottom: 16px;
+}
+.kkg .offer a {
+  background: #075e60;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 9px;
+  text-decoration: none;
+}
+.kkg .offer a:hover {
+  background: #10334c;
+}
+@media (min-width: 820px) {
+  .kkg .columns {
+    grid-template-columns: 1.8fr 1fr;
+  }
+}

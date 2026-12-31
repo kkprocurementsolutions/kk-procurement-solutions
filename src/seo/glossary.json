@@ -1,0 +1,402 @@
+[
+  {
+    "name": "Procurement",
+    "slug": "procurement",
+    "group": "Buying essentials",
+    "definition": "Procurement covers how a business identifies a need, selects suppliers, agrees on terms, and checks that purchases deliver the expected value.",
+    "example": "A furniture maker needs hinges. Its team tests cycle life, negotiates replacement terms, and monitors defects after delivery. The buyer then places repeat orders under that agreement.",
+    "math": "A hinge that costs $0.08 more adds $800 across 10,000 units. It pays for itself if it prevents more than $800 in rework.",
+    "warning": "Counting only invoice savings hides costs moved to the assembly floor. Ask production what failed on the last order.",
+    "related": [
+      "purchasing",
+      "strategic-sourcing"
+    ],
+    "guide": "/blog/procurement-strategy-small-business",
+    "label": "Plan procurement for a small business",
+    "cta": "project"
+  },
+  {
+    "name": "Purchasing",
+    "slug": "purchasing",
+    "group": "Buying essentials",
+    "definition": "Purchasing is the work of placing, tracking, and settling orders for goods or services a business needs.",
+    "example": "A bakery orders cartons from an approved printer. The buyer checks the artwork revision, sends the order, confirms delivery, and resolves a shortage before payment.",
+    "math": "An order for 12 cases of 250 should deliver 3,000 cartons. Eleven cases leave a 250-carton shortage.",
+    "warning": "A case and an individual carton can share a description. Put both the order unit and pack size on the order.",
+    "related": [
+      "procurement",
+      "purchase-order"
+    ],
+    "guide": "/blog/purchase-approval-workflow-automation",
+    "label": "Set up purchasing approvals",
+    "cta": "project"
+  },
+  {
+    "name": "Strategic sourcing",
+    "slug": "strategic-sourcing",
+    "group": "Buying essentials",
+    "definition": "Strategic sourcing is a structured way to decide what to buy, which suppliers to use, and how to manage cost and risk over time.",
+    "example": "Three plants buy similar fasteners. The team standardizes noncritical sizes, requests regional bids, and retains a backup source for parts that could stop a line.",
+    "math": "A $12,000 annual price reduction with $5,000 in one-time validation costs leaves $7,000 in first-year savings before other changes.",
+    "warning": "Combining every item into one award can concentrate risk. Flag parts that need a second production site before bidding.",
+    "related": [
+      "spend-analysis",
+      "dual-sourcing"
+    ],
+    "guide": "/blog/sourcing-strategy",
+    "label": "Build a sourcing strategy",
+    "cta": "project"
+  },
+  {
+    "name": "Request for quotation (RFQ)",
+    "slug": "request-for-quotation",
+    "group": "Buying essentials",
+    "definition": "A request for quotation asks suppliers to price a defined product or service against the same requirements.",
+    "example": "A buyer sends three machine shops the same drawing, revision, alloy, order quantities, inspection plan, and delivery destination. Each shop quotes tooling separately.",
+    "math": "At 500 units, a $6 part with a $750 setup charge costs $7.50 per unit on the first run, before freight.",
+    "warning": "A cheaper quote may omit finishing. Require suppliers to list exclusions and mark any deviations from the drawing.",
+    "related": [
+      "supplier-qualification",
+      "landed-cost"
+    ],
+    "guide": "/blog/request-for-quotation-email-to-supplier",
+    "label": "Draft an RFQ email",
+    "cta": "rfq"
+  },
+  {
+    "name": "Purchase order (PO)",
+    "slug": "purchase-order",
+    "group": "Buying essentials",
+    "definition": "A purchase order is a buyer-issued document that specifies what the buyer wants delivered, at what price, where, and when.",
+    "example": "A retailer orders 600 jars in two shipments. Separate delivery lines let receiving record the first shipment while keeping the rest open.",
+    "math": "After 350 accepted jars, 250 remain open. At $2 each, that represents $500 of undelivered goods.",
+    "warning": "Closing the whole order after the first receipt can hide a short shipment. Match invoice quantities to accepted receipts.",
+    "related": [
+      "purchasing",
+      "blanket-purchase-order"
+    ],
+    "guide": "/blog/automated-three-way-matching-partial-deliveries",
+    "label": "Match partial deliveries to invoices",
+    "cta": "project"
+  },
+  {
+    "name": "Blanket purchase order",
+    "slug": "blanket-purchase-order",
+    "group": "Cost analysis",
+    "definition": "A blanket purchase order sets a framework for repeated purchases over an agreed period. Buyers issue releases for individual quantities under those terms.",
+    "example": "A buyer sets a $24,000 annual ceiling for labels. The printer receives a release each month with current artwork and delivery instructions.",
+    "math": "After eight releases of $2,000, the buyer has used $16,000 and has $8,000 of authorization remaining.",
+    "warning": "A spending ceiling does not by itself specify a minimum commitment. Check cancellation rights, reserved materials, and expiry dates.",
+    "related": [
+      "purchase-order",
+      "volume-discount"
+    ],
+    "guide": "/blog/blanket-purchase-order-vs-standard-po",
+    "label": "Choose between blanket and standard orders",
+    "cta": "project"
+  },
+  {
+    "name": "Spend analysis",
+    "slug": "spend-analysis",
+    "group": "Cost analysis",
+    "definition": "Spend analysis groups purchasing transactions by supplier, category, location, or another useful dimension to reveal where money goes.",
+    "example": "Two facilities record the same distributor under slightly different names. Grouping the records reveals enough combined volume to request a new price tier.",
+    "math": "Annual purchases of $46,000 and $39,000 add up to $85,000. A 3% reduction across eligible spend would be $2,550.",
+    "warning": "Invoices and purchase orders can represent the same purchase. Choose one transaction basis and reconcile totals to finance.",
+    "related": [
+      "supplier-consolidation",
+      "strategic-sourcing"
+    ],
+    "guide": "/blog/spend-analysis-automation-multiple-locations",
+    "label": "Combine purchasing data across locations",
+    "cta": "assessment"
+  },
+  {
+    "name": "Total cost of ownership (TCO)",
+    "slug": "total-cost-of-ownership",
+    "group": "Cost analysis",
+    "definition": "Total cost of ownership estimates what an asset costs to acquire, operate, maintain, and retire over a defined period, less remaining value.",
+    "example": "A warehouse compares two label printers. The cheaper machine uses proprietary supplies, so the buyer models three years of labels and maintenance.",
+    "math": "A $900 printer plus $600 a year costs $2,700 over three years. A $1,300 printer plus $400 a year costs $2,500, assuming equal output and no resale value.",
+    "warning": "Mixing different useful lives favors short-lived equipment. Compare the same output and time horizon, including replacements.",
+    "related": [
+      "landed-cost",
+      "should-cost-analysis"
+    ],
+    "guide": "/blog/make-or-buy-analysis-manufacturing-example",
+    "label": "Compare in-house and outsourced costs",
+    "cta": "assessment"
+  },
+  {
+    "name": "Should-cost analysis",
+    "slug": "should-cost-analysis",
+    "group": "Cost analysis",
+    "definition": "Should-cost analysis estimates a reasonable price from the inputs and processes needed to make a product.",
+    "example": "A buyer models a stamped bracket using sheet consumption, press time, finishing, and overhead. The estimate helps the buyer ask which assumptions explain a quote.",
+    "math": "Material of $1.20, conversion of $0.60, and allocated overhead of $0.20 total $2.00. A 15% markup gives $2.30.",
+    "warning": "A model is an estimate. Check scrap yield and whether the machine rate already includes overhead before challenging a price.",
+    "related": [
+      "purchase-price-variance",
+      "cost-avoidance"
+    ],
+    "guide": "/blog/injection-molding-tooling-cost-break-even",
+    "label": "Compare tooling and piece prices",
+    "cta": "project"
+  },
+  {
+    "name": "Purchase price variance (PPV)",
+    "slug": "purchase-price-variance",
+    "group": "Cost analysis",
+    "definition": "Purchase price variance measures how far the actual purchase price differs from a standard price for the quantity purchased.",
+    "example": "A plant budgets $4.00 per bearing. It buys 2,000 at $4.25 after an urgent production change.",
+    "math": "Using actual minus standard, ($4.25 − $4.00) × 2,000 = $500 unfavorable. Some finance systems reverse the sign.",
+    "warning": "A variance can reflect rush freight or currency changes. Reconcile the price basis before assigning the difference to a supplier.",
+    "related": [
+      "spend-analysis",
+      "should-cost-analysis"
+    ],
+    "guide": "/blog/purchase-price-variance-formula-example",
+    "label": "Investigate price variance",
+    "cta": "tracker"
+  },
+  {
+    "name": "Cost avoidance",
+    "slug": "cost-avoidance",
+    "group": "Supplier management",
+    "definition": "Cost avoidance measures a future expense prevented against a credible alternative, such as a documented proposed increase.",
+    "example": "A supplier proposes raising a $10 part to $11. The buyer negotiates $10.40 for the next 5,000 units.",
+    "math": "The buyer avoids $3,000 against the proposal while spending $2,000 more than at the old price.",
+    "warning": "Reporting the avoided increase as a budget reduction overstates results. Keep the written proposal and actual paid price separate.",
+    "related": [
+      "purchase-price-variance",
+      "supplier-benchmarking"
+    ],
+    "guide": "/blog/cost-savings-vs-cost-avoidance-procurement",
+    "label": "Separate savings from avoided costs",
+    "cta": "tracker"
+  },
+  {
+    "name": "Supplier qualification",
+    "slug": "supplier-qualification",
+    "group": "Supplier management",
+    "definition": "Supplier qualification checks whether a supplier can meet the technical, quality, capacity, and business requirements of a particular purchase.",
+    "example": "A food producer needs printed film. The buyer checks the manufacturing site, requests applicable food-contact documentation, and runs a sample on the packaging line.",
+    "math": "A trial at 40 packs per minute produces 2,400 packs per hour before rejects. The line needs 3,000, so the team investigates the gap.",
+    "warning": "A certificate may cover another facility. Match its scope and address to the plant that will make the order.",
+    "related": [
+      "request-for-quotation",
+      "supplier-scorecard"
+    ],
+    "guide": "/blog/how-to-verify-overseas-manufacturer",
+    "label": "Check manufacturing claims",
+    "cta": "source"
+  },
+  {
+    "name": "Dual sourcing",
+    "slug": "dual-sourcing",
+    "group": "Supplier management",
+    "definition": "Dual sourcing means using two suppliers for the same item so either can cover part of the requirement.",
+    "example": "A manufacturer keeps a second shop active with recurring orders for the same approved bracket. Both shops use the current drawing.",
+    "math": "A 70/30 split of 10,000 brackets gives the second shop 3,000 units. Replacing the first shop would require another 7,000 units of capacity.",
+    "warning": "Two vendors may use the same upstream mill. Check shared inputs and backup capacity before relying on the split.",
+    "related": [
+      "single-sourcing",
+      "supplier-qualification"
+    ],
+    "guide": "/blog/how-to-find-alternative-suppliers-for-custom-components",
+    "label": "Find a second component supplier",
+    "cta": "source"
+  },
+  {
+    "name": "Single sourcing",
+    "slug": "single-sourcing",
+    "group": "Supplier management",
+    "definition": "Single sourcing means choosing one supplier when other options exist. Sole sourcing typically means only one feasible source exists.",
+    "example": "A brand gives all custom cap production to one factory to keep embroidery consistent, even though other factories can make the design.",
+    "math": "A second factory needs eight weeks to qualify. With three weeks of usable stock, an immediate interruption could leave a five-week gap.",
+    "warning": "An old quote from another factory does not establish readiness. Verify tooling access, current samples, and restart time.",
+    "related": [
+      "dual-sourcing",
+      "supplier-consolidation"
+    ],
+    "guide": "/blog/supplier-risk-assessment-checklist",
+    "label": "Assess supplier dependency",
+    "cta": "source"
+  },
+  {
+    "name": "Supplier consolidation",
+    "slug": "supplier-consolidation",
+    "group": "Supplier management",
+    "definition": "Supplier consolidation reduces the number of vendors covering a category, often to combine volume or simplify ordering.",
+    "example": "A distributor moves routine packaging purchases from six suppliers to two while keeping a specialty source for unusual dimensions.",
+    "math": "A $4,000 annual discount less $1,500 in extra freight and $600 in added storage leaves $1,900 in recurring benefit.",
+    "warning": "Dropping a low-spend supplier can remove a critical backup. Review unique capabilities before closing accounts.",
+    "related": [
+      "spend-analysis",
+      "dual-sourcing"
+    ],
+    "guide": "/blog/supplier-cost-reduction-checklist-manufacturers",
+    "label": "Review supplier cost opportunities",
+    "cta": "assessment"
+  },
+  {
+    "name": "Supplier scorecard",
+    "slug": "supplier-scorecard",
+    "group": "Logistics and inventory",
+    "definition": "A supplier scorecard tracks performance against agreed measures such as delivery, quality, and responsiveness.",
+    "example": "A buyer scores delivery at 90, quality at 98, and service at 80 on a 100-point scale. Delivery and quality each carry 40% of the score.",
+    "math": "90 × 0.40 + 98 × 0.40 + 80 × 0.20 = 91.2 out of 100.",
+    "warning": "A strong average can hide a critical safety failure. Set mandatory requirements separately from weighted measures.",
+    "related": [
+      "supplier-qualification",
+      "supplier-benchmarking"
+    ],
+    "guide": "/blog/weighted-supplier-evaluation-scorecard",
+    "label": "Build a weighted evaluation",
+    "cta": "rfq"
+  },
+  {
+    "name": "Landed cost",
+    "slug": "landed-cost",
+    "group": "Logistics and inventory",
+    "definition": "Landed cost is the cost of getting goods to a specified destination, including the purchase price and applicable shipping, duty, insurance, and handling charges.",
+    "example": "A buyer imports 1,000 fittings for $4,000. Freight costs $500, duty costs $200, and brokerage adds $100.",
+    "math": "($4,000 + $500 + $200 + $100) ÷ 1,000 = $4.80 per fitting at the destination.",
+    "warning": "Adding freight already included in the quoted price double-counts it. Confirm where each supplier’s delivery obligation ends.",
+    "related": [
+      "total-cost-of-ownership",
+      "incoterms"
+    ],
+    "guide": "/blog/landed-cost-per-unit",
+    "label": "Allocate costs per unit",
+    "cta": "calculator"
+  },
+  {
+    "name": "Incoterms",
+    "slug": "incoterms",
+    "group": "Logistics and inventory",
+    "definition": "Incoterms® are rules published by the International Chamber of Commerce that allocate delivery obligations, costs, and risk between buyers and sellers of goods.",
+    "example": "Two suppliers offer identical parts. One quotes FCA at its factory, and the other quotes DAP at the buyer’s warehouse. The buyer maps the transport legs covered by each offer.",
+    "math": "A $9,000 FCA quote plus $900 for additional transport compares with $9,750 DAP if all remaining costs are equal. The delivered offer is $150 lower.",
+    "warning": "The rule alone does not determine ownership or payment timing. Include the named place and rules edition, then document payment separately.",
+    "related": [
+      "landed-cost",
+      "payment-terms"
+    ],
+    "guide": "/blog/fob-vs-cif-vs-ddp-incoterms",
+    "label": "Compare shipping terms",
+    "cta": "calculator"
+  },
+  {
+    "name": "Lead time",
+    "slug": "lead-time",
+    "group": "Logistics and inventory",
+    "definition": "Lead time is the elapsed time between two defined events, such as releasing an order and receiving usable goods.",
+    "example": "A buyer releases an order on March 1. The supplier ships on March 8, the goods arrive on March 11, and inspection clears them on March 13.",
+    "math": "The elapsed order-to-use time is 12 calendar days. Planning around the seven days to shipment leaves five days uncovered.",
+    "warning": "Mixing business days with calendar days distorts reorder dates. Define the start, finish, and calendar before comparing suppliers.",
+    "related": [
+      "safety-stock",
+      "purchase-order"
+    ],
+    "guide": "/blog/how-to-calculate-supplier-lead-time",
+    "label": "Measure lead time from orders",
+    "cta": "source"
+  },
+  {
+    "name": "Safety stock",
+    "slug": "safety-stock",
+    "group": "Logistics and inventory",
+    "definition": "Safety stock is inventory held above expected demand to absorb delays or unexpected usage.",
+    "example": "A shop normally consumes 40 hinges per day. Replenishment takes ten days, and the buyer chooses a buffer equal to three days of use.",
+    "math": "The buffer is 120 hinges. Expected lead-time demand of 400 plus 120 gives a reorder point of 520 hinges under continuous review.",
+    "warning": "A fixed buffer can fail during peak season. Revisit demand variability and delivery history before increasing inventory.",
+    "related": [
+      "lead-time",
+      "minimum-order-quantity"
+    ],
+    "guide": "/blog/reorder-point-formula",
+    "label": "Calculate when to reorder",
+    "cta": "assessment"
+  },
+  {
+    "name": "Minimum order quantity (MOQ)",
+    "slug": "minimum-order-quantity",
+    "group": "Commercial terms",
+    "definition": "A minimum order quantity is the smallest order a supplier will accept under specific terms. A separate minimum may apply to each design, color, or size.",
+    "example": "A brand needs 1,000 pouches across five flavors. The printer requires at least 300 per flavor, even when the combined order meets its overall minimum.",
+    "math": "Five designs × 300 = 1,500 pouches. At $0.40 each, the extra 500 units tie up $200 before storage.",
+    "warning": "Ask whether designs can share a run and whether the supplier allows staggered deliveries. A split shipment may still commit you to the entire order.",
+    "related": [
+      "safety-stock",
+      "volume-discount"
+    ],
+    "guide": "/blog/how-to-negotiate-a-lower-moq",
+    "label": "Negotiate smaller production runs",
+    "cta": "source"
+  },
+  {
+    "name": "Payment terms",
+    "slug": "payment-terms",
+    "group": "Commercial terms",
+    "definition": "Payment terms specify when the buyer owes money, what triggers the payment clock, and whether deposits, installments, or discounts apply.",
+    "example": "A machine shop requests 30% at order placement and the balance after inspection. The buyer clarifies who signs the acceptance record.",
+    "math": "On a $20,000 order, the deposit is $6,000 and the remaining balance is $14,000.",
+    "warning": "A long payment period on the balance can disguise a large upfront cash requirement. Compare all payment dates and amounts.",
+    "related": [
+      "incoterms",
+      "early-payment-discount"
+    ],
+    "guide": "/blog/how-to-ask-supplier-for-better-payment-terms",
+    "label": "Request better payment terms",
+    "cta": "project"
+  },
+  {
+    "name": "Early payment discount",
+    "slug": "early-payment-discount",
+    "group": "Commercial terms",
+    "definition": "An early payment discount reduces the invoice amount when a buyer pays within a shorter window.",
+    "example": "Under 2/10 net 30, a supplier offers 2% off an eligible invoice paid within ten days. Otherwise the full amount is due in 30 days.",
+    "math": "On $25,000, paying $24,500 by day ten saves $500 in exchange for paying 20 days sooner.",
+    "warning": "Buying the discount with expensive borrowing can erase the benefit. Compare the $500 with financing costs and other cash needs.",
+    "related": [
+      "volume-discount",
+      "payment-terms"
+    ],
+    "guide": "/blog/2-10-net-30-early-payment-discount",
+    "label": "Evaluate a 2/10 net 30 offer",
+    "cta": "tracker"
+  },
+  {
+    "name": "Volume discount",
+    "slug": "volume-discount",
+    "group": "Commercial terms",
+    "definition": "A volume discount lowers the unit price when an order or cumulative purchase reaches a specified threshold.",
+    "example": "A supplier charges $5 for the first 1,000 units and $4 for units above that level. Another offer applies $4 to every unit once the threshold is passed.",
+    "math": "At 1,200 units the first offer costs $5,800. The all-units offer costs $4,800, a $1,000 difference.",
+    "warning": "Do not assume every unit earns the lower price. Ask whether thresholds reset by order, quarter, or year.",
+    "related": [
+      "minimum-order-quantity",
+      "blanket-purchase-order"
+    ],
+    "guide": "/blog/quantity-discount-formula",
+    "label": "Check whether a price break pays",
+    "cta": "assessment"
+  },
+  {
+    "name": "Supplier benchmarking",
+    "slug": "supplier-benchmarking",
+    "group": "Commercial terms",
+    "definition": "Supplier benchmarking compares the price, performance, or terms of a current supplier with a relevant alternative or reference point.",
+    "example": "A factory compares its incumbent’s delivered price with a challenger’s pickup price. It adds transport and checks that both offers include the same inspection scope.",
+    "math": "A $9.50 part plus $0.65 freight costs $10.15 delivered. The incumbent at $10 delivered remains cheaper by $0.15 per part.",
+    "warning": "Market indexes alone cannot prove that a supplier is overcharging. Match quantities, materials, timing, and responsibilities before negotiating.",
+    "related": [
+      "supplier-scorecard",
+      "cost-avoidance"
+    ],
+    "guide": "/blog/supplier-comparison-matrix",
+    "label": "Compare supplier offers fairly",
+    "cta": "source"
+  }
+]

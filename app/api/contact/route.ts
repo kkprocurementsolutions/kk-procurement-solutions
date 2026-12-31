@@ -1,3 +1,4 @@
+import { track } from "@/src/growth/server";
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 
@@ -86,6 +87,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    track("Contact inquiry", crypto.randomUUID());
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Contact form error:", error);

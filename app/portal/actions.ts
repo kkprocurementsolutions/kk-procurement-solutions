@@ -1,4 +1,5 @@
 "use server";
+import { track } from "@/src/growth/server";
 import {reviewPath} from "@/src/procurement/staff-review";
 
 import { passwordIssue } from "@/src/procurement/login";
@@ -57,6 +58,8 @@ export async function verifyCode(_: AuthState, form: FormData): Promise<AuthStat
     }
     const result = await client.auth.updateUser({password});
     if (result.error) redirect("/portal/account?saved=failed");
+    if (form.get("register") === "yes" && Date.now()-Date.parse(data.user.created_at)<3600000)
+      track("Registration",data.user.id);
     redirect("/portal/account?saved=password");
   }
   redirect(reviewPath(form.get("review")) ?? "/portal/workspace");
@@ -136,6 +139,7 @@ export async function submitSourcingRequest(
   if (error?.code === "40001") return { error: "This draft changed after review. Refresh the page and review it again." };
   if (error?.code === "22023") return { error: "Complete the required fields in your draft before submitting." };
   if (error || !data) return { error: "The request could not be submitted. Check your workspace access and try again." };
+  track("Sourcing brief", data);
   after(() => notifyIntake(data));
   redirect(`/portal/workspace/${organizationId}/draft/${draftId}/review`);
 }

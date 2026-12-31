@@ -129,6 +129,9 @@ export default function PrivacyPolicyPage() {
             </h2>
 
             <p className="mt-4 leading-8">
+              We use a first-party cookie for up to 30 days to remember a broad acquisition channel, such as search or email. We count assessment activity, report and sample clicks, and confirmed actions. We link submitted briefs to paid orders to measure gross sales by channel. Market updates require separate email confirmation. We store your email, selections, confirmation, and delivery records. You can stop updates through any issue.
+            </p>
+            <p className="mt-4 leading-8">
               We use website analytics services to understand how visitors find
               and interact with KK Procurement Solutions. These services help us
               evaluate website traffic, improve content, identify usability

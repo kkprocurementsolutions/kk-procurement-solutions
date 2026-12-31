@@ -1,4 +1,5 @@
 "use client";
+import {Subscribe} from "./Subscribe";
 import React, { useState } from "react";
 import { indicators, change, flag, endpoint, type Series } from "./data";
 const pct = (n: number) => (n > 0 ? "+" : "") + n.toFixed(2) + "%";
@@ -305,6 +306,7 @@ export function Panel({
           </article>
         </>
       )}
+      {!offline && process.env.NEXT_PUBLIC_KK_MARKET_ALERTS==="true" && <Subscribe slug={slug} />}
       <div className="box tail">
         <h2>Are your supplier prices moving with the market?</h2>
         <p>

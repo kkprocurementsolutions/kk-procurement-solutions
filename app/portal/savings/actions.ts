@@ -1,4 +1,5 @@
 "use server";
+import { track } from "@/src/growth/server";
 import { after } from "next/server";
 import { notifySavings } from "@/src/procurement/savings-mailer";
 import { headers } from "next/headers";
@@ -73,6 +74,7 @@ export async function submit(
     .eq("status", "draft")
     .select("id")
     .maybeSingle();
+  if (!error && data && process.env.KK_SAVINGS_SANDBOX !== "true") track("Savings brief",data.id);
   if (!error && data) after(async()=>{ await notifySavings(data.id,revision+1); });
   redirect(path + (error || !data ? "?error=1" : ""));
 }

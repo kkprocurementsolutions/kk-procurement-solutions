@@ -1,3 +1,4 @@
+import { track } from "@/src/growth/server";
 import { scheduleNotifications } from "@/src/procurement/notifications-server";
 import { healthNotices } from "@/src/procurement/notifications";
 import { healthDatabase } from "@/src/health/database";
@@ -22,6 +23,7 @@ export async function POST(req: Request) {
       .insert(row)
       .select("id")
       .single();
+    if (!error && data) track("Review request", data.id);
     if (!error && data) scheduleNotifications(healthNotices(data.id, row));
     if (error && error.code !== "23505") return fail(503);
     return new Response(null, { status: 202 });

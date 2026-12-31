@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef } from "react";
+import { signal } from "@/components/Conversions";
 import { areas, assess } from "../../../src/health-score";
 
 export default function Score({
@@ -12,10 +13,15 @@ export default function Score({
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<number[]>(() => Array(10).fill(-1));
   const [state, status] = useState("idle");
+  const started = useRef(false), completed = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const area = areas[step],
     result = assess(answers);
   function move(next: number) {
+    if (next === 5 && !completed.current && !preview) {
+      completed.current = true;
+      signal("Health completed");
+    }
     setStep(next);
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
@@ -54,11 +60,12 @@ export default function Score({
                           type="radio"
                           name={String(index)}
                           checked={answers[index] === j}
-                          onChange={() =>
+                          onChange={() => {
+                            if (!started.current && !preview) { started.current=true; signal("Health started"); }
                             setAnswers(
                               answers.map((v, k) => (k === index ? j : v)),
-                            )
-                          }
+                            );
+                          }}
                         />
                         {option}
                       </label>
@@ -261,6 +268,7 @@ export default function Score({
                   onClick={() => {
                     status("idle");
                     setAnswers(Array(10).fill(-1));
+                    started.current = completed.current = false;
                     move(0);
                   }}
                 >

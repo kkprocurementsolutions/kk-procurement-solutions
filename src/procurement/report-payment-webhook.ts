@@ -1,3 +1,4 @@
+import { track } from "@/src/growth/server";
 import { scheduleNotifications } from "@/src/procurement/notifications-server";
 import { paidNotice } from "@/src/procurement/notifications";
 import "server-only";
@@ -77,6 +78,7 @@ export async function handleReportPaymentWebhook(request: Request, live: boolean
         .eq("id", payment.order).eq("project_id", payment.project).eq("stripe_session_id", payment.session)
         .eq("amount_cents", reportPriceCents).eq("currency", reportCurrency).is("paid_at", null).select("id").maybeSingle();
       if (error) throw error;
+      if (live && data) track("Sourcing paid", payment.project, "Sourcing brief");
       if (live && data) scheduleNotifications([paidNotice("sourcing",payment.order)]);
     }
     if (event.type === "refund.created" || event.type === "refund.updated" || event.type === "refund.failed" || event.type === "charge.refunded") {

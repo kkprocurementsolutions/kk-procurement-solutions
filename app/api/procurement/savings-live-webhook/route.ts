@@ -1,3 +1,4 @@
+import { track } from "@/src/growth/server";
 import { scheduleNotifications } from "@/src/procurement/notifications-server";
 import { paidNotice } from "@/src/procurement/notifications";
 import Stripe from "stripe";
@@ -55,6 +56,7 @@ export async function POST(request: Request) {
         .insert(observation);
       if (error && error.code !== "23505") throw error;
       if (!error && observation.event_type === "checkout.session.completed" && observation.observed_status === "paid") {
+        track("Savings paid",observation.assessment_id,"Savings brief");
         scheduleNotifications([paidNotice("savings",observation.assessment_id)]);
       }
     }

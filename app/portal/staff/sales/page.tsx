@@ -163,6 +163,7 @@ export default async function Sales({
         <p className="text-xs font-semibold uppercase tracking-widest text-teal-300">
           Agent 25 · Contact intelligence
         </p>
+        {process.env.KK_GROWTH_ENABLED==="true" && <Link className="mr-5 text-teal-300 underline" href="/portal/staff/sales/growth">Conversions and subscribers →</Link>}
         <Link href="/portal/staff/sales/health-score" className="text-teal-300 underline">Procurement Health Score requests →</Link>
         <h1 className="my-3 text-3xl font-semibold text-white">Sales CRM</h1>
         <p>

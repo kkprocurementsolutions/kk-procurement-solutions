@@ -14,7 +14,7 @@ function Feedback({ children }: { children?: ReactNode }) {
 
 export function EmailForm({ mode, accountEmail, review }: { review?:string; mode: "signin" | "signup" | "reset"; accountEmail?: string }) {
   const [state, action, pending] = useActionState(sendCode, {});
-  if (state.email) return <CodeForm review={review} email={state.email} setup={mode !== "signin"} />;
+  if (state.email) return <CodeForm register={mode==="signup"} review={review} email={state.email} setup={mode !== "signin"} />;
 
   return (
     <form action={action} className="mt-6 max-w-sm">
@@ -28,7 +28,7 @@ export function EmailForm({ mode, accountEmail, review }: { review?:string; mode
   );
 }
 
-function CodeForm({ email, setup, review }: { review?:string; email: string; setup: boolean }) {
+function CodeForm({ email, setup, review, register }: { register:boolean; review?:string; email: string; setup: boolean }) {
   const [state, action, pending] = useActionState(verifyCode, {});
 
   return (
@@ -40,6 +40,7 @@ function CodeForm({ email, setup, review }: { review?:string; email: string; set
         <input name="code" className={inputStyle} inputMode="numeric" pattern="[0-9]{6,10}" autoComplete="one-time-code" required />
       </label>
       {setup && <>
+        {register && <input type="hidden" name="register" value="yes" />}
         <input type="hidden" name="setup" value="password" />
         <label className="mt-4 block">New password
           <input className={inputStyle} type="password" name="password" required minLength={12} maxLength={72} autoComplete="new-password" />

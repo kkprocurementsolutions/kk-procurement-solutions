@@ -1,4 +1,4 @@
-import { categories, profiles } from "@/src/seo/suppliers.json";
+import suppliers from "@/src/seo/suppliers.json";
 const guides: Record<string, [string, string, string]> = {
   corrugated: [
     "Will a cheaper box cost more to deliver?",
@@ -28,8 +28,10 @@ const guides: Record<string, [string, string, string]> = {
 };
 const featured = [1, 4, 6, 8, 9, 11, 14, 17, 19, 21, 22, 25, 28, 29, 32];
 export function Catalog({ path }: { path: string }) {
-  const p = profiles.find((x) => x.path === path);
-  const c = categories.find((x) => (p ? x.id === p.category : x.path === path));
+  const p = suppliers.profiles.find((x) => x.path === path);
+  const c = suppliers.categories.find((x) =>
+    p ? x.id === p.category : x.path === path,
+  );
   if (!c) return null;
   const [question, example, check] = guides[c.id];
   const href = (s: string) => "/suppliers/" + s;
@@ -94,7 +96,7 @@ export function Catalog({ path }: { path: string }) {
               on your project.
             </p>
             <div className="tiles">
-              {profiles
+              {suppliers.profiles
                 .filter((x) => x.category === c.id && featured.includes(x.id))
                 .map((x) => (
                   <a key={x.id} href={href(x.path)}>

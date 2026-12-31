@@ -1,18 +1,22 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { categories, profiles } from "@/src/seo/suppliers.json";
+import suppliers from "@/src/seo/suppliers.json";
 import { Catalog } from "../catalog";
 import "../catalog.css";
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return [...categories, ...profiles].map(({ path }) => ({ slug: path }));
+  return [...suppliers.categories, ...suppliers.profiles].map(({ path }) => ({
+    slug: path,
+  }));
 }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const p = profiles.find((x) => x.path === slug);
-  const c = categories.find((x) => (p ? x.id === p.category : x.path === slug));
+  const p = suppliers.profiles.find((x) => x.path === slug);
+  const c = suppliers.categories.find((x) =>
+    p ? x.id === p.category : x.path === slug,
+  );
   if (!c) notFound();
   const title = p
     ? p.name + " | " + c.name

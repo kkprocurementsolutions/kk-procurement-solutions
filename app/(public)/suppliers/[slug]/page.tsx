@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+import { readings } from "@/src/markets/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import suppliers from "@/src/seo/suppliers.json";
@@ -36,9 +38,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const { slug } = await params;
   if (!generateStaticParams().some((x) => x.slug === slug)) notFound();
+  const category = suppliers.categories.some((x) => x.path === slug);
+  if (category) await connection();
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <Catalog path={slug} />
+      <Catalog path={slug} series={category ? await readings() : []} />
     </div>
   );
 }

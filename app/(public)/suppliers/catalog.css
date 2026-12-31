@@ -154,3 +154,72 @@
 .kkcat .tiles {
   grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
 }
+.kkcat .kc-insights {
+  margin: 8px 0 32px;
+  border-bottom: 1px solid #c5d9da;
+  padding-bottom: 18px;
+}
+.kkcat .kc-insights h2 {
+  margin-top: 12px;
+}
+.kkcat .kc-benchmark {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 18px 0;
+  border-bottom: 1px solid #d4e4e7;
+  font-size: 15px;
+}
+.kkcat .kc-benchmark a {
+  font-size: 17px;
+}
+.kkcat .kc-rates {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(8px, 3vw, 32px);
+  font-size: 14px;
+}
+.kkcat .kc-rates b {
+  display: block;
+  font-size: clamp(16px, 2.5vw, 21px);
+  color: #112e49;
+  font-variant-numeric: tabular-nums;
+}
+.kkcat .kc-source,
+.kkcat .kc-source a,
+.kkcat .kc-caption {
+  font-size: 13px;
+  color: #496172;
+}
+.kkcat .kc-source {
+  width: 100%;
+}
+.kkcat .kc-insights .kc-caption {
+  margin-bottom: 28px;
+}
+.kkcat .kc-drivers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 18px;
+}
+.kkcat .kc-drivers h3 {
+  font-weight: 700;
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+.kkcat .kc-ask {
+  margin: 22px 0;
+  padding: 20px;
+  background: #edf8f6;
+  border-left: 4px solid #08766e;
+  border-radius: 6px;
+}
+.kkcat .kc-ask blockquote {
+  font-size: 18px;
+  margin: 10px 0 14px;
+}
+.kkcat .kc-warning {
+  color: #854200;
+}

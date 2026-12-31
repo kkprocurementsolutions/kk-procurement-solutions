@@ -1,3 +1,5 @@
+import { Intelligence } from "./intelligence";
+import type { Series } from "@/src/markets/data";
 import suppliers from "@/src/seo/suppliers.json";
 const guides: Record<string, [string, string, string]> = {
   corrugated: [
@@ -27,7 +29,13 @@ const guides: Record<string, [string, string, string]> = {
   ],
 };
 const featured = [1, 4, 6, 8, 9, 11, 14, 17, 19, 21, 22, 25, 28, 29, 32];
-export function Catalog({ path }: { path: string }) {
+export function Catalog({
+  path,
+  series = [],
+}: {
+  path: string;
+  series?: Series[];
+}) {
   const p = suppliers.profiles.find((x) => x.path === path);
   const c = suppliers.categories.find((x) =>
     p ? x.id === p.category : x.path === path,
@@ -84,6 +92,7 @@ export function Catalog({ path }: { path: string }) {
           </>
         ) : (
           <>
+            <Intelligence category={c.id} series={series} />
             <h2>{question}</h2>
             <aside>
               <small>Illustrative example</small>

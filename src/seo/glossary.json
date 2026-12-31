@@ -398,5 +398,405 @@
     "guide": "/blog/supplier-comparison-matrix",
     "label": "Compare supplier offers fairly",
     "cta": "source"
+  },
+  {
+    "name": "Request for information (RFI)",
+    "slug": "request-for-information",
+    "group": "Buying essentials",
+    "definition": "An RFI asks potential suppliers what they can do before a buyer finalizes requirements or requests firm prices.",
+    "example": "A candy maker needs wrapping paper for an automated line. It asks converters about roll widths, food-contact documentation, and sample quantities before sharing a detailed specification.",
+    "math": "Of eight respondents, five can slit the required width. Only three of those can supply a trial roll. Those three move to sample review.",
+    "warning": "A supplier that sells precut sheets may have no winding equipment. Ask which facility would actually convert the rolls.",
+    "related": [
+      "supplier-qualification",
+      "request-for-quotation"
+    ],
+    "guide": "/blog/find-custom-packaging-supplier",
+    "label": "Find a packaging supplier",
+    "cta": "source"
+  },
+  {
+    "name": "Request for proposal (RFP)",
+    "slug": "request-for-proposal",
+    "group": "Buying essentials",
+    "definition": "An RFP invites suppliers to propose how they would meet a business need, including their approach, schedule, and price.",
+    "example": "A retailer needs fewer damaged shipments. It asks packaging suppliers to propose carton designs and test plans, leaving the choice of materials open.",
+    "math": "With performance worth 60% and cost worth 40%, scores of 90 and 75 produce 84 points out of 100. Require a passing drop test before scoring.",
+    "warning": "Publish the evaluation criteria before bids arrive. Otherwise a persuasive presentation can outweigh the actual performance requirement.",
+    "related": [
+      "request-for-information",
+      "request-for-quotation"
+    ],
+    "guide": "/blog/supplier-comparison-matrix",
+    "label": "Compare proposals consistently",
+    "cta": "rfq"
+  },
+  {
+    "name": "Cost reduction",
+    "slug": "cost-reduction",
+    "group": "Cost analysis",
+    "definition": "Cost reduction lowers actual spending against a comparable baseline. Buyers measure the change using matching specifications, volumes, and delivery terms.",
+    "example": "A plant negotiates a lower delivered price for bearings. Finance compares paid invoices with the former unit price and deducts the one-time transition expense.",
+    "math": "At 12,000 units, a drop from $4.50 to $4.10 saves $4,800. After $900 in qualification costs, first-year savings equal $3,900.",
+    "warning": "Fewer purchases can make spending fall even when pricing gets worse. Apply both prices to the same quantity and separate actual results from forecasts.",
+    "related": [
+      "cost-avoidance",
+      "purchase-price-variance"
+    ],
+    "guide": "/blog/how-to-calculate-annualized-procurement-savings",
+    "label": "Calculate annualized savings",
+    "cta": "tracker"
+  },
+  {
+    "name": "Direct spend",
+    "slug": "direct-spend",
+    "group": "Cost analysis",
+    "definition": "Direct spend covers purchases that go into the products a company sells or directly support delivery of its core service.",
+    "example": "A chair manufacturer buys frames, upholstery, and seat foam. Its buyer groups all three by chair model to see which input drives unit cost.",
+    "math": "A $28 frame, $12 of fabric, and $9 of foam total $49 per chair. A $1 reduction in frame cost saves $8,000 across 8,000 chairs at unchanged yield.",
+    "warning": "Classification depends on use. Fabric for a product and fabric for an office renovation may come from the same vendor. Classify at the line level.",
+    "related": [
+      "indirect-spend",
+      "cost-breakdown"
+    ],
+    "guide": "/blog/spend-analysis-automation-multiple-locations",
+    "label": "Organize purchasing data across facilities",
+    "cta": "assessment"
+  },
+  {
+    "name": "Indirect spend",
+    "slug": "indirect-spend",
+    "group": "Cost analysis",
+    "definition": "Indirect spend covers goods and services that keep a business operating, such as office supplies, software, and building maintenance.",
+    "example": "A manufacturer finds separate cleaning contracts at four sites. It compares service frequency, building area, and supplies before asking for a combined offer.",
+    "math": "Four sites paying $1,250 monthly spend $60,000 a year. A matching $4,600 monthly group contract would reduce annual costs by $4,800.",
+    "warning": "A bundled offer may exclude consumables or weekend coverage. Compare the service schedule and extra fees before counting savings.",
+    "related": [
+      "direct-spend",
+      "supplier-consolidation"
+    ],
+    "guide": "/blog/procurement-audit",
+    "label": "Review overlooked operating costs",
+    "cta": "assessment"
+  },
+  {
+    "name": "Cost breakdown",
+    "slug": "cost-breakdown",
+    "group": "Cost analysis",
+    "definition": "A cost breakdown divides a quoted price into components such as materials, labor, overhead, packaging, and margin.",
+    "example": "A bracket supplier requests a steel surcharge. The buyer asks for the steel cost per accepted part and which index period the supplier used.",
+    "math": "If steel accounts for $3 of a $10 bracket, a 10% steel increase adds $0.30 under full pass-through. That is a 3% increase on the finished part.",
+    "warning": "Check whether the machine rate already includes labor. Adding operator time again can inflate the estimate.",
+    "related": [
+      "should-cost-analysis",
+      "price-escalation-clause"
+    ],
+    "guide": "/blog/supplier-price-increase-negotiation",
+    "label": "Evaluate a supplier increase",
+    "cta": "project"
+  },
+  {
+    "name": "Supplier audit",
+    "slug": "supplier-audit",
+    "group": "Supplier management",
+    "definition": "A supplier audit checks evidence of how a supplier operates against defined requirements. It can cover a facility, a process, or a quality system.",
+    "example": "A buyer asks a molding plant to trace a finished housing back to the resin lot, inspection record, and process settings used to make it.",
+    "math": "If two of ten sampled lots lack inspection records, record two traceability gaps and investigate their scope. The sample alone cannot establish a plant-wide defect rate.",
+    "warning": "A certificate may cover a different address or process. Define the site, audit scope, evidence, corrective actions, and closure dates in writing.",
+    "related": [
+      "supplier-qualification",
+      "supplier-development"
+    ],
+    "guide": "/blog/how-to-verify-overseas-manufacturer",
+    "label": "Check a manufacturer’s credentials",
+    "cta": "project"
+  },
+  {
+    "name": "Supplier diversification",
+    "slug": "supplier-diversification",
+    "group": "Supplier management",
+    "definition": "Supplier diversification spreads purchases across suppliers with different exposures to disruption, including geography, ownership, transport routes, and upstream inputs.",
+    "example": "A buyer already uses two packaging converters. Both depend on the same mill, so the buyer looks for an alternative that can use another approved mill.",
+    "math": "Moving 30% of volume to an independent supply chain reduces exposure to the original mill from 100% to 70%, assuming no shared upstream constraint.",
+    "warning": "Count independent points of production. Two distributors may sell identical material from a single factory.",
+    "related": [
+      "dual-sourcing",
+      "supplier-risk"
+    ],
+    "guide": "/blog/how-to-find-alternative-suppliers-for-custom-components",
+    "label": "Find alternative manufacturers",
+    "cta": "source"
+  },
+  {
+    "name": "Supplier onboarding",
+    "slug": "supplier-onboarding",
+    "group": "Supplier management",
+    "definition": "Supplier onboarding gets a selected supplier ready to transact, from verifying business details to setting ordering, quality, and payment procedures.",
+    "example": "A buyer sets up a new carton printer. The teams confirm the billing entity, approved artwork, delivery labels, and who may authorize changes.",
+    "math": "A 100-carton pilot at $2 each limits initial product spend to $200 before a 5,000-carton order worth $10,000, assuming the same price.",
+    "warning": "Verify banking details independently using a trusted contact route. Keep the first production release on hold until required approvals are recorded.",
+    "related": [
+      "supplier-qualification",
+      "purchase-order"
+    ],
+    "guide": "/blog/supplier-onboarding-checklist-manufacturers",
+    "label": "Prepare a supplier onboarding checklist",
+    "cta": "project"
+  },
+  {
+    "name": "Supplier risk",
+    "slug": "supplier-risk",
+    "group": "Supplier management",
+    "definition": "Supplier risk is the possibility that a supplier issue will disrupt operations, raise costs, or compromise quality or compliance.",
+    "example": "A manufacturer relies on one shop for a low-cost pin. Without that pin, the entire assembly line stops. The buyer compares backup tooling with extra inventory.",
+    "math": "A five-day interruption costing $4,000 per day creates $20,000 of exposure. At an assumed 10% annual probability of one such event, expected annual loss is $2,000.",
+    "warning": "Expected loss can hide an event the business could not absorb. Check recovery time and the worst credible disruption as well.",
+    "related": [
+      "single-sourcing",
+      "supplier-diversification"
+    ],
+    "guide": "/blog/supplier-risk-assessment-checklist",
+    "label": "Review supplier risk factors",
+    "cta": "source"
+  },
+  {
+    "name": "Supplier development",
+    "slug": "supplier-development",
+    "group": "Supplier management",
+    "definition": "Supplier development is joint work with an existing supplier to improve a measurable capability such as delivery reliability or production yield.",
+    "example": "A buyer and a machining supplier change the fixture and agree on a first-piece inspection after each setup. They track defects on comparable lots.",
+    "math": "Defects fall from 60 to 15 per 3,000 parts. The rate drops from 2% to 0.5%, a reduction of 1.5 percentage points.",
+    "warning": "One good batch may be temporary. Agree on a review period, an owner, and the response if the problem returns.",
+    "related": [
+      "supplier-scorecard",
+      "supplier-audit"
+    ],
+    "guide": "/blog/first-article-inspection-checklist-for-buyers",
+    "label": "Plan the first production inspection",
+    "cta": "project"
+  },
+  {
+    "name": "Free on board (FOB)",
+    "slug": "free-on-board",
+    "group": "Logistics and inventory",
+    "definition": "Under Incoterms® 2020 FOB, the seller clears goods for export and delivers them on board the buyer’s nominated vessel at the named shipment port. Risk transfers there.",
+    "example": "A buyer orders machinery FOB Shanghai and books ocean freight. The seller arranges loading on board. The buyer plans onward transport and decides how to insure its risk.",
+    "math": "A $14,000 FOB price plus $1,600 freight and $100 insurance totals $15,700 before import charges and inland delivery.",
+    "warning": "FOB applies to sea or inland waterway transport. For containers handed to a carrier at a terminal before loading, consider FCA at the named handoff point.",
+    "related": [
+      "incoterms",
+      "cost-insurance-and-freight"
+    ],
+    "guide": "/blog/fob-vs-cif-vs-ddp-incoterms",
+    "label": "Compare ocean shipping terms",
+    "cta": "calculator"
+  },
+  {
+    "name": "Ex works (EXW)",
+    "slug": "ex-works",
+    "group": "Logistics and inventory",
+    "definition": "Under Incoterms® 2020 EXW, the seller makes the goods available at the named place. The buyer normally handles loading, export clearance, and onward transport.",
+    "example": "A buyer receives an EXW factory price and an FCA offer from the same factory. It asks the forwarder what loading and export clearance would cost under EXW.",
+    "math": "A $7,500 EXW order plus $150 loading and $240 export handling reaches $7,890. An equivalent $7,800 FCA factory offer is $90 lower at that handoff.",
+    "warning": "A foreign buyer may be unable to complete local export formalities. Confirm who can legally handle clearance before accepting EXW.",
+    "related": [
+      "incoterms",
+      "freight-forwarding"
+    ],
+    "guide": "/blog/domestic-vs-overseas-sourcing-total-landed-cost",
+    "label": "Compare sourcing locations on delivered cost",
+    "cta": "calculator"
+  },
+  {
+    "name": "Delivered duty paid (DDP)",
+    "slug": "delivered-duty-paid",
+    "group": "Logistics and inventory",
+    "definition": "Under Incoterms® 2020 DDP, the seller handles import clearance and applicable duties and bears risk until the goods arrive at the named destination ready for unloading.",
+    "example": "A retailer requests DDP delivery to its warehouse receiving dock. It checks who will act as importer, what documents will be available, and whether unloading costs extra.",
+    "math": "A $12,500 DDP shipment of 2,500 units costs $5 per unit before buyer-paid unloading. A separate $250 unloading fee adds $0.10 per unit.",
+    "warning": "Confirm the seller can meet local import obligations. Avoid adding duty a second time when it is already in the delivered price.",
+    "related": [
+      "tariffs",
+      "landed-cost"
+    ],
+    "guide": "/blog/fob-vs-cif-vs-ddp-incoterms",
+    "label": "Check what a delivered quote covers",
+    "cta": "calculator"
+  },
+  {
+    "name": "Cost, insurance, and freight (CIF)",
+    "slug": "cost-insurance-and-freight",
+    "group": "Logistics and inventory",
+    "definition": "Under Incoterms® 2020 CIF, the seller pays for freight and insurance to the named destination port. Risk transfers when goods are loaded on board at the shipment port.",
+    "example": "A buyer accepts CIF Baltimore for a bulk shipment. It reviews the insurance certificate before sailing and asks which destination handling costs are included in the freight contract.",
+    "math": "A $20,000 CIF quote plus $650 in excluded destination charges and $850 in trucking totals $21,500 before duty and taxes.",
+    "warning": "CIF applies to sea and inland waterways. Its default minimum insurance cover can leave exclusions. Check coverage, claim procedures, and any need for broader insurance.",
+    "related": [
+      "free-on-board",
+      "freight-forwarding"
+    ],
+    "guide": "/blog/fob-vs-cif-vs-ddp-incoterms",
+    "label": "Compare cost and risk transfer points",
+    "cta": "calculator"
+  },
+  {
+    "name": "Tariffs",
+    "slug": "tariffs",
+    "group": "Logistics and inventory",
+    "definition": "A tariff is a duty imposed on goods crossing a customs border. The applicable amount can depend on classification, origin, customs value, quantity, and entry date.",
+    "example": "A buyer tests how a possible duty change would affect a component order. The team keeps brokerage, freight, and domestic delivery separate from the duty estimate.",
+    "math": "On an assumed $40,000 customs value, a hypothetical 5% duty is $2,000. At 8%, it is $3,200, an increase of $1,200.",
+    "warning": "Shipping country and legal origin can differ. Confirm classification, valuation, origin, and any additional duties against current official guidance before ordering.",
+    "related": [
+      "hs-codes",
+      "delivered-duty-paid"
+    ],
+    "guide": "/blog/calculate-import-duties-freight-cost-per-unit",
+    "label": "Estimate duties and freight per unit",
+    "cta": "calculator"
+  },
+  {
+    "name": "HS codes",
+    "slug": "hs-codes",
+    "group": "Logistics and inventory",
+    "definition": "Harmonized System codes classify traded goods. The first six digits form the international classification, and countries add digits for their own tariff and statistical schedules.",
+    "example": "A U.S. importer receives a supplier’s six-digit code for a composite part. It collects a drawing, material breakdown, and intended use to check the U.S. tariff classification.",
+    "math": "A six-digit HS code leaves four more digits to establish a full ten-digit U.S. HTS reporting number. The applicable duty also depends on factors such as origin.",
+    "warning": "A supplier’s export code may not match the importing country’s full code. Check the current official tariff schedule and seek a customs ruling when classification remains unclear.",
+    "related": [
+      "tariffs",
+      "landed-cost"
+    ],
+    "guide": "/blog/calculate-import-duties-freight-cost-per-unit",
+    "label": "Build an import cost estimate",
+    "cta": "calculator"
+  },
+  {
+    "name": "Freight forwarding",
+    "slug": "freight-forwarding",
+    "group": "Logistics and inventory",
+    "definition": "Freight forwarding coordinates shipment bookings, documents, carriers, and handoffs between origin and destination. A forwarder may also arrange separate customs brokerage services.",
+    "example": "A buyer compares two port-to-door proposals for imported fixtures. One includes destination handling and trucking, while the other lists only the main freight charge.",
+    "math": "Freight of $1,400 plus $380 handling and $520 trucking totals $2,300. An equivalent inclusive quote of $2,150 is $150 lower.",
+    "warning": "Confirm free time, storage fees, insurance, and who handles clearance. Ask how long the quote remains valid and which surcharges can change.",
+    "related": [
+      "ex-works",
+      "landed-cost"
+    ],
+    "guide": "/blog/air-freight-vs-sea-freight-cost-comparison",
+    "label": "Compare air and ocean freight",
+    "cta": "calculator"
+  },
+  {
+    "name": "Economic order quantity (EOQ)",
+    "slug": "economic-order-quantity",
+    "group": "Logistics and inventory",
+    "definition": "EOQ estimates the order size that minimizes annual ordering and inventory holding costs under steady demand, fixed order costs, and constant unit pricing.",
+    "example": "A shop uses 10,000 clips per year. Each purchase costs $50 to process, and carrying one clip for a year costs $1.",
+    "math": "EOQ = √(2 × annual demand × cost per order ÷ annual holding cost per unit). Here, √(2 × 10,000 × $50 ÷ $1) = 1,000 clips, or ten orders per year.",
+    "warning": "Validate the result against minimums, price breaks, and shelf life. Use a reorder point to decide when to buy and EOQ to estimate how much.",
+    "related": [
+      "minimum-order-quantity",
+      "safety-stock"
+    ],
+    "guide": "/blog/quantity-discount-formula",
+    "label": "Test whether a price break changes the order size",
+    "cta": "assessment"
+  },
+  {
+    "name": "Net 30",
+    "slug": "net-30",
+    "group": "Commercial terms",
+    "definition": "Net 30 means the outstanding invoice amount is due 30 days after the event specified in the agreement, often the invoice date.",
+    "example": "A printing supplier dates an invoice April 1. The cartons arrive April 8. The agreement counts elapsed calendar days from the invoice date.",
+    "math": "Thirty days after April 1 is May 1. Counting from receipt instead would give May 8, a seven-day difference.",
+    "warning": "Confirm the start event, holiday rules, and whether funds must arrive by the due date. Internal approvals can consume much of the payment window.",
+    "related": [
+      "payment-terms",
+      "early-payment-discount"
+    ],
+    "guide": "/blog/2-10-net-30-early-payment-discount",
+    "label": "Compare net terms and discount deadlines",
+    "cta": "project"
+  },
+  {
+    "name": "Net 60",
+    "slug": "net-60",
+    "group": "Commercial terms",
+    "definition": "Net 60 gives the buyer 60 days from the agreed starting event to pay the full balance. Compared with Net 30, it can free cash for another month.",
+    "example": "A supplier offers Net 60 instead of Net 30 on a $30,000 order in exchange for a 1% price increase. The buyer estimates its annual borrowing cost at 8%.",
+    "math": "Financing $30,000 for 30 extra days costs about $197 at 8% simple interest on a 365-day basis. The $300 premium exceeds that benefit by about $103.",
+    "warning": "Compare the same starting event and check lost discounts. An extension may cost more than short-term borrowing.",
+    "related": [
+      "net-30",
+      "net-90"
+    ],
+    "guide": "/blog/how-to-ask-supplier-for-better-payment-terms",
+    "label": "Negotiate an extension with a supplier",
+    "cta": "project"
+  },
+  {
+    "name": "Net 90",
+    "slug": "net-90",
+    "group": "Commercial terms",
+    "definition": "Net 90 means the buyer has 90 days from a specified event to settle the balance. It shifts more of the funding period to the supplier.",
+    "example": "A manufacturer considers extending Net 60 to Net 90 for a supplier billing evenly throughout the year. The supplier would need to finance an additional month of receivables.",
+    "math": "At $365,000 of eligible annual purchases, 30 extra days represent roughly $30,000 in additional average payables. This is a working capital effect, not recurring cost savings.",
+    "warning": "Check applicable payment laws, supplier financing capacity, and potential price changes. Consider a shorter term for suppliers that fund substantial material purchases upfront.",
+    "related": [
+      "net-60",
+      "contract-negotiation"
+    ],
+    "guide": "/blog/how-to-ask-supplier-for-better-payment-terms",
+    "label": "Discuss sustainable payment terms",
+    "cta": "project"
+  },
+  {
+    "name": "Volume rebate",
+    "slug": "volume-rebate",
+    "group": "Commercial terms",
+    "definition": "A volume rebate returns money or credit after actual eligible purchases reach an agreed threshold within a defined period.",
+    "example": "A supplier offers a 2% rebate once annual purchases exceed $100,000. The buyer asks whether it applies to all eligible purchases or only the amount above the threshold.",
+    "math": "On $125,000 of eligible spend, a retroactive rebate pays $2,500. An incremental rebate pays $500. The wording determines a $2,000 difference.",
+    "warning": "Define how returns, freight, taxes, and multiple ship-to locations affect eligibility. Reconcile the credit before reporting the rebate as received.",
+    "related": [
+      "volume-discount",
+      "cost-reduction"
+    ],
+    "guide": "/blog/procurement-savings-tracker",
+    "label": "Track verified supplier credits",
+    "cta": "tracker"
+  },
+  {
+    "name": "Price escalation clause",
+    "slug": "price-escalation-clause",
+    "group": "Commercial terms",
+    "definition": "A price escalation clause specifies when and how a contract price can change. It can link a defined share of the price to an agreed index.",
+    "example": "A fabricator proposes adjusting the steel portion of a bracket price quarterly. The buyer requests a named index, a base month, a publication lag, and matching downward adjustments.",
+    "math": "For a $20 bracket with 40% exposed to steel, a 5% increase in the agreed index adds $20 × 0.40 × 0.05 = $0.40 before any caps or thresholds.",
+    "warning": "Applying the index to the entire part also changes labor and overhead. Define how to handle revisions, discontinued indexes, and separate surcharges.",
+    "related": [
+      "cost-breakdown",
+      "contract-negotiation"
+    ],
+    "guide": "/blog/supplier-price-increase-negotiation",
+    "label": "Review the basis for a price increase",
+    "cta": "project"
+  },
+  {
+    "name": "Contract negotiation",
+    "slug": "contract-negotiation",
+    "group": "Commercial terms",
+    "definition": "Contract negotiation is the process of agreeing on commercial terms, responsibilities, and remedies before committing to a supplier.",
+    "example": "A furniture maker wants lower prices and flexible deliveries. The supplier wants predictable production runs. The parties explore an annual forecast with monthly releases and a limited firm commitment.",
+    "math": "At $4 per unit, a firm commitment to 2,000 units creates an $8,000 purchase obligation. Committing to the entire 12,000-unit forecast would create a $48,000 obligation.",
+    "warning": "Specify which forecasts are binding, who owns unused materials, and how changes are approved. Have qualified counsel review legal obligations before signing.",
+    "related": [
+      "blanket-purchase-order",
+      "price-escalation-clause"
+    ],
+    "guide": "/blog/how-to-reduce-supplier-costs-without-changing-suppliers",
+    "label": "Find concessions beyond the unit price",
+    "cta": "project"
   }
 ]

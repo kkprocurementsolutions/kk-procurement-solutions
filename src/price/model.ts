@@ -80,7 +80,7 @@ export function sandboxOrigin(env: Record<string, string | undefined>) {
   )
     return null;
   const url = env.NEXT_PUBLIC_SUPABASE_URL,
-    origin = env.KK_PRICE_TEST_ORIGIN;
+    origin = env.KK_PRICE_TEST_ORIGIN ?? (env.VERCEL_ENV === "preview" && env.VERCEL_URL ? `https://${env.VERCEL_URL}` : undefined);
   if (!origin || !url) return null;
   if (
     !env.VERCEL_ENV &&

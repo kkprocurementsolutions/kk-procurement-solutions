@@ -74,3 +74,18 @@ test("extracts explicit terms and leaves ambiguous amounts blank", () => {
     f.set(k, old);
   }
 });
+test("uses only the generated preview host with the designated sandbox", () => {
+  const preview = {
+    KK_PRICE_SANDBOX: "true",
+    VERCEL_ENV: "preview",
+    VERCEL_URL: "kk-preview.vercel.app",
+    NEXT_PUBLIC_SUPABASE_URL: "https://wkwgaboghnoguwxjihxo.supabase.co",
+  };
+  assert.equal(sandboxOrigin(preview), "https://kk-preview.vercel.app");
+  for (const patch of [
+    { VERCEL_ENV: "production" },
+    { VERCEL_URL: "evil.example" },
+    { KK_PRICE_TEST_ORIGIN: "https://different.vercel.app" },
+    { NEXT_PUBLIC_SUPABASE_URL: "https://wugnlrrdohzuvcacrmhf.supabase.co" },
+  ]) assert.equal(sandboxOrigin({ ...preview, ...patch }), null);
+});

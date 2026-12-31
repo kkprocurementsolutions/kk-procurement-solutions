@@ -1,3 +1,4 @@
+import {sandboxOrigin} from "@/src/price/model";
 import { reportDeliveryEstimate, reportWindow } from "@/src/procurement/report-delivery";
 import { savingsIntakeTable } from "@/src/procurement/portal-config";
 import type { Metadata } from "next";
@@ -73,6 +74,7 @@ export default async function StaffDashboard({ searchParams }: {
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/portal/workspace" className="text-sm font-semibold text-sky-300 hover:underline">← Your workspaces</Link>
+        {sandboxOrigin(process.env) && <Link href="/portal/staff/price-increase" className="text-teal-300">Price Increase Analyzer · Sandbox</Link>}
         <Link href="/portal/staff/sales" className="text-sm font-semibold text-teal-300 hover:underline">Sales CRM →</Link>
         <Link href="/portal/staff/sales/campaigns" className="text-sm font-semibold text-teal-300 hover:underline">Campaign review →</Link>
         <Link href="/portal/staff/intake" className="text-sm font-semibold text-sky-300 hover:underline">Review intake and unpaid orders →</Link>

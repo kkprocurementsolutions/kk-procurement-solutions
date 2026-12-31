@@ -30,20 +30,35 @@ export default function Analyzer({
   series,
   date,
   offline = false,
+  brief,
 }: {
   series: Series[];
   date: string;
   offline?: boolean;
+  brief?: import("@/src/price/model").Fields;
 }) {
-  const [values, set] = useState(sample);
-  const [name, title] = useState("Powder-coated furniture brackets");
+  const [values, set] = useState(
+    brief
+      ? [
+          brief.price,
+          brief.units,
+          brief.increase,
+          "0",
+          ...Array<string>(8).fill(""),
+        ]
+      : sample,
+  );
+  const [name, title] = useState(
+    brief?.part ?? "Powder-coated furniture brackets",
+  );
   const [notes, write] = useState(
-    "Illustrative supplier request. All cost shares and changes are hypothetical. Verify against the last agreed price before negotiating.",
+    brief?.reason ??
+      "Illustrative supplier request. All cost shares and changes are hypothetical. Verify against the last agreed price before negotiating.",
   );
   const [id, select] = useState("");
   const [months, period] = useState(6);
   const [letter, paste] = useState("");
-  const [example, mark] = useState(true);
+  const [example, mark] = useState(!brief);
   const i = indicators.find((x) => x.id === id),
     s = series.find((x) => x.id === id);
   const warning = s

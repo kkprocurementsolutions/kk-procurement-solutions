@@ -1,3 +1,4 @@
+import {sandboxOrigin} from "@/src/price/model";
 import Link from "next/link";
 import { signOut } from "@/app/portal/actions";
 import { OrganizationForm } from "@/components/portal/forms";
@@ -16,7 +17,8 @@ export default async function WorkspacePage({ searchParams }: { searchParams: Pr
           {isFulfillmentStaff(user.id) && (
             <Link href="/portal/staff" className="text-sm font-semibold text-sky-300 hover:underline">Staff dashboard</Link>
           )}
-          <Link href="/portal/account" className="text-sm font-semibold text-sky-300 hover:underline">Sign-in settings</Link>
+          {sandboxOrigin(process.env) && <Link href="/portal/price-increase" className="text-teal-300">Price Increase Analyzer · Sandbox</Link>}
+        <Link href="/portal/account" className="text-sm font-semibold text-sky-300 hover:underline">Sign-in settings</Link>
           <form action={signOut}>
             <button className="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-200 hover:border-sky-400">Sign out</button>
           </form>

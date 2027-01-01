@@ -7,7 +7,7 @@ const messages: Record<string, string> = {
   saved: "Submitted. Checkout opens after staff approval.",
   invalid: "Check the request details and try again.",
   error: "Could not save. Please try again.",
-  returned: "Back from Stripe. Check payment below to verify it with Stripe.",
+  returned: "Back from Stripe. Review the payment status below.",
   canceled: "Checkout canceled. You can resume below.",
   offline: "Stripe test credentials are not configured.",
   check:
@@ -40,7 +40,7 @@ export default async function Page({
     <>
       <div className="price149">
         <div>
-          {result && Object.hasOwn(messages, result) && (
+          {result && (result !== "returned" || data.some((r) => r.session_id && !r.paid_at)) && Object.hasOwn(messages, result) && (
             <p role="status">{messages[result]}</p>
           )}
           {data.map((r) => (

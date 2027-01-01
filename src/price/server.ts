@@ -20,12 +20,13 @@ export async function owner(write = false) {
   if (error) throw Error("Workspace unavailable");
   return { db, user, orgs: data };
 }
-export function gateway() {
+export function gateway(forCheckout = false) {
   const key = process.env.KK_PRICE_STRIPE_TEST_KEY;
   if (
     !sandboxOrigin(process.env) ||
     !/^([sr]k)_test_/.test(key || "") ||
-    !process.env.KK_PRICE_STRIPE_TEST_WEBHOOK_SECRET?.startsWith("whsec_")
+    (!(forCheckout && process.env.VERCEL_ENV === "preview") &&
+      !process.env.KK_PRICE_STRIPE_TEST_WEBHOOK_SECRET?.startsWith("whsec_"))
   )
     return null;
   return new Stripe(key!, { timeout: 10000, maxNetworkRetries: 1 });

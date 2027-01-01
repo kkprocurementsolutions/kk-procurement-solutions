@@ -7,7 +7,7 @@ const messages: Record<string, string> = {
   saved: "Submitted. Checkout opens after staff approval.",
   invalid: "Check the request details and try again.",
   error: "Could not save. Please try again.",
-  returned: "Back from Stripe. Refresh to check for verified payment.",
+  returned: "Back from Stripe. Check payment below to verify it with Stripe.",
   canceled: "Checkout canceled. You can resume below.",
   offline: "Stripe test credentials are not configured.",
   check:
@@ -27,7 +27,7 @@ export default async function Page({
     );
   const { data, error } = await db
     .from("kk_price_test")
-    .select("id,brief,approved_at,paid_at")
+    .select("id,brief,approved_at,paid_at,session_id")
     .eq("buyer", user.id)
     .in(
       "org",
@@ -58,7 +58,7 @@ export default async function Page({
               </p>
               {r.approved_at && !r.paid_at && (
                 <form action={checkout.bind(null, r.id)}>
-                  <button>Stripe test checkout · $149</button>
+                  <button>{r.session_id ? "Check payment or resume checkout · $149" : "Stripe test checkout · $149"}</button>
                 </form>
               )}
             </section>

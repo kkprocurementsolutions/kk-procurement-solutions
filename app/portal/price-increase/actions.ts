@@ -1,4 +1,5 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import { owner, database, gateway } from "@/src/price/server";
 import {
   parseBrief,
@@ -54,13 +55,28 @@ export async function checkout(id: string) {
     r.paid_at
   )
     notFound();
-  const stripe = gateway();
+  const stripe = gateway(true);
   if (!stripe) redirect(path + "?result=offline");
   let url: string | null = null;
   try {
     if (r.session_id) {
       const s = await stripe.checkout.sessions.retrieve(r.session_id);
-      if (!verified(s, id)) throw Error();
+      if (s.id !== r.session_id || !verified(s, id)) throw Error();
+      if (s.status === "complete" && s.payment_status === "paid") {
+        const saved = await table()
+          .update({ paid_at: new Date().toISOString() })
+          .eq("id", id)
+          .eq("buyer", user.id)
+          .eq("org", r.org)
+          .eq("session_id", s.id)
+          .not("approved_at", "is", null)
+          .is("paid_at", null)
+          .select("id")
+          .single();
+        if (saved.error) throw Error();
+        revalidatePath(path);
+        return;
+      }
       if (s.status === "open" && s.payment_status === "unpaid") url = s.url;
       else if (s.status === "expired" && s.payment_status === "unpaid") {
         const updated = await table()

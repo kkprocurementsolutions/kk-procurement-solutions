@@ -1,3 +1,4 @@
+import {regular} from "@/src/procurement/report-fonts";
 import PDFDocument from "pdfkit";
 import { calculate, type Report } from "./delivery";
 import type { Fields } from "./model";
@@ -7,7 +8,8 @@ export async function pdf(b: Fields, r: Report, id: string, date: string) {
   if (!a) throw Error("Invalid report");
   const money = (v: number) =>
     v.toLocaleString("en-US", { style: "currency", currency: "USD" });
-  const d = new PDFDocument({ size: "LETTER", margin: 48 });
+  const d = new PDFDocument({ font: "", size: "LETTER", margin: 48 });
+  d.font(regular);
   const bytes: Buffer[] = [];
   const done = new Promise<Buffer>((resolve, reject) => {
     d.on("data", (c) => bytes.push(c));

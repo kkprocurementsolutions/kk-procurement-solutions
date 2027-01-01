@@ -32,6 +32,10 @@ export async function GET(
   if (!r?.report) return deny();
   try {
     if ((await reconcile(id, r.session_id)) >= 14900) return deny();
+  } catch {
+    return new Response("Payment verification pending. Retry later.", {status:503,headers});
+  }
+  try {
     return new Response(
       new Uint8Array(await pdf(r.brief, r.report, id, r.published_at)),
       {
@@ -44,7 +48,7 @@ export async function GET(
       },
     );
   } catch {
-    return new Response("Payment verification pending. Retry later.", {
+    return new Response("Report rendering unavailable. Retry later.", {
       status: 503,
       headers,
     });

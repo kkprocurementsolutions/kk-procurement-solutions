@@ -1,3 +1,4 @@
+import { notices } from "@/src/price/notices";
 import { owner } from "@/src/price/server";
 import { Form } from "@/src/price/Form";
 import { submit, checkout, refreshPayment } from "./actions";
@@ -53,21 +54,20 @@ export default async function Page({
               <h2>
                 {r.brief.part} · {r.brief.increase}%
               </h2>
-              <p>
-                {r.paid_at
-                  ? r.refunded === 14900
-                    ? "Full test refund confirmed · $149. Downloads closed."
-                    : r.published_at
-                      ? "Your private report is ready."
-                      : "Test payment confirmed · $149 · Awaiting analysis"
-                  : r.approved_at
+              {r.paid_at ? (
+                <div role="status" aria-label="Order notifications">
+                  {notices(r.id, !!r.published_at, r.refunded).map((n) => (
+                    <div key={n.subject}>
+                      <strong>{n.subject}</strong>
+                      <p>{n.body}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p>
+                  {r.approved_at
                     ? "Scope approved"
                     : "Checkout opens after scope review"}
-              </p>
-              {r.refunded > 0 && r.refunded < 14900 && (
-                <p>
-                  Partial test refund · ${(r.refunded / 100).toFixed(2)}. Report
-                  access retained.
                 </p>
               )}
               {r.published_at && r.refunded < 14900 && (

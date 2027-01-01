@@ -31,10 +31,12 @@ export default function Analyzer({
   date,
   offline = false,
   brief,
+  publishAction,
 }: {
   series: Series[];
   date: string;
   offline?: boolean;
+  publishAction?: (form: FormData) => Promise<void>;
   brief?: import("@/src/price/model").Fields;
 }) {
   const [values, set] = useState(
@@ -198,6 +200,36 @@ export default function Analyzer({
           <button disabled={!!warning} onClick={() => window.print()}>
             Print / save report as PDF
           </button>
+        )}
+        {publishAction && brief && r && !warning && (
+          <form action={publishAction}>
+            <input
+              type="hidden"
+              name="report"
+              value={JSON.stringify({ weights, changes, opening, notes })}
+            />
+            <label>
+              <input type="checkbox" name="review" required /> I reviewed the
+              figures and customer-facing notes. Publish this version privately.
+            </label>
+            <button
+              disabled={
+                !!s ||
+                !notes.trim() ||
+                notes.length > 1000 ||
+                name !== brief.part ||
+                price !== +brief.price ||
+                units !== +brief.units ||
+                request !== +brief.increase
+              }
+            >
+              Publish private PDF
+            </button>
+            <small>
+              Keep the original brief and enter manual changes with evidence (up
+              to 1,000 characters). Working notes are excluded.
+            </small>
+          </form>
         )}
       </div>
       {!r || !name.trim() ? (

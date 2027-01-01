@@ -64,7 +64,11 @@ export async function checkout(id: string) {
       if (s.id !== r.session_id || !verified(s, id)) throw Error();
       if (s.status === "complete" && s.payment_status === "paid") {
         const saved = await table()
-          .update({ paid_at: new Date().toISOString() })
+          .update({
+            paid_at: new Date().toISOString(),
+            intent:
+              typeof s.payment_intent === "string" ? s.payment_intent : null,
+          })
           .eq("id", id)
           .eq("buyer", user.id)
           .eq("org", r.org)
@@ -118,4 +122,64 @@ export async function checkout(id: string) {
     redirect(path + "?result=check");
   }
   redirect(url);
+}
+
+import { calculate, reconcile, type Report } from "@/src/price/delivery";
+export async function publish(id: string, form: FormData) {
+  const staff = await requireFulfillmentStaff(true);
+  const db = database();
+  if (!isUuid(id) || form.get("review") !== "on") notFound();
+  const { data: r } = await db
+    .from("kk_price_test")
+    .select("brief,buyer,session_id")
+    .eq("id", id)
+    .not("paid_at", "is", null)
+    .is("report", null)
+    .single();
+  if (!r || r.buyer === staff.id) notFound();
+  const report = JSON.parse(String(form.get("report"))) as Report;
+  if (!calculate(r.brief, report)) notFound();
+  const back = "/portal/staff/price-increase";
+  let ok = false;
+  try {
+    const refunded = await reconcile(id, r.session_id);
+    if (refunded < 14900) {
+      const saved = await db
+        .from("kk_price_test")
+        .update({
+          report,
+          published_at: new Date().toISOString(),
+          publisher: staff.id,
+        })
+        .eq("id", id)
+        .eq("refunded", refunded)
+        .is("report", null)
+        .select("id")
+        .single();
+      ok = !!saved.data && !saved.error;
+    }
+  } catch {}
+  redirect(back + (ok ? "?published=1" : "?blocked=1"));
+}
+export async function refreshPayment(id: string) {
+  const { db, user, orgs } = await owner(true);
+  if (!isUuid(id)) notFound();
+  const { data: r } = await db
+    .from("kk_price_test")
+    .select("session_id")
+    .eq("id", id)
+    .eq("buyer", user.id)
+    .in(
+      "org",
+      orgs.map((o) => o.id),
+    )
+    .not("paid_at", "is", null)
+    .single();
+  if (!r) notFound();
+  try {
+    await reconcile(id, r.session_id);
+  } catch {
+    redirect(path + "?result=hold");
+  }
+  redirect(path);
 }
